@@ -1,0 +1,114 @@
+import 'package:get/get.dart';
+
+import 'package:ability_amore/app/modules/createNewPasswordScreen/bindings/create_new_password_screen_binding.dart';
+import 'package:ability_amore/app/modules/createNewPasswordScreen/views/create_new_password_screen_view.dart';
+import 'package:ability_amore/app/modules/forgotPasswordScreen/bindings/forgot_password_screen_binding.dart';
+import 'package:ability_amore/app/modules/forgotPasswordScreen/views/forgot_password_screen_view.dart';
+import 'package:ability_amore/app/modules/home/bindings/home_binding.dart';
+import 'package:ability_amore/app/modules/home/views/home_view.dart';
+import 'package:ability_amore/app/modules/loginScreen/bindings/login_screen_binding.dart';
+import 'package:ability_amore/app/modules/loginScreen/views/login_screen_view.dart';
+import 'package:ability_amore/app/modules/loginWithEmailScreen/bindings/login_with_email_screen_binding.dart';
+import 'package:ability_amore/app/modules/loginWithEmailScreen/views/login_with_email_screen_view.dart';
+import 'package:ability_amore/app/modules/onBoardingScreen/bindings/on_boarding_screen_binding.dart';
+import 'package:ability_amore/app/modules/onBoardingScreen/views/on_boarding_screen_view.dart';
+import 'package:ability_amore/app/modules/otpVerificationSceen/bindings/otp_verification_sceen_binding.dart';
+import 'package:ability_amore/app/modules/otpVerificationSceen/views/otp_verification_sceen_view.dart';
+import 'package:ability_amore/app/modules/signUpScreen/bindings/sign_up_screen_binding.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/sign_up_screen_view.dart';
+import 'package:ability_amore/app/modules/splashScreen/bindings/splash_screen_binding.dart';
+import 'package:ability_amore/app/modules/splashScreen/views/splash_screen_view.dart';
+import 'package:ability_amore/app/modules/welcomeScreen/bindings/welcome_screen_binding.dart';
+import 'package:ability_amore/app/modules/welcomeScreen/views/welcome_screen_view.dart';
+
+part 'app_routes.dart';
+
+class CustomTransitions {
+  static Transition defaultTransition() {
+    return Transition.fade;
+  }
+
+  static Transition slideLeftTransition() {
+    return Transition.leftToRight;
+  }
+
+  static Transition slideRightTransition() {
+    return Transition.rightToLeft;
+  }
+
+  static Transition scaleTransition() {
+    return Transition.zoom;
+  }
+}
+
+// Add more transition methods as needed
+
+class AppPages {
+  AppPages._();
+
+  static const INITIAL = Routes.SPLASH_SCREEN;
+
+  static final routes = [
+    GetPage(
+      name: _Paths.HOME,
+      page: () => HomeView(),
+      binding: HomeBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.SPLASH_SCREEN,
+      page: () => SplashScreenView(),
+      binding: SplashScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.ON_BOARDING_SCREEN,
+      page: () => OnBoardingScreenView(),
+      binding: OnBoardingScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.WELCOME_SCREEN,
+      page: () => WelcomeScreenView(),
+      binding: WelcomeScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.LOGIN_SCREEN,
+      page: () => LoginScreenView(),
+      binding: LoginScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.OTP_VERIFICATION_SCEEN,
+      page: () => OtpVerificationSceenView(),
+      binding: OtpVerificationSceenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.LOGIN_WITH_EMAIL_SCREEN,
+      page: () => LoginWithEmailScreenView(),
+      binding: LoginWithEmailScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.FORGOT_PASSWORD_SCREEN,
+      page: () => ForgotPasswordScreenView(),
+      binding: ForgotPasswordScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.CREATE_NEW_PASSWORD_SCREEN,
+      page: () => CreateNewPasswordScreenView(),
+      binding: CreateNewPasswordScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.SIGN_UP_SCREEN,
+      page: () => SignUpScreenView(),
+      binding: SignUpScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+
+  ];
+}

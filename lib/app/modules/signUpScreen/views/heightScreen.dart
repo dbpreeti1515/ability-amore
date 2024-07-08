@@ -1,0 +1,83 @@
+import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
+import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'personality_tags_screen_view.dart';
+
+class HeightScreen extends GetView<SignUpScreenController> {
+  SignUpScreenController controller = Get.put(SignUpScreenController());
+
+  List<CustomDropdownModel> list = [
+    CustomDropdownModel(text: 'cm'),
+    CustomDropdownModel(text: 'Feet'),
+  ];
+
+  HeightScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.sizeOf(context).height;
+    var width = MediaQuery.sizeOf(context).width;
+    return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          leading: IconButton(
+              onPressed: () {
+                Get.back();
+              },
+              icon: Icon(
+                Icons.arrow_back_ios_new_outlined,
+                size: width * 0.05,
+              )),
+        ),
+        body: SingleChildScrollView(
+          child: Center(
+            child: SizedBox(
+              width: width * 0.9,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const MyHeadingText(
+                    text: 'Your Height',
+                  ),
+                  SizedBox(height: height * 0.015),
+                  const MySubHeadingText(
+                    text: "Tell us about your height!",
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  SizedBox(height: height * 0.05),
+                  MyTextFeild(
+                    hintText: 'Height',
+                    keyboardType: TextInputType.number,
+                    suffix: Container(
+                        margin: EdgeInsets.only(top: height * 0.025),
+                        width: width * 0.25,
+                        child: CustomeDropDownForHeightWidget(
+                          hint: 'Feet',
+                          list: list,
+                          onSelected: (p0, p1) {
+                            print(p0);
+                          },
+                        )),
+                  ),
+                  SizedBox(height: height * 0.01),
+                  CustomButton(
+                    text: 'Next',
+                    onPressed: () {
+                      Get.to(PersonalityTagsScreenView());
+                    },
+                    horizontalPadding: width * 0.15,
+                  )
+                ],
+              ),
+            ),
+          ),
+        ));
+  }
+}

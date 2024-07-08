@@ -1,0 +1,120 @@
+import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/uplode_photo_screen_view.dart';
+import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/utils/constants/application_colors.dart';
+import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
+import 'package:flutter/material.dart';
+
+import 'package:get/get.dart';
+
+class RegistrationScreenView extends GetView<SignUpScreenController> {
+  RegistrationScreenView({super.key});
+
+
+  SignUpScreenController controller = Get.put(SignUpScreenController());
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.sizeOf(context).height;
+    var width = MediaQuery.sizeOf(context).width;
+    return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          leading: IconButton(
+              onPressed: () {
+                Get.back();
+              },
+              icon: Icon(
+                Icons.arrow_back_ios_new_outlined,
+                size: width * 0.05,
+              )),
+        ),
+        body: SingleChildScrollView(
+          child: Center(
+            child: SizedBox(
+              width: width * 0.92,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: width * 0.7,
+                    child: Column(
+                      children: [
+                        const MyHeadingText(
+                          text: 'Profile Essentials',
+                        ),
+                        SizedBox(height: height * 0.02),
+                        const MySubHeadingText(
+                          text:
+                              "Complete your basic details to enhance your profile ",
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: height * 0.035),
+                  MyTextFeild(
+                    hintText: 'Name',
+                    validator: "Name",
+                  ),
+                  SizedBox(height: height * 0.02),
+                  MyTextFeild(
+                      hintText: 'Birthday',
+                      keyboardType: TextInputType.datetime,
+                      suffix: IconButton(
+                          onPressed: () {},
+                          icon: Icon(
+                            Icons.calendar_today_outlined,
+                            size: width * 0.05,
+                          ))),
+                  SizedBox(height: height * 0.02),
+                  CustomeDropDownWidget(
+                    list: controller.genderList,
+                    hint: 'Gender',
+                    onSelected: (String value, IconData? icon) {
+                      print(value);
+                    },
+                  ),
+                  SizedBox(height: height * 0.02),
+                  CustomeDropDownWidget(
+                    hint: 'Pronouns',
+                    list: controller.pronounsList,
+                    onSelected: (String value, IconData? icon) {
+                      print(value);
+                    },
+                  ),
+                  SizedBox(height: height * 0.02),
+                  CustomeDropDownWidget(
+                    downIcon: Icons.my_location,
+                    hint: 'Location',
+                    list: controller.religionList,
+                    onSelected: (String value, IconData? icon) {
+                      print(value);
+                    },
+                  ),
+                  SizedBox(height: height * 0.02),
+                  CustomeDropDownWidget(
+                    hint: 'Religion',
+                    list: controller.religionList,
+                    onSelected: (String value, IconData? icon) {
+                      print(value);
+                    },
+                  ),
+                  SizedBox(height: height * 0.02),
+                  CustomButton(
+                    text: 'Sign Up',
+                    onPressed: () {
+                      Get.to(UplodePhotoScreenView());
+                    },
+                  ),
+                  SizedBox(height: height * 0.03),
+                ],
+              ),
+            ),
+          ),
+        ));
+  }
+}
