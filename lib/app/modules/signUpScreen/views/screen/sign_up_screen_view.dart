@@ -9,8 +9,11 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 
-import '../../../utils/customeText/myText.dart';
-import '../controllers/sign_up_screen_controller.dart';
+import '../../../../utils/customeText/myText.dart';
+import '../../controllers/sign_up_screen_controller.dart';
+import 'match_preference_screen.dart';
+
+
 
 class SignUpScreenView extends GetView<SignUpScreenController> {
   @override
@@ -99,7 +102,8 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                   CustomButton(
                     text: 'Sign Up',
                     onPressed: () {
-                      Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,arguments: 'Sign Up');
+                    //  Get.toNamed(Routes.m,arguments: 'Sign Up');
+                      Get.to(MatchPreferencesScreen());
                     },
                   ),
                   SizedBox(height: height * 0.03),

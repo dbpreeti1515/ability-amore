@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
+import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,12 +16,8 @@ void main() {
     runApp(
       GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          textSelectionTheme: TextSelectionThemeData(
-            cursorColor: AppColor.appColorPink,
-            selectionHandleColor: AppColor.appColorPink,
-          ),
-        ),
+
+        theme: theme,
         title: "Application",
         initialRoute: AppPages.INITIAL,
         getPages: AppPages.routes,

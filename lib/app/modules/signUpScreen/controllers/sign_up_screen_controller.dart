@@ -4,23 +4,37 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../utils/constants/list.dart';
+
+
 class SignUpScreenController extends GetxController {
-  //registration
-  List<CustomDropdownModel> genderList = [
-    CustomDropdownModel(text: 'women', icon: Icons.female),
-    CustomDropdownModel(text: 'Male', icon: Icons.male),
-    CustomDropdownModel(text: 'Non-Binary', icon: Icons.transgender),
-  ];
-  List<CustomDropdownModel> pronounsList = [
-    CustomDropdownModel(text: 'He/Him'),
-    CustomDropdownModel(text: 'She/Her'),
-  ];
-  List<CustomDropdownModel> religionList = [
-    CustomDropdownModel(text: 'Christianity'),
-    CustomDropdownModel(text: 'Islam'),
-    CustomDropdownModel(text: 'Hinduism'),
-    CustomDropdownModel(text: 'Buddhism'),
-  ];
+  static SignUpScreenController instance = Get.find();
+
+  var minAgeIndex = 0.0.obs;
+  var maxAgeIndex = 4.0.obs;
+
+  void updateAgeRange(double min, double max) {
+    minAgeIndex.value = min;
+    maxAgeIndex.value = max;
+  }
+
+
+  var ageRange = 26.0.obs;
+  var distanceRange = 20.0.obs;
+  var gender = ''.obs;
+  var searchingFor = ''.obs;
+  var height = ''.obs;
+  var smoking = ''.obs;
+  var alcohol = ''.obs;
+
+  void updateRange(double value) => ageRange.value = value;
+  void updateDistanceRange(double value) => distanceRange.value = value;
+  void updateGender(String value) => gender.value = value;
+  void updateSearchingFor(String value) => searchingFor.value = value;
+  void updateHeight(String value) => height.value = value;
+  void updateSmoking(String value) => smoking.value = value;
+  void updateAlcohol(String value) => alcohol.value = value;
+
 
   //uplode Photo
   @override

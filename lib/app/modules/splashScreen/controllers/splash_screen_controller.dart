@@ -7,7 +7,8 @@ class SplashScreenController extends GetxController {
     Future.delayed(const Duration(seconds: 2), () {
       opacity.value = 1.0;
       Future.delayed(const Duration(seconds: 2), () {
-        Get.offNamed(Routes.ON_BOARDING_SCREEN); // Replace with your next screen route
+       // Get.offNamed(Routes.ON_BOARDING_SCREEN); // Replace with your next screen route
+        Get.offNamed(Routes.WELCOME_SCREEN); // Replace with your next screen route
       });
     });
   }

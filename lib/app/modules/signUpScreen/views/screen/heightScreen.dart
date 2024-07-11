@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/screen/smoke_screen.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
@@ -6,15 +7,13 @@ import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../utils/constants/list.dart';
 import 'personality_tags_screen_view.dart';
 
 class HeightScreen extends GetView<SignUpScreenController> {
   SignUpScreenController controller = Get.put(SignUpScreenController());
 
-  List<CustomDropdownModel> list = [
-    CustomDropdownModel(text: 'cm'),
-    CustomDropdownModel(text: 'Feet'),
-  ];
+
 
   HeightScreen({super.key});
 
@@ -60,7 +59,7 @@ class HeightScreen extends GetView<SignUpScreenController> {
                         width: width * 0.25,
                         child: CustomeDropDownForHeightWidget(
                           hint: 'Feet',
-                          list: list,
+                          list: CommonList.heightType,
                           onSelected: (p0, p1) {
                             print(p0);
                           },
@@ -70,7 +69,7 @@ class HeightScreen extends GetView<SignUpScreenController> {
                   CustomButton(
                     text: 'Next',
                     onPressed: () {
-                      Get.to(PersonalityTagsScreenView());
+                      Get.to(SmokeScreen());
                     },
                     horizontalPadding: width * 0.15,
                   )

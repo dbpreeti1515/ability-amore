@@ -1,3 +1,6 @@
+import 'package:ability_amore/app/modules/match_screen/binding/match_binding.dart';
+import 'package:ability_amore/app/modules/match_screen/view/match_screen.dart';
+import 'package:ability_amore/app/modules/navigation/views/navigation_screen.dart';
 import 'package:get/get.dart';
 
 import 'package:ability_amore/app/modules/createNewPasswordScreen/bindings/create_new_password_screen_binding.dart';
@@ -15,11 +18,13 @@ import 'package:ability_amore/app/modules/onBoardingScreen/views/on_boarding_scr
 import 'package:ability_amore/app/modules/otpVerificationSceen/bindings/otp_verification_sceen_binding.dart';
 import 'package:ability_amore/app/modules/otpVerificationSceen/views/otp_verification_sceen_view.dart';
 import 'package:ability_amore/app/modules/signUpScreen/bindings/sign_up_screen_binding.dart';
-import 'package:ability_amore/app/modules/signUpScreen/views/sign_up_screen_view.dart';
 import 'package:ability_amore/app/modules/splashScreen/bindings/splash_screen_binding.dart';
 import 'package:ability_amore/app/modules/splashScreen/views/splash_screen_view.dart';
 import 'package:ability_amore/app/modules/welcomeScreen/bindings/welcome_screen_binding.dart';
 import 'package:ability_amore/app/modules/welcomeScreen/views/welcome_screen_view.dart';
+
+import '../modules/navigation/bindings/navigation_binding.dart';
+import '../modules/signUpScreen/views/screen/sign_up_screen_view.dart';
 
 part 'app_routes.dart';
 
@@ -51,7 +56,7 @@ class AppPages {
   static final routes = [
     GetPage(
       name: _Paths.HOME,
-      page: () => HomeView(),
+      page: () => HomePage(),
       binding: HomeBinding(),
       transition: CustomTransitions.defaultTransition(),
     ),
@@ -107,6 +112,17 @@ class AppPages {
       name: _Paths.SIGN_UP_SCREEN,
       page: () => SignUpScreenView(),
       binding: SignUpScreenBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.NAVIGATION_SCREEN,
+      page: () => NavigationScreen(),
+      binding: NavigationBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ), GetPage(
+      name: _Paths.MATCH_SCREEN,
+      page: () => MatchScreen(),
+      binding: MatchBinding(),
       transition: CustomTransitions.defaultTransition(),
     ),
 

@@ -1,4 +1,4 @@
-import 'package:ability_amore/app/modules/signUpScreen/views/registration_screen_view.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/screen/registration_screen_view.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';

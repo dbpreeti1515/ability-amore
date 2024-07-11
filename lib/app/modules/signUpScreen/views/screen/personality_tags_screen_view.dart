@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/views/heightScreen.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/screen/heightScreen.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';

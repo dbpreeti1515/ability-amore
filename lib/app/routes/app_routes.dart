@@ -14,6 +14,8 @@ abstract class Routes {
   static const FORGOT_PASSWORD_SCREEN = _Paths.FORGOT_PASSWORD_SCREEN;
   static const CREATE_NEW_PASSWORD_SCREEN = _Paths.CREATE_NEW_PASSWORD_SCREEN;
   static const SIGN_UP_SCREEN = _Paths.SIGN_UP_SCREEN;
+  static const NAVIGATION_SCREEN = _Paths.NAVIGATION_SCREEN;
+  static const MATCH_SCREEN = _Paths.MATCH_SCREEN;
 
 }
 
@@ -28,5 +30,7 @@ abstract class _Paths {
   static const FORGOT_PASSWORD_SCREEN = '/forgot-password-screen';
   static const CREATE_NEW_PASSWORD_SCREEN = '/create-new-password-screen';
   static const SIGN_UP_SCREEN = '/sign-up-screen';
+  static const NAVIGATION_SCREEN = '/navigation_screen';
+  static const MATCH_SCREEN = '/match_screen';
 
 }

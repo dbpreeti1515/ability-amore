@@ -54,7 +54,7 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CustomButton(
-                  horizontalPadding: width * 0.265,
+                  horizontalPadding: width * 0.2,
                   text: 'Create an Account',
                   onPressed: () {
                     Get.toNamed(Routes.SIGN_UP_SCREEN);
@@ -66,7 +66,7 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                 ),
                 Center(
                   child: CustomButton(
-                    horizontalPadding: width * 0.32,
+                    horizontalPadding: width * 0.28,
                     text: 'Get Started',
                     onPressed: () {
                       Get.toNamed(Routes.LOGIN_SCREEN);

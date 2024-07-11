@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/views/uplode_photo_screen_view.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/screen/uplode_photo_screen_view.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
@@ -9,6 +9,8 @@ import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
+
+import '../../../../utils/constants/list.dart';
 
 class RegistrationScreenView extends GetView<SignUpScreenController> {
   RegistrationScreenView({super.key});
@@ -72,7 +74,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                           ))),
                   SizedBox(height: height * 0.02),
                   CustomeDropDownWidget(
-                    list: controller.genderList,
+                    list: CommonList.genderList,
                     hint: 'Gender',
                     onSelected: (String value, IconData? icon) {
                       print(value);
@@ -81,7 +83,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                   SizedBox(height: height * 0.02),
                   CustomeDropDownWidget(
                     hint: 'Pronouns',
-                    list: controller.pronounsList,
+                    list: CommonList.pronounsList,
                     onSelected: (String value, IconData? icon) {
                       print(value);
                     },
@@ -90,7 +92,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                   CustomeDropDownWidget(
                     downIcon: Icons.my_location,
                     hint: 'Location',
-                    list: controller.religionList,
+                    list: CommonList.religionList,
                     onSelected: (String value, IconData? icon) {
                       print(value);
                     },
@@ -98,7 +100,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                   SizedBox(height: height * 0.02),
                   CustomeDropDownWidget(
                     hint: 'Religion',
-                    list: controller.religionList,
+                    list: CommonList.religionList,
                     onSelected: (String value, IconData? icon) {
                       print(value);
                     },

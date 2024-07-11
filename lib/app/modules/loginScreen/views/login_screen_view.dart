@@ -130,6 +130,9 @@ class LoginScreenView extends GetView<LoginScreenController> {
                   ),
                   SizedBox(height: height * 0.03),
                   CustomButton(
+                    verticalPadding: height * 0.03,
+                    horizontalPadding: width * 0.09,
+
                     text: 'Login In With Email Address',
                     onPressed: () {
                       Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
