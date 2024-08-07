@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -19,7 +20,7 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
         body: Stack(
       children: [
         Image.asset(
-          "assets/onBoardingImages/welcome_Screen.png",
+          AppImage.welcome,
           width: width,
           height: height,
           fit: BoxFit.cover,

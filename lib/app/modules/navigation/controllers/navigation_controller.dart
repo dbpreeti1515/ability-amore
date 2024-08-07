@@ -1,8 +1,9 @@
+import 'package:ability_amore/app/modules/profile/views/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../home/views/home_view.dart';
-import '../../match_screen/view/match_screen.dart';
+import '../../home/views/screen/home_view.dart';
+import '../../match_screen/view/screen/match_screen.dart';
 
 
 
@@ -34,7 +35,7 @@ class NavigationContoller extends GetxController {
     HomePage(),
     MatchScreen(),
     HomePage(),
-    HomePage(),
+    ProfileScreen(),
 
   ];
 

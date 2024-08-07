@@ -1,6 +1,12 @@
+import 'package:ability_amore/app/modules/chat/bindings/chat_binding.dart';
+import 'package:ability_amore/app/modules/chat/views/screen/chat_screen.dart';
+import 'package:ability_amore/app/modules/editProfile/bindings/edit_profile_bindings.dart';
+import 'package:ability_amore/app/modules/editProfile/views/screen/edit_profile.dart';
 import 'package:ability_amore/app/modules/match_screen/binding/match_binding.dart';
-import 'package:ability_amore/app/modules/match_screen/view/match_screen.dart';
+import 'package:ability_amore/app/modules/match_screen/view/screen/match_screen.dart';
 import 'package:ability_amore/app/modules/navigation/views/navigation_screen.dart';
+import 'package:ability_amore/app/modules/profile/bindings/profile_binding.dart';
+import 'package:ability_amore/app/modules/profile/views/profile_screen.dart';
 import 'package:get/get.dart';
 
 import 'package:ability_amore/app/modules/createNewPasswordScreen/bindings/create_new_password_screen_binding.dart';
@@ -8,7 +14,7 @@ import 'package:ability_amore/app/modules/createNewPasswordScreen/views/create_n
 import 'package:ability_amore/app/modules/forgotPasswordScreen/bindings/forgot_password_screen_binding.dart';
 import 'package:ability_amore/app/modules/forgotPasswordScreen/views/forgot_password_screen_view.dart';
 import 'package:ability_amore/app/modules/home/bindings/home_binding.dart';
-import 'package:ability_amore/app/modules/home/views/home_view.dart';
+import 'package:ability_amore/app/modules/home/views/screen/home_view.dart';
 import 'package:ability_amore/app/modules/loginScreen/bindings/login_screen_binding.dart';
 import 'package:ability_amore/app/modules/loginScreen/views/login_screen_view.dart';
 import 'package:ability_amore/app/modules/loginWithEmailScreen/bindings/login_with_email_screen_binding.dart';
@@ -119,10 +125,29 @@ class AppPages {
       page: () => NavigationScreen(),
       binding: NavigationBinding(),
       transition: CustomTransitions.defaultTransition(),
-    ), GetPage(
+    ),
+    GetPage(
       name: _Paths.MATCH_SCREEN,
       page: () => MatchScreen(),
       binding: MatchBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_SCREEN,
+      page: () => ProfileScreen(),
+      binding: ProfileBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+  GetPage(
+      name: _Paths.CHAT_SCREEN,
+      page: () => ChatScreen(),
+      binding: ChatBinding(),
+      transition: CustomTransitions.defaultTransition(),
+    ),
+    GetPage(
+      name: _Paths.EDIT_PROFILE_SCREEN,
+      page: () => EditProfileScreen(),
+      binding: EditProfileBindings(),
       transition: CustomTransitions.defaultTransition(),
     ),
 

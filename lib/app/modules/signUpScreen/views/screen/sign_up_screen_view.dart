@@ -102,8 +102,8 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                   CustomButton(
                     text: 'Sign Up',
                     onPressed: () {
-                    //  Get.toNamed(Routes.m,arguments: 'Sign Up');
-                      Get.to(MatchPreferencesScreen());
+                      Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,arguments: 'Sign Up');
+
                     },
                   ),
                   SizedBox(height: height * 0.03),

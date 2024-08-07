@@ -16,6 +16,9 @@ abstract class Routes {
   static const SIGN_UP_SCREEN = _Paths.SIGN_UP_SCREEN;
   static const NAVIGATION_SCREEN = _Paths.NAVIGATION_SCREEN;
   static const MATCH_SCREEN = _Paths.MATCH_SCREEN;
+  static const PROFILE_SCREEN = _Paths.PROFILE_SCREEN;
+  static const CHAT_SCREEN = _Paths.CHAT_SCREEN;
+  static const EDIT_PROFILE_SCREEN = _Paths.EDIT_PROFILE_SCREEN;
 
 }
 
@@ -32,5 +35,8 @@ abstract class _Paths {
   static const SIGN_UP_SCREEN = '/sign-up-screen';
   static const NAVIGATION_SCREEN = '/navigation_screen';
   static const MATCH_SCREEN = '/match_screen';
+  static const PROFILE_SCREEN = '/profile_screen';
+  static const CHAT_SCREEN = '/chat_screen';
+  static const EDIT_PROFILE_SCREEN = '/edit_profile';
 
 }

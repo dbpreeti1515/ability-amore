@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/customeDropDownWidget.dart';
+import 'app_image.dart';
+import 'app_svg.dart';
 
 class CommonList {
   static List<CustomDropdownModel> genderList = [
@@ -75,5 +77,67 @@ class CommonList {
   static List<CustomDropdownModel> heightType = [
     CustomDropdownModel(text: 'cm'),
     CustomDropdownModel(text: 'Feet'),
+  ];
+  static  List<Map<String, String>> hobbies = [
+    {'text': 'Writing', 'imagePath': AppImage.writing},
+    {'text': 'Card Games', 'imagePath': AppImage.cards},
+    {'text': 'Shopping', 'imagePath': AppImage.shoping},
+    {'text': 'Long Drive', 'imagePath': AppImage.drive},
+    {'text': 'Gardening', 'imagePath': AppImage.gardening},
+  ];
+  static List<Map<String, String>> lifeStyle = [
+    {'text': 'Non-Drinker', 'imagePath': AppSvg.drink},
+    {'text': 'Non-smoker', 'imagePath': AppSvg.smoke},
+    {'text': 'Sometimes', 'imagePath': AppSvg.sometime},
+
+  ];
+  static List<String> cardList = [
+
+    'assets/images/user_image.png',
+    'assets/images/a.png',
+    'assets/images/b.png',
+    'assets/images/c.png',
+
+  ];
+  static List<Map<String, String>> users = [
+    {
+      'name': 'Margaret',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/z.png', // Replace with your image path
+    },
+    {
+      'name': 'Melinda Tremblay',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/y.png', // Replace with your image path
+    },
+    {
+      'name': 'May Jast',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/x.png', // Replace with your image path
+    },
+    {
+      'name': 'Sonja Quigley',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/v.png', // Replace with your image path
+    },
+  ];
+  static List<Map<String, String>> superLikesUsers = [
+
+    {
+      'name': 'May Jast',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/u.png', // Replace with your image path
+    },
+    {
+      'name': 'Sonja Quigley',
+      'location': 'Lives in Portland, Illinois',
+      'distance': '1.5 KMs',
+      'image': 'assets/images/x.png', // Replace with your image path
+    },
   ];
 }

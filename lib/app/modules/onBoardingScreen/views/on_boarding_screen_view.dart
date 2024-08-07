@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/widgets/onBoardingWidget.dart';
 import 'package:flutter/material.dart';
@@ -26,20 +27,19 @@ class OnBoardingScreenView extends GetView<OnBoardingScreenController> {
                 controller: controller,
                 headingText: 'Enhance Your Dating Experience',
                 subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                image: 'assets/onBoardingImages/Onbaording_screen_1.png',
+                image: AppImage.onbaordingScreenOne,
               ),
               OnBoardingWidget(
                 controller: controller,
                 headingText: 'Enhance Your Dating Experience',
                 subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                image: 'assets/onBoardingImages/Onbaording_screen_2.png',
+                image: AppImage.onbaordingScreenTwo,
               ),
               OnBoardingWidget(
                 controller: controller,
                 headingText: 'Express Yourself Fully',
                 subHeadingText: 'Customise your profile with photos, interests, and more to showcase your personality and attract compatible matches.',
-                image: 'assets/onBoardingImages/Onbaording_screen_3.png',
-              ),
+                image: AppImage.onbaordingScreenThree,              ),
             ],
           ),
           Positioned(

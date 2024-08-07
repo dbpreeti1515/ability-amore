@@ -26,8 +26,16 @@ class ThemeHelper {
           selectionColor: AppColor.appColorPink.withOpacity(0.5),
         ),
       scaffoldBackgroundColor: AppColor.white,
+
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColor.white,
+        //backgroundColor: AppColor.white,
+        elevation: 5,
+        actionsIconTheme: IconThemeData(
+          color: AppColor.black,
+        ),
+
+        surfaceTintColor: AppColor.white,
+        color: AppColor.white,
       ),
       visualDensity: VisualDensity.standard,
       colorScheme: colorScheme,
@@ -109,18 +117,18 @@ class ThemeHelper {
 class ColorSchemes {
   static const primaryColorScheme = ColorScheme.light(
     // Primary colors
-    primary: Color(0XFF44CBB1),
-    secondary: Color(0XFFADE8DC),
+    primary: Color(0xFFFF4081),
+    secondary: Color(0xFFF8C6FF),
 
-    primaryContainer: Color(0XFFC33333),
-    secondaryContainer: Color(0XFFFFA800),
+    primaryContainer: Color(0xFFFF69B4),
+    secondaryContainer: Color(0xFFFFD3DE),
 
     // Error colors
     errorContainer: Color(0X2600AA5B),
     onError: Color(0XFFD1D1D6),
 
     // On colors(text colors)
-    onPrimary: Color(0XFF002A45),
+    onPrimary: Color(0xFFFF93A6),
     onPrimaryContainer: Color(0X7FFFFFFF),
   );
 }
@@ -152,7 +160,7 @@ class TextThemes {
     ),
     headlineMedium: TextStyle(
       color: AppColor.black,
-      fontSize: mediaQueryData.size.width  * 0.075,
+      fontSize: mediaQueryData.size.width  * 0.071,
       fontFamily: 'Lato',
       fontWeight: FontWeight.w700,
     ),
@@ -174,9 +182,15 @@ class TextThemes {
       fontFamily: 'Lato',
       fontWeight: FontWeight.w400,
     ),
+    labelSmall: TextStyle(
+      color: AppColor.black,
+      fontSize: mediaQueryData.size.width  * 0.026,
+      fontFamily: 'Lato',
+      fontWeight: FontWeight.w400,
+    ),
     titleLarge: TextStyle(
       color: AppColor.black,
-      fontSize: mediaQueryData.size.width  * 0.046,
+      fontSize: mediaQueryData.size.width  * 0.046,//18
       fontFamily: 'Lato',
       fontWeight: FontWeight.w500,
     ),
