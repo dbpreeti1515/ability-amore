@@ -32,11 +32,13 @@ class BorderIcon extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (imagePath != null)
-            CustomImageView(
-              imagePath: imagePath!,
-              height: width * 0.05,
-              width: width * 0.05,
-            ),
+            Image.asset(imagePath!),
+
+            // CustomImageView(
+            //   imagePath: imagePath!,
+            //   height: width * 0.05,
+            //   width: width * 0.05,
+            // ),
           if (imagePath != null) SizedBox(width: width * 0.02),
           Text(
             text,

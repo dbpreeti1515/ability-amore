@@ -79,7 +79,7 @@ class CommonList {
     CustomDropdownModel(text: 'Feet'),
   ];
   static  List<Map<String, String>> hobbies = [
-    {'text': 'Writing', 'imagePath': AppImage.writing},
+    {'text': 'Writing', 'imagePath': 'assets/icons/writing.png'},
     {'text': 'Card Games', 'imagePath': AppImage.cards},
     {'text': 'Shopping', 'imagePath': AppImage.shoping},
     {'text': 'Long Drive', 'imagePath': AppImage.drive},

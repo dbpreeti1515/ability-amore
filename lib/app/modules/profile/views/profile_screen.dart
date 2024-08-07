@@ -107,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
           },
           backgroundColor: AppColor.darkblue,
           child: CustomImageView(
-            imagePath: AppSvg.edit,
+            imagePath: 'assets/svg/icons/edit.svg',
             width: width * 0.06,
           ),
         ),

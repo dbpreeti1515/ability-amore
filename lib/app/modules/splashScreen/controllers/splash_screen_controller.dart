@@ -10,8 +10,16 @@ class SplashScreenController extends GetxController {
       opacity.value = 1.0;
       Future.delayed(const Duration(seconds: 2), () {
         //Get.to(() => CardSliderPage()); // Replace with your next screen route
-        Get.offNamed(Routes.ON_BOARDING_SCREEN); // Replace with your next screen route
-      //  Get.offNamed(Routes.NAVIGATION_SCREEN); // Replace with your next screen route
+       // Get.offNamed(Routes.ON_BOARDING_SCREEN); // Replace with your next screen route
+
+
+
+
+
+
+
+
+       Get.offNamed(Routes.NAVIGATION_SCREEN); // Replace with your next screen route
       });
     });
   }

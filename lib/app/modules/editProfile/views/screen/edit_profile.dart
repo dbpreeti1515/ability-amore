@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:ability_amore/app/modules/editProfile/controllers/edit_profile_controller.dart';
+import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/edit_bio.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -55,8 +57,14 @@ class EditProfileScreen extends GetView<EditProfileController> {
             Text('Profile Essentials', style: theme.textTheme.headlineSmall),
             ProfileEssentialsForm(),
             SizedBox(height: height * 0.02),
-            Text('Hobbies & Interests',
-                style: theme.textTheme.headlineSmall),
+            Row(
+              children: [
+                Text('Hobbies & Interests',
+                    style: theme.textTheme.headlineSmall),
+               SvgPicture.asset('assets/svg/icons/edit.svg')
+               // CustomImageView(imagePath: AppSvg.profile,)
+              ],
+            ),
             HobbiesInterestsTags(),
             SizedBox(height: height * 0.02),
             AboutBio(),
@@ -288,9 +296,30 @@ class AboutBio extends StatelessWidget {
       children: [
         const DIviderWidget(),
         SizedBox(height: height * 0.015),
-        const VolumeText(
-          text: 'About Bio',
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('About Bio',    style: theme.textTheme.headlineSmall!
+                  .copyWith(color: AppColor.black,
+              fontSize: Get.width*.061,
+              fontWeight: FontWeight.w600)),
+
+          InkWell(
+            onTap: (){
+              Get.to(EditBio());
+
+            },
+              child: Image.asset('assets/icons/Edit.png',color: Colors.black,width: width * 0.06,)),
+          // CustomImageView(
+          //     imagePath: 'assets/svg/icons/edit.svg',
+          //     width: width * 0.06,
+          //   color: Colors.black,
+          //   ),
+     
+            
+          ],
         ),
+
         const SizedBox(height: 8.0),
         Text(
           'Living life one pose at a time. As a model, I\'ve traveled the world and met incredible people. Excited to connect with more like-minded souls.',

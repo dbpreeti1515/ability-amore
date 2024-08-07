@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class EditProfileController extends GetxController{
+  static EditProfileController instance = Get.find();
 
   var name = ''.obs;
   var birthday = DateTime.now().obs;
@@ -11,10 +13,15 @@ class EditProfileController extends GetxController{
   var religion = ''.obs;
   var hobbies = <String>[].obs;
 
-
+TextEditingController editProfileController = TextEditingController();
 
   void addHobby(String hobby) {
     hobbies.add(hobby);
+  }
+  @override
+  void onInit() {
+    editProfileController.text = 'Tell us about yourself! Your bio helps potential matches get to know the real you.';
+    super.onInit();
   }
 
   void removeHobby(String hobby) {
