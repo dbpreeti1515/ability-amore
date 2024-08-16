@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../theme/theme.dart';
 import '../../../../utils/constants/application_colors.dart';
@@ -32,7 +33,7 @@ class BorderIcon extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (imagePath != null)
-            Image.asset(imagePath!),
+            SvgPicture.asset(imagePath!),
 
             // CustomImageView(
             //   imagePath: imagePath!,

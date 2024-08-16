@@ -1,8 +1,6 @@
 import 'package:ability_amore/app/utils/constants/app_text.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../../../../../theme/theme.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../../utils/constants/application_colors.dart';
@@ -14,8 +12,8 @@ import '../../../../widgets/customeDropDownWidget.dart';
 import '../../controllers/sign_up_screen_controller.dart';
 
 class MatchPreferencesScreen extends StatelessWidget {
+   MatchPreferencesScreen({super.key});
   final controller = SignUpScreenController.instance;
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -51,7 +49,6 @@ class MatchPreferencesScreen extends StatelessWidget {
                     text: AppText.perfectMatch,
                     color: Colors.black,
                   ),
-
                   SizedBox(height: height * 0.03),
                 ],
               ),
@@ -82,7 +79,6 @@ class MatchPreferencesScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       buildDropdown(
                         AppText.gender,
                         CommonList.genderList,

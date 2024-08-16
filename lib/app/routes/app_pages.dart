@@ -1,16 +1,19 @@
-import 'package:ability_amore/app/modules/chat/bindings/chat_binding.dart';
-import 'package:ability_amore/app/modules/chat/views/screen/chat_screen.dart';
-import 'package:ability_amore/app/modules/editProfile/bindings/edit_profile_bindings.dart';
-import 'package:ability_amore/app/modules/editProfile/views/screen/edit_profile.dart';
-import 'package:ability_amore/app/modules/match_screen/binding/match_binding.dart';
-import 'package:ability_amore/app/modules/match_screen/view/screen/match_screen.dart';
-import 'package:ability_amore/app/modules/navigation/views/navigation_screen.dart';
-import 'package:ability_amore/app/modules/profile/bindings/profile_binding.dart';
-import 'package:ability_amore/app/modules/profile/views/profile_screen.dart';
 import 'package:get/get.dart';
 
+import 'package:ability_amore/app/modules/accountAndSecurityScreen/bindings/account_and_security_screen_binding.dart';
+import 'package:ability_amore/app/modules/accountAndSecurityScreen/views/account_and_security_screen_view.dart';
+import 'package:ability_amore/app/modules/audioCallScreen/bindings/audio_call_screen_binding.dart';
+import 'package:ability_amore/app/modules/audioCallScreen/views/audio_call_screen_view.dart';
+import 'package:ability_amore/app/modules/chat/bindings/chat_binding.dart';
+import 'package:ability_amore/app/modules/chat/views/screen/chat_screen.dart';
+import 'package:ability_amore/app/modules/chateDetailScreen/bindings/chate_detail_screen_binding.dart';
+import 'package:ability_amore/app/modules/chateDetailScreen/views/chate_detail_screen_view.dart';
 import 'package:ability_amore/app/modules/createNewPasswordScreen/bindings/create_new_password_screen_binding.dart';
 import 'package:ability_amore/app/modules/createNewPasswordScreen/views/create_new_password_screen_view.dart';
+import 'package:ability_amore/app/modules/discoveryPreferencesScreen/bindings/discovery_preferences_screen_binding.dart';
+import 'package:ability_amore/app/modules/discoveryPreferencesScreen/views/discovery_preferences_screen_view.dart';
+import 'package:ability_amore/app/modules/editProfile/bindings/edit_profile_bindings.dart';
+import 'package:ability_amore/app/modules/editProfile/views/screen/edit_profile.dart';
 import 'package:ability_amore/app/modules/forgotPasswordScreen/bindings/forgot_password_screen_binding.dart';
 import 'package:ability_amore/app/modules/forgotPasswordScreen/views/forgot_password_screen_view.dart';
 import 'package:ability_amore/app/modules/home/bindings/home_binding.dart';
@@ -19,10 +22,19 @@ import 'package:ability_amore/app/modules/loginScreen/bindings/login_screen_bind
 import 'package:ability_amore/app/modules/loginScreen/views/login_screen_view.dart';
 import 'package:ability_amore/app/modules/loginWithEmailScreen/bindings/login_with_email_screen_binding.dart';
 import 'package:ability_amore/app/modules/loginWithEmailScreen/views/login_with_email_screen_view.dart';
+import 'package:ability_amore/app/modules/match_screen/binding/match_binding.dart';
+import 'package:ability_amore/app/modules/match_screen/view/screen/match_screen.dart';
+import 'package:ability_amore/app/modules/navigation/views/navigation_screen.dart';
 import 'package:ability_amore/app/modules/onBoardingScreen/bindings/on_boarding_screen_binding.dart';
 import 'package:ability_amore/app/modules/onBoardingScreen/views/on_boarding_screen_view.dart';
 import 'package:ability_amore/app/modules/otpVerificationSceen/bindings/otp_verification_sceen_binding.dart';
 import 'package:ability_amore/app/modules/otpVerificationSceen/views/otp_verification_sceen_view.dart';
+import 'package:ability_amore/app/modules/privacyPloicyScreen/bindings/privacy_ploicy_screen_binding.dart';
+import 'package:ability_amore/app/modules/privacyPloicyScreen/views/privacy_ploicy_screen_view.dart';
+import 'package:ability_amore/app/modules/profile/bindings/profile_binding.dart';
+import 'package:ability_amore/app/modules/profile/views/profile_screen.dart';
+import 'package:ability_amore/app/modules/settingScrren/bindings/setting_scrren_binding.dart';
+import 'package:ability_amore/app/modules/settingScrren/views/setting_scrren_view.dart';
 import 'package:ability_amore/app/modules/signUpScreen/bindings/sign_up_screen_binding.dart';
 import 'package:ability_amore/app/modules/splashScreen/bindings/splash_screen_binding.dart';
 import 'package:ability_amore/app/modules/splashScreen/views/splash_screen_view.dart';
@@ -138,7 +150,7 @@ class AppPages {
       binding: ProfileBinding(),
       transition: CustomTransitions.defaultTransition(),
     ),
-  GetPage(
+    GetPage(
       name: _Paths.CHAT_SCREEN,
       page: () => ChatScreen(),
       binding: ChatBinding(),
@@ -150,6 +162,35 @@ class AppPages {
       binding: EditProfileBindings(),
       transition: CustomTransitions.defaultTransition(),
     ),
-
+    GetPage(
+      name: _Paths.CHATE_DETAIL_SCREEN,
+      page: () => ChateDetailScreenView(),
+      binding: ChateDetailScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.AUDIO_CALL_SCREEN,
+      page: () => AudioCallScreenView(),
+      binding: AudioCallScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.SETTING_SCRREN,
+      page: () => SettingScrrenView(),
+      binding: SettingScrrenBinding(),
+    ),
+    GetPage(
+      name: _Paths.DISCOVERY_PREFERENCES_SCREEN,
+      page: () => DiscoveryPreferencesScreenView(),
+      binding: DiscoveryPreferencesScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRIVACY_PLOICY_SCREEN,
+      page: () => PrivacyPloicyScreenView(),
+      binding: PrivacyPloicyScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.ACCOUNT_AND_SECURITY_SCREEN,
+      page: () => AccountAndSecurityScreenView(),
+      binding: AccountAndSecurityScreenBinding(),
+    ),
   ];
 }

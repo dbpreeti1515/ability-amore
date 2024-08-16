@@ -3,6 +3,7 @@ import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
@@ -14,11 +15,9 @@ import '../../../utils/constants/application_colors.dart';
 import '../../../utils/size/size_utils.dart';
 import '../../home/views/widgets/borderIcon.dart';
 import '../../home/views/widgets/info_row.dart';
-import '../../home/views/widgets/profileImage.dart';
 import '../../home/views/widgets/volume_text.dart';
 import '../controllers/profile_controller.dart';
 
-import 'package:get/get.dart';
 
 // Define the ProfileController
 class ProfileScreen extends StatelessWidget {
@@ -77,10 +76,14 @@ class ProfileScreen extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
         actions: [
-          CustomImageView(
-            imagePath: AppSvg.setting,
-            margin: EdgeInsets.only(right: width * 0.07),
-          ),
+          IconButton(onPressed: (){
+            Get.toNamed(Routes.SETTING_SCRREN);
+          }, icon: SvgPicture.asset(AppSvg.setting)),
+
+          // CustomImageView(
+          //   imagePath: AppSvg.setting,
+          //   margin: EdgeInsets.only(right: width * 0.07),
+          // ),
         ],
       ),
       body: Obx(()=>SingleChildScrollView(
@@ -107,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
           },
           backgroundColor: AppColor.darkblue,
           child: CustomImageView(
-            imagePath: 'assets/svg/icons/edit.svg',
+            imagePath: 'assets/svg/icons/Edit.svg',
             width: width * 0.06,
           ),
         ),
@@ -497,8 +500,8 @@ class NextPage extends StatelessWidget {
 }
 
 // The main function to run the app
-void main() {
-  runApp(GetMaterialApp(
-    home: ProfileScreen(),
-  ));
-}
+// void main() {
+//   runApp(GetMaterialApp(
+//     home: ProfileScreen(),
+//   ));
+// }

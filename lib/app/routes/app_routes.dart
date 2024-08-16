@@ -19,7 +19,13 @@ abstract class Routes {
   static const PROFILE_SCREEN = _Paths.PROFILE_SCREEN;
   static const CHAT_SCREEN = _Paths.CHAT_SCREEN;
   static const EDIT_PROFILE_SCREEN = _Paths.EDIT_PROFILE_SCREEN;
-
+  static const CHATE_DETAIL_SCREEN = _Paths.CHATE_DETAIL_SCREEN;
+  static const AUDIO_CALL_SCREEN = _Paths.AUDIO_CALL_SCREEN;
+  static const SETTING_SCRREN = _Paths.SETTING_SCRREN;
+  static const DISCOVERY_PREFERENCES_SCREEN =
+      _Paths.DISCOVERY_PREFERENCES_SCREEN;
+  static const PRIVACY_PLOICY_SCREEN = _Paths.PRIVACY_PLOICY_SCREEN;
+  static const ACCOUNT_AND_SECURITY_SCREEN = _Paths.ACCOUNT_AND_SECURITY_SCREEN;
 }
 
 abstract class _Paths {
@@ -38,5 +44,10 @@ abstract class _Paths {
   static const PROFILE_SCREEN = '/profile_screen';
   static const CHAT_SCREEN = '/chat_screen';
   static const EDIT_PROFILE_SCREEN = '/edit_profile';
-
+  static const CHATE_DETAIL_SCREEN = '/chate-detail-screen';
+  static const AUDIO_CALL_SCREEN = '/audio-call-screen';
+  static const SETTING_SCRREN = '/setting-scrren';
+  static const DISCOVERY_PREFERENCES_SCREEN = '/discovery-preferences-screen';
+  static const PRIVACY_PLOICY_SCREEN = '/privacy-ploicy-screen';
+  static const ACCOUNT_AND_SECURITY_SCREEN = '/account-and-security-screen';
 }

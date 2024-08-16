@@ -9,7 +9,7 @@ dependencies:
   cupertino_icons: ^1.0.6
   google_fonts: 6.0.0
   get: 4.6.6
-  flutter_svg:
+  flutter_svg: ^1.0.0
   flutter_otp_text_field: ^1.1.3+2
   smooth_page_indicator: ^1.2.0
   intl_phone_field: ^3.2.0
@@ -34,6 +34,9 @@ flutter:
     - assets/icons/
     - assets/percnalityTags/
     - assets/svg/icons/
+    - assets/svg/images/
+    - assets/svg/images/Audio_Call.svg
+    - assets/svg/images/dp.svg
 #    - assets/svg/images
 
   #--------------- LOCAL FONTS ------------------#

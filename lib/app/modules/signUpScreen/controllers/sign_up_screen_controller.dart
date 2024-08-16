@@ -1,10 +1,7 @@
 import 'package:ability_amore/app/modules/signUpScreen/model/tagModel.dart';
-import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../utils/constants/list.dart';
 
 
 class SignUpScreenController extends GetxController {
