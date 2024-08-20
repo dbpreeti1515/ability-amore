@@ -23,7 +23,13 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
         ),
         leadingWidth: width * 0.3,
         centerTitle: true,
-        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new,size: width*0.05,),onPressed: (){},),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            size: width * 0.05,
+          ),
+          onPressed: () {},
+        ),
         titleTextStyle: GoogleFonts.libreBaskerville(
           color: Colors.pink,
           fontSize: width * 0.071,
@@ -36,40 +42,63 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
               horizontal: width * 0.04, vertical: height * 0.01),
           child: Column(
             children: [
-              Divider(color: Colors.grey.shade300,),
+              Divider(
+                color: Colors.grey.shade300,
+              ),
               _buildUpgradeSection(context, height, width),
               _buildSettingsOption(context, height, width,
-                  icon: Icons.location_on_outlined, title: 'Discovery Preferences',onTap: (){
+                  icon: Icons.location_on_outlined,
+                  title: 'Discovery Preferences', onTap: () {
                 Get.toNamed(Routes.DISCOVERY_PREFERENCES_SCREEN);
-                  }),
+              }),
               _buildSettingsOption(context, height, width,
-                  icon: Icons.lock_outline, title: 'Profile Privacy',onTap: (){
-
+                  icon: Icons.lock_outline,
+                  title: 'Profile Privacy', onTap: () {
                 Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
-                  }),
+              }),
               _buildSettingsOption(context, height, width,
-                  icon: Icons.security_outlined, title: 'Account & Security',onTap: (){
+                  icon: Icons.security_outlined,
+                  title: 'Account & Security', onTap: () {
                 Get.toNamed(Routes.ACCOUNT_AND_SECURITY_SCREEN);
+              }),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.notifications_outlined,
+                  title: 'Notification', onTap: () {
+                Get.toNamed(Routes.NOTIFICATION_SCREEN);
+              }),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.star_border, title: 'Subscription', onTap: () {}),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.color_lens_outlined,
+                  title: 'App Appearance', onTap: () {
+                Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
+              }),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.sync_alt,
+                  title: 'Third Party Integrations',
+                  onTap: () {}),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.help_outline,
+                  title: 'Help & Support',
+                  onTap: () {
+                
+                Get.toNamed(Routes.HELP_SUPPORT_SCREEN);
+                
                   }),
               _buildSettingsOption(context, height, width,
-                  icon: Icons.notifications_outlined, title: 'Notification',onTap: (){}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.star_border, title: 'Subscription',onTap: (){}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.color_lens_outlined, title: 'App Appearance',onTap: (){}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.sync_alt, title: 'Third Party Integrations',onTap: (){}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.help_outline, title: 'Help & Support',onTap: (){}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.logout, title: 'Logout', textColor: Colors.red,onTap: (){}),
+                  icon: Icons.logout,
+                  title: 'Logout',
+                  textColor: Colors.red,
+                  onTap: () {}),
             ],
           ),
         ),
       ),
     );
   }
-  Widget _buildUpgradeSection(BuildContext context, double height, double width) {
+
+  Widget _buildUpgradeSection(
+      BuildContext context, double height, double width) {
     return Container(
       margin: EdgeInsets.symmetric(vertical: height * 0.02),
       padding: EdgeInsets.all(height * 0.02),
@@ -81,7 +110,8 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
         children: [
           CircleAvatar(
               backgroundColor: Colors.white,
-              child: Icon(Icons.star, color: AppColor.appColorDartPink, size: width * 0.06)),
+              child: Icon(Icons.star,
+                  color: AppColor.appColorDartPink, size: width * 0.06)),
           SizedBox(width: width * 0.03),
           Expanded(
             child: Column(
@@ -96,36 +126,44 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   ),
                 ),
                 SizedBox(height: height * 0.005),
-                Text('Complete your profile to experience the best dating experience and better matches!',
+                Text(
+                  'Complete your profile to experience the best dating experience and better matches!',
                   style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: width * 0.03,
-                    fontWeight: FontWeight.w600
-                  ),
+                      color: Colors.black54,
+                      fontSize: width * 0.03,
+                      fontWeight: FontWeight.w600),
                 ),
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_ios, color: Colors.black, size: height * 0.025),
+          Icon(Icons.arrow_forward_ios,
+              color: Colors.black, size: height * 0.025),
         ],
       ),
     );
   }
+
   Widget _buildSettingsOption(
-      BuildContext context,
-      double height,
-      double width, {
-        required IconData icon,
-        required String title,
-        VoidCallback? onTap,
-        Color textColor = Colors.black,
-      }) {
+    BuildContext context,
+    double height,
+    double width, {
+    required IconData icon,
+    required String title,
+    VoidCallback? onTap,
+    Color textColor = Colors.black,
+  }) {
     return ListTile(
       leading: Icon(icon, color: Colors.black, size: height * 0.03),
       title: Text(
         title,
-        style: TextStyle(color: textColor, fontSize: width * 0.04,fontWeight: FontWeight.w600),
+        style: TextStyle(
+            color: textColor,
+            fontSize: width * 0.04,
+            fontWeight: FontWeight.w600),
       ),
-      trailing: Icon(Icons.arrow_forward_ios, color: Colors.black, size: height * 0.025),
+      trailing: Icon(Icons.arrow_forward_ios,
+          color: Colors.black, size: height * 0.025),
       onTap: onTap,
-    );}}
+    );
+  }
+}

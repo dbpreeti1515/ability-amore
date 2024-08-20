@@ -26,6 +26,10 @@ abstract class Routes {
       _Paths.DISCOVERY_PREFERENCES_SCREEN;
   static const PRIVACY_PLOICY_SCREEN = _Paths.PRIVACY_PLOICY_SCREEN;
   static const ACCOUNT_AND_SECURITY_SCREEN = _Paths.ACCOUNT_AND_SECURITY_SCREEN;
+  static const NOTIFICATION_SCREEN = _Paths.NOTIFICATION_SCREEN;
+  static const APP_APPEARANCE_SCREEN = _Paths.APP_APPEARANCE_SCREEN;
+  static const HELP_SUPPORT_SCREEN = _Paths.HELP_SUPPORT_SCREEN;
+  static const TERMA_AND_CONDATION_SCREEN = _Paths.TERMA_AND_CONDATION_SCREEN;
 }
 
 abstract class _Paths {
@@ -50,4 +54,8 @@ abstract class _Paths {
   static const DISCOVERY_PREFERENCES_SCREEN = '/discovery-preferences-screen';
   static const PRIVACY_PLOICY_SCREEN = '/privacy-ploicy-screen';
   static const ACCOUNT_AND_SECURITY_SCREEN = '/account-and-security-screen';
+  static const NOTIFICATION_SCREEN = '/notification-screen';
+  static const APP_APPEARANCE_SCREEN = '/app-appearance-screen';
+  static const HELP_SUPPORT_SCREEN = '/help-support-screen';
+  static const TERMA_AND_CONDATION_SCREEN = '/terma-and-condation-screen';
 }

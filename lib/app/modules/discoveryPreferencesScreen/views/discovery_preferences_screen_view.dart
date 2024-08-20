@@ -1,9 +1,7 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/constants/list.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-
 import '../../../../theme/theme.dart';
 import '../../../widgets/customeDropDownWidget.dart';
 import '../../signUpScreen/views/screen/match_preference_screen.dart';

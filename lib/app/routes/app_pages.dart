@@ -1,5 +1,13 @@
 import 'package:get/get.dart';
 
+import 'package:ability_amore/app/modules/AppAppearanceScreen/bindings/app_appearance_screen_binding.dart';
+import 'package:ability_amore/app/modules/AppAppearanceScreen/views/app_appearance_screen_view.dart';
+import 'package:ability_amore/app/modules/HelpSupportScreen/bindings/help_support_screen_binding.dart';
+import 'package:ability_amore/app/modules/HelpSupportScreen/views/help_support_screen_view.dart';
+import 'package:ability_amore/app/modules/NotificationScreen/bindings/notification_screen_binding.dart';
+import 'package:ability_amore/app/modules/NotificationScreen/views/notification_screen_view.dart';
+import 'package:ability_amore/app/modules/TermaAndCondationScreen/bindings/terma_and_condation_screen_binding.dart';
+import 'package:ability_amore/app/modules/TermaAndCondationScreen/views/terma_and_condation_screen_view.dart';
 import 'package:ability_amore/app/modules/accountAndSecurityScreen/bindings/account_and_security_screen_binding.dart';
 import 'package:ability_amore/app/modules/accountAndSecurityScreen/views/account_and_security_screen_view.dart';
 import 'package:ability_amore/app/modules/audioCallScreen/bindings/audio_call_screen_binding.dart';
@@ -191,6 +199,26 @@ class AppPages {
       name: _Paths.ACCOUNT_AND_SECURITY_SCREEN,
       page: () => AccountAndSecurityScreenView(),
       binding: AccountAndSecurityScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.NOTIFICATION_SCREEN,
+      page: () => NotificationScreenView(),
+      binding: NotificationScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.APP_APPEARANCE_SCREEN,
+      page: () => AppAppearanceScreenView(),
+      binding: AppAppearanceScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.HELP_SUPPORT_SCREEN,
+      page: () => HelpSupportScreenView(),
+      binding: HelpSupportScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.TERMA_AND_CONDATION_SCREEN,
+      page: () => TermaAndCondationScreenView(),
+      binding: TermaAndCondationScreenBinding(),
     ),
   ];
 }
