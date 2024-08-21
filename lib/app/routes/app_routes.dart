@@ -30,6 +30,11 @@ abstract class Routes {
   static const APP_APPEARANCE_SCREEN = _Paths.APP_APPEARANCE_SCREEN;
   static const HELP_SUPPORT_SCREEN = _Paths.HELP_SUPPORT_SCREEN;
   static const TERMA_AND_CONDATION_SCREEN = _Paths.TERMA_AND_CONDATION_SCREEN;
+  static const CHANGE_PASSWORD_SCREEN = _Paths.CHANGE_PASSWORD_SCREEN;
+  static const THIRD_PARTY_INTEGRATION_SCREEN =
+      _Paths.THIRD_PARTY_INTEGRATION_SCREEN;
+  static const F_A_Q_SCREEN = _Paths.F_A_Q_SCREEN;
+  static const BLOCKED_USER_SCREEN = _Paths.BLOCKED_USER_SCREEN;
 }
 
 abstract class _Paths {
@@ -58,4 +63,9 @@ abstract class _Paths {
   static const APP_APPEARANCE_SCREEN = '/app-appearance-screen';
   static const HELP_SUPPORT_SCREEN = '/help-support-screen';
   static const TERMA_AND_CONDATION_SCREEN = '/terma-and-condation-screen';
+  static const CHANGE_PASSWORD_SCREEN = '/change-password-screen';
+  static const THIRD_PARTY_INTEGRATION_SCREEN =
+      '/third-party-integration-screen';
+  static const F_A_Q_SCREEN = '/f-a-q-screen';
+  static const BLOCKED_USER_SCREEN = '/blocked-user-screen';
 }

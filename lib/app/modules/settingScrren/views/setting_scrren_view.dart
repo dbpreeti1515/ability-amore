@@ -10,8 +10,14 @@ import '../controllers/setting_scrren_controller.dart';
 class SettingScrrenView extends GetView<SettingScrrenController> {
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery
+        .of(context)
+        .size
+        .height;
+    final width = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     return Scaffold(
       appBar: AppBar(
@@ -49,41 +55,41 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
               _buildSettingsOption(context, height, width,
                   icon: Icons.location_on_outlined,
                   title: 'Discovery Preferences', onTap: () {
-                Get.toNamed(Routes.DISCOVERY_PREFERENCES_SCREEN);
-              }),
+                    Get.toNamed(Routes.DISCOVERY_PREFERENCES_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.lock_outline,
                   title: 'Profile Privacy', onTap: () {
-                Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
-              }),
+                    Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.security_outlined,
                   title: 'Account & Security', onTap: () {
-                Get.toNamed(Routes.ACCOUNT_AND_SECURITY_SCREEN);
-              }),
+                    Get.toNamed(Routes.ACCOUNT_AND_SECURITY_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.notifications_outlined,
                   title: 'Notification', onTap: () {
-                Get.toNamed(Routes.NOTIFICATION_SCREEN);
-              }),
+                    Get.toNamed(Routes.NOTIFICATION_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.star_border, title: 'Subscription', onTap: () {}),
               _buildSettingsOption(context, height, width,
                   icon: Icons.color_lens_outlined,
                   title: 'App Appearance', onTap: () {
-                Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
-              }),
+                    Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.sync_alt,
                   title: 'Third Party Integrations',
-                  onTap: () {}),
+                  onTap: () {
+                    Get.toNamed(Routes.THIRD_PARTY_INTEGRATION_SCREEN);
+                  }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.help_outline,
                   title: 'Help & Support',
                   onTap: () {
-                
-                Get.toNamed(Routes.HELP_SUPPORT_SCREEN);
-                
+                    Get.toNamed(Routes.HELP_SUPPORT_SCREEN);
                   }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.logout,
@@ -97,8 +103,8 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
     );
   }
 
-  Widget _buildUpgradeSection(
-      BuildContext context, double height, double width) {
+  Widget _buildUpgradeSection(BuildContext context, double height,
+      double width) {
     return Container(
       margin: EdgeInsets.symmetric(vertical: height * 0.02),
       padding: EdgeInsets.all(height * 0.02),
@@ -143,15 +149,14 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
     );
   }
 
-  Widget _buildSettingsOption(
-    BuildContext context,
-    double height,
-    double width, {
-    required IconData icon,
-    required String title,
-    VoidCallback? onTap,
-    Color textColor = Colors.black,
-  }) {
+  Widget _buildSettingsOption(BuildContext context,
+      double height,
+      double width, {
+        required IconData icon,
+        required String title,
+        VoidCallback? onTap,
+        Color textColor = Colors.black,
+      }) {
     return ListTile(
       leading: Icon(icon, color: Colors.black, size: height * 0.03),
       title: Text(

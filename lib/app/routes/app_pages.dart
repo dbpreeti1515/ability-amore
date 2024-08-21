@@ -2,12 +2,20 @@ import 'package:get/get.dart';
 
 import 'package:ability_amore/app/modules/AppAppearanceScreen/bindings/app_appearance_screen_binding.dart';
 import 'package:ability_amore/app/modules/AppAppearanceScreen/views/app_appearance_screen_view.dart';
+import 'package:ability_amore/app/modules/BlockedUserScreen/bindings/blocked_user_screen_binding.dart';
+import 'package:ability_amore/app/modules/BlockedUserScreen/views/blocked_user_screen_view.dart';
+import 'package:ability_amore/app/modules/ChangePasswordScreen/bindings/change_password_screen_binding.dart';
+import 'package:ability_amore/app/modules/ChangePasswordScreen/views/change_password_screen_view.dart';
+import 'package:ability_amore/app/modules/FAQScreen/bindings/f_a_q_screen_binding.dart';
+import 'package:ability_amore/app/modules/FAQScreen/views/f_a_q_screen_view.dart';
 import 'package:ability_amore/app/modules/HelpSupportScreen/bindings/help_support_screen_binding.dart';
 import 'package:ability_amore/app/modules/HelpSupportScreen/views/help_support_screen_view.dart';
 import 'package:ability_amore/app/modules/NotificationScreen/bindings/notification_screen_binding.dart';
 import 'package:ability_amore/app/modules/NotificationScreen/views/notification_screen_view.dart';
 import 'package:ability_amore/app/modules/TermaAndCondationScreen/bindings/terma_and_condation_screen_binding.dart';
 import 'package:ability_amore/app/modules/TermaAndCondationScreen/views/terma_and_condation_screen_view.dart';
+import 'package:ability_amore/app/modules/ThirdPartyIntegrationScreen/bindings/third_party_integration_screen_binding.dart';
+import 'package:ability_amore/app/modules/ThirdPartyIntegrationScreen/views/third_party_integration_screen_view.dart';
 import 'package:ability_amore/app/modules/accountAndSecurityScreen/bindings/account_and_security_screen_binding.dart';
 import 'package:ability_amore/app/modules/accountAndSecurityScreen/views/account_and_security_screen_view.dart';
 import 'package:ability_amore/app/modules/audioCallScreen/bindings/audio_call_screen_binding.dart';
@@ -219,6 +227,26 @@ class AppPages {
       name: _Paths.TERMA_AND_CONDATION_SCREEN,
       page: () => TermaAndCondationScreenView(),
       binding: TermaAndCondationScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHANGE_PASSWORD_SCREEN,
+      page: () => ChangePasswordScreenView(),
+      binding: ChangePasswordScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.THIRD_PARTY_INTEGRATION_SCREEN,
+      page: () => ThirdPartyIntegrationScreenView(),
+      binding: ThirdPartyIntegrationScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.F_A_Q_SCREEN,
+      page: () => FAQScreenView(),
+      binding: FAQScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.BLOCKED_USER_SCREEN,
+      page: () => BlockedUserScreenView(),
+      binding: BlockedUserScreenBinding(),
     ),
   ];
 }

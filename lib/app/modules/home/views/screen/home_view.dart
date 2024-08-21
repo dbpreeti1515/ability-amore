@@ -15,7 +15,6 @@ class HomePage extends StatelessWidget {
           scrollDirection: Axis.vertical,
           itemCount: controller.pageSections.length,
           itemBuilder: (context, index) {
-
             return controller.pageSections[index];
           },
         );

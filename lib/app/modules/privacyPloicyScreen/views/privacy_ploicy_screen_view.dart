@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/privacy_ploicy_screen_controller.dart';
@@ -87,6 +88,7 @@ class PrivacyPloicyScreenView extends GetView<PrivacyPloicyScreenController> {
             ),
             trailing: Icon(Icons.arrow_forward_ios, size: width * 0.06),
             onTap: () {
+              Get.toNamed(Routes.BLOCKED_USER_SCREEN);
               // Handle the tap to view blocked users
             },
           ),

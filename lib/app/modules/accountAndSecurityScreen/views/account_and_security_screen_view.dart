@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/account_and_security_screen_controller.dart';
@@ -42,7 +43,7 @@ class AccountAndSecurityScreenView extends GetView<AccountAndSecurityScreenContr
             ),
             trailing: Icon(Icons.arrow_forward_ios, size: width * 0.05),
             onTap: () {
-              // Handle the tap for changing password
+              Get.toNamed(Routes.CHANGE_PASSWORD_SCREEN);
             },
           ),
           Divider(thickness: 1, height: height * 0.01),

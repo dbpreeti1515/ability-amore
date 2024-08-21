@@ -83,6 +83,7 @@ class HelpSupportScreenView extends StatelessWidget {
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: width * 0.04),
                     onTap: () {
+                      Get.toNamed(Routes.F_A_Q_SCREEN);
                       // Handle the tap for FAQ
                     },
                   ),
