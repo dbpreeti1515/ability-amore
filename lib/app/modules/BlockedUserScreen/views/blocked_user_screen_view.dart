@@ -6,6 +6,7 @@ import '../controllers/blocked_user_screen_controller.dart';
 class BlockedUserScreenView extends GetView<BlockedUserScreenController> {
   const BlockedUserScreenView({super.key});
   @override
+
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
