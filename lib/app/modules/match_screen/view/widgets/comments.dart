@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,9 @@ class CommentsPage extends StatelessWidget {
       itemCount: 3, // Number of items
       itemBuilder: (context, index) {
         return ListTile(
+          onTap: () {
+            Get.toNamed(Routes.COMMENT_DETAIL_SCREEN);
+          },
           contentPadding: EdgeInsets.symmetric(
             horizontal: width * 0.02,
           ),
@@ -20,8 +24,8 @@ class CommentsPage extends StatelessWidget {
             height: width * 0.09,
             width: width * 0.07,
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                image: DecorationImage(
+                borderRadius: BorderRadius.circular(width*0.05),
+                image: const DecorationImage(
                     image: AssetImage('assets/images/commentUser.png'),
                     fit: BoxFit.cover // Replace with your image path
                     )),
@@ -48,7 +52,7 @@ class CommentsPage extends StatelessWidget {
                     right: width * 0.001,
                     left: width * 0.001),
                 height: height * 0.025,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                     image: DecorationImage(
                         image: AssetImage('assets/images/Chat.png'),
                         fit: BoxFit.cover)),

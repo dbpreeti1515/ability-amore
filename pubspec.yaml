@@ -37,6 +37,8 @@ flutter:
     - assets/svg/images/
     - assets/svg/images/Audio_Call.svg
     - assets/svg/images/dp.svg
+    - assets/dummyImages/
+    - assets/svg/icons/userDetailscreen/
 #    - assets/svg/images
 
   #--------------- LOCAL FONTS ------------------#

@@ -80,7 +80,6 @@ class MatchScreen extends StatelessWidget {
           padding:  EdgeInsets.only(top: Get.height * 0.015,
               left: Get.width * 0.015, right: Get.width * 0.015),
           child: TabBarView(
-
             dragStartBehavior: DragStartBehavior.start,
             children: [
               LikesPage(),

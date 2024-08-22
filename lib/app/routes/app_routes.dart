@@ -35,6 +35,8 @@ abstract class Routes {
       _Paths.THIRD_PARTY_INTEGRATION_SCREEN;
   static const F_A_Q_SCREEN = _Paths.F_A_Q_SCREEN;
   static const BLOCKED_USER_SCREEN = _Paths.BLOCKED_USER_SCREEN;
+  static const USER_DETAIL_SCREEN = _Paths.USER_DETAIL_SCREEN;
+  static const COMMENT_DETAIL_SCREEN = _Paths.COMMENT_DETAIL_SCREEN;
 }
 
 abstract class _Paths {
@@ -68,4 +70,6 @@ abstract class _Paths {
       '/third-party-integration-screen';
   static const F_A_Q_SCREEN = '/f-a-q-screen';
   static const BLOCKED_USER_SCREEN = '/blocked-user-screen';
+  static const USER_DETAIL_SCREEN = '/user-detail-screen';
+  static const COMMENT_DETAIL_SCREEN = '/comment-detail-screen';
 }
