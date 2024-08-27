@@ -4,21 +4,18 @@ import 'package:ability_amore/app/modules/editProfile/controllers/edit_profile_c
 import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/edit_bio.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
+import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../utils/common/divider.dart';
 import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/list.dart';
 import '../../../../utils/customeTextField/myTextField.dart';
-import '../../../../utils/size/size_utils.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
-import '../../../home/views/widgets/borderIcon.dart';
-import '../../../home/views/widgets/volume_text.dart';
 
 class EditProfileScreen extends GetView<EditProfileController> {
   const EditProfileScreen({super.key});
@@ -270,10 +267,8 @@ class HobbiesInterestsTags extends StatelessWidget {
             runSpacing: height * 0.005,
             children: [
               for (var item in CommonList.hobbies)
-                BorderIcon(
-                  text: item['text']!,
-                  imagePath: item['imagePath']!,
-                ),
+                CommonTagWidget(text: item['text']!,image: item['imagePath'],),
+
             ],
           ),
           SizedBox(height: height * 0.005),

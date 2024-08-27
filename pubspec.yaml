@@ -15,6 +15,7 @@ dependencies:
   intl_phone_field: ^3.2.0
   image_picker: ^1.0.4
   cached_network_image: ^3.3.1
+  swipe_cards: ^2.0.0+1
 
 
   flutter: 
@@ -39,6 +40,7 @@ flutter:
     - assets/svg/images/dp.svg
     - assets/dummyImages/
     - assets/svg/icons/userDetailscreen/
+    - assets/svg/icons/chatDetailScreen/
 #    - assets/svg/images
 
   #--------------- LOCAL FONTS ------------------#

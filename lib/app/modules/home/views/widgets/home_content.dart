@@ -1,205 +1,331 @@
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:flutter/material.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-
+import 'package:swipe_cards/swipe_cards.dart';
 import '../../../../../theme/theme.dart';
 import '../../../../utils/constants/app_image.dart';
 import '../../../../utils/constants/app_svg.dart';
 import '../../../../utils/constants/application_colors.dart';
-import '../../../../utils/constants/list.dart';
-import '../../controllers/home_controller.dart';
-import '../widgets/circle_icon.dart';
-class HomeContent extends StatelessWidget {
+import '../../../../widgets/circle_icon.dart';
 
-  const HomeContent({
-    super.key,
+class SwipeCardWidget extends GetView<HomeController> {
+  const SwipeCardWidget({super.key});
 
-  });
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Scaffold(
+        appBar: _buildAppBar(height, width),
+        body: Stack(
+          children: [
+            SwipeCards(
+              matchEngine: controller.matchEngine,
+              itemBuilder: (BuildContext context, int index) {
+                controller.index.value = index;
+                Get.put(HomeController());
+                return GetBuilder<HomeController>(
+                  builder: (controller) {
+                    return HomeContentWidget(
+                      index: index,
+                    );
+                  },
+                );
+              },
+              onStackFinished: () {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text("You have reached the end of the stack."),
+                ));
+              },
+              itemChanged: (SwipeItem item, int index) {
+                print("Item: ${item.content}, Index: $index");
+              },
+              upSwipeAllowed: true,
+              fillSpace: true,
+            ),
+            Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                    padding: EdgeInsets.only(
+                        bottom: height * 0.01,
+                        left: width * 0.05,
+                        right: width * 0.05),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        CircleIcon(
+                            onPressed: () {
+                              controller.nextCard();
+                            },
+                            imagePath: AppSvg.undo,
+                            color: AppColor.green),
+                        CircleIcon(
+                          onPressed: () {
+                            controller.matchEngine.currentItem?.superLike();
+                            // controller.matchEngine.nextItem;
+                            // controller.update(); // Force a UI update
+                            // controller.matchEngine.nextItem!; // Move to next card
+                            print('tttttt');
 
+                          },
+                          imagePath: AppSvg.cross,
+                        ),
 
+                        CircleIcon(
+                          onPressed: () {},
+                          imagePath: AppSvg.cross,
+                        ),
+                        CircleIcon(
+                          onPressed: () {},
+                          imagePath: AppSvg.undo,
+                        ),
+                        CircleIcon(
+                          onPressed: () {
+                            controller.goToSecondPage();
+                          },
+                          imagePath: AppSvg.umbrella,
+                        ),
+                      ],
+                    ))),
+          ],
+        ));
+  }
+
+  PreferredSizeWidget _buildAppBar(double height, double width) {
+    return PreferredSize(
+      preferredSize: Size.fromHeight(height * 0.08),
+      child: Center(
+        child: Container(
+          padding: EdgeInsets.only(top: height * 0.005),
+          decoration: BoxDecoration(
+            color: AppColor.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 5,
+                offset: const Offset(0, 3),
+              )
+            ],
+          ),
+          child: AppBar(
+            automaticallyImplyLeading: false,
+            title: Padding(
+              padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: CustomImageView(
+                      imagePath: AppImage.user,
+                      width: width * 0.12,
+                      height: height * 0.06,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: height * 0.006),
+                      Text(
+                        "Hello",
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      Text("Andrew Penguin",
+                          style: theme.textTheme.headlineSmall!.copyWith(
+                            color: AppColor.appColorDartPink,
+                          )),
+                    ],
+                  )
+                ],
+              ),
+            ),
+            actions: [
+              InkWell(
+                onTap: () {},
+                child: Padding(
+                  padding: EdgeInsets.only(right: width * 0.025),
+                  child: Icon(
+                    Icons.language,
+                    color: AppColor.black,
+                    size: width * 0.065,
+                  ),
+                ),
+              ),
+              SizedBox(width: width * 0.02),
+              InkWell(
+                onTap: () {},
+                child: Padding(
+                  padding: EdgeInsets.only(right: width * 0.05),
+                  child: CustomImageView(
+                    imagePath: AppSvg.sliders,
+                    width: width * 0.06,
+                    height: height * 0.06,
+                    color: AppColor.black,
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class HomeContentWidget extends GetView<HomeController> {
+  const HomeContentWidget({super.key, required this.index});
+
+  final int index;
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-    final  controller = Get.put(HomeController());
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(height * 0.08),
-        child: Center(
-          child: Container(
-            padding: EdgeInsets.only(top: height * 0.005),
-            decoration: BoxDecoration(
-              color: AppColor.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 5,
-                  offset: Offset(0, 3),
-                )
-              ],
-            ),
-            child: AppBar(
-              title: Padding(
-                padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(100),
-                      child: CustomImageView(
-                        imagePath: AppImage.user,
-                        width: width * 0.12,
-                        height: height * 0.06,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: height * 0.006),
-                        Text(
-                          "Hello",
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        Text("Andrew Penguin",
-                            style: theme.textTheme.headlineSmall!.copyWith(
-                              color: AppColor.appColorDartPink,
-                            )),
-                      ],
-                    )
-                  ],
-                ),
-              ),
-              actions: [
-                InkWell(
-                  onTap: () {},
-                  child: Padding(
-                    padding: EdgeInsets.only(right: width * 0.025),
-                    child: Icon(
-                      Icons.language,
-                      color: AppColor.black,
-                      size: width * 0.065,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width * 0.02),
-                InkWell(
-                  onTap: () {},
-                  child: Padding(
-                    padding: EdgeInsets.only(right: width * 0.05),
-                    child: CustomImageView(
-                      imagePath: AppSvg.sliders,
-                      width: width * 0.06,
-                      height: height * 0.06,
-                      color: AppColor.black,
-                    ),
-                  ),
-                )
-              ],
+    return Stack(
+      children: [
+        Container(
+          width: width,
+          padding: EdgeInsets.symmetric(
+              horizontal: width * 0.05, vertical: height * 0.06),
+          // margin: EdgeInsets.symmetric(horizontal: width * 0.06, vertical: height * 0.045),
+          margin: EdgeInsets.only(
+              top: height * 0.025,
+              right: width * 0.05,
+              bottom: width * 0.1,
+              left: width * 0.05),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            image: DecorationImage(
+              image: AssetImage(controller.images[index]),
+              fit: BoxFit.cover,
             ),
           ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Dawn Howell, 23',
+                style: theme.textTheme.headlineMedium!
+                    .copyWith(color: AppColor.white),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Lives in Portland, Illinois',
+                style: theme.textTheme.headlineSmall!.copyWith(
+                    color: AppColor.white, fontWeight: FontWeight.w400),
+              ),
+              Text(
+                '15 KMs',
+                style: theme.textTheme.headlineSmall!.copyWith(
+                    color: AppColor.white, fontWeight: FontWeight.w400),
+              ),
+            ],
+          ),
         ),
-      ),
-      body: Stack(
-        children: [
-          Obx(() => AnimatedSwitcher(
-            duration: Duration(milliseconds: 500),
-            child: Container(
-              width: width,
-              padding: EdgeInsets.symmetric(
-                  horizontal: width * 0.05,
-                  vertical: height * 0.06),
-              margin: EdgeInsets.only(
-                  top: height * 0.025,
-                  right: width * 0.05,
-                  bottom: width * 0.1,
-                  left: width * 0.05),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25),
-                image: DecorationImage(
-                  image: AssetImage(CommonList.cardList[controller.currentIndex.value]),
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Dawn Howell, 23',
-                    style: theme.textTheme.headlineMedium!
-                        .copyWith(color: AppColor.white),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Lives in Portland, Illinois',
-                    style: theme.textTheme.headlineSmall!.copyWith(
-                        color: AppColor.white, fontWeight: FontWeight.w400),
-                  ),
-                  Text(
-                    '15 KMs',
-                    style: theme.textTheme.headlineSmall!.copyWith(
-                        color: AppColor.white, fontWeight: FontWeight.w400),
-                  ),
-                ],
-              ),
-            ),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: Offset(1.0, 0.0),
-                  end: Offset.zero,
-
-                ).animate(animation),
-                child: child,
-              );
-            },
-          )),
-          Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                  padding: EdgeInsets.only(
-                      bottom: height * 0.01,
-                      left: width * 0.05,
-                      right: width * 0.05),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      CircleIcon(
-                          onPressed: (){
-                            controller.nextCard();
-                          },
-                          imagePath: AppSvg.undo,
-                          color: AppColor.green
+        Obx(() => Align(
+            alignment: controller.swipeValue.value == "Like"
+                ? Alignment.topLeft
+                : Alignment.topRight,
+            child: index == controller.index.value &&
+                    (controller.swipeValue.value == "Like" ||
+                        controller.swipeValue.value == "Dislike")
+                ? Container(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.05, vertical: height * 0.01),
+                    margin: EdgeInsets.symmetric(
+                        horizontal: width * 0.1, vertical: height * 0.05),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: controller.swipeValue.value == "Like"
+                            ? AppColor.green
+                            : Colors.red,
+                        width: 2,
                       ),
-                      CircleIcon(
-                        onPressed: (){},
-                        imagePath: AppSvg.cross,
-
-                      ),  CircleIcon(
-                        onPressed: (){},
-                        imagePath: AppSvg.star,
-
-                      ),  CircleIcon(
-                        onPressed: (){},
-                        imagePath: AppSvg.heart,
-
-                      ),  CircleIcon(
-                        onPressed: (){},
-                        imagePath: AppSvg.umbrella,
-
-                      ),
-
-
-                    ],
-                  ))),
-        ],
-      ),
+                    ),
+                    child: MySubHeadingText(
+                      text: controller.swipeValue.value,
+                      color: controller.swipeValue.value == "Like"
+                          ? AppColor.green
+                          : Colors.red,
+                      fontWeight: FontWeight.w600,
+                      fontSize: width * 0.05,
+                    ),
+                  )
+                : const SizedBox())),
+      ],
     );
   }
 }
+//   @override
+//   _SwipeCardDemoState createState() => _SwipeCardDemoState();
+// }
+// class _SwipeCardDemoState extends State<SwipeCardDemo> {
+//   HomeController controller = Get.put(HomeController());
+// List<SwipeItem> _swipeItems = [];
+// late MatchEngine _matchEngine;
+// final List<String> _images = [
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/dummyImages/Frame 48095569.png',
+// ];
+// @override
+// void initState() {
+//   super.initState();
+//   for (int i = 0; i < _images.length; i++) {
+//     _swipeItems.add(SwipeItem(
+//         content: _images[i],
+//         likeAction: () {
+//           controller.swipeValue.value = 'Like';
+//           controller.swipeValue.value = '';
+//         },
+//         nopeAction: () {
+//           controller.swipeValue.value = 'Dislike';
+//           controller.swipeValue.value = '';
+//         },
+//         onSlideUpdate: (SlideRegion? region) async {
+//           if (region == SlideRegion.inSuperLikeRegion) {
+//             print('Super Like');
+//           } else if (region == SlideRegion.inLikeRegion) {
+//             controller.swipeValue.value = 'Like';
+//             print('Like');
+//           } else if (region == SlideRegion.inNopeRegion) {
+//             controller.swipeValue.value = 'Dislike';
+//             print('Nope');
+//           } else if (region == null) {
+//             controller.swipeValue.value = '';
+//           }
+//         }));
+//   }
+//   _matchEngine = MatchEngine(swipeItems: _swipeItems);
+// }
+
+//}

@@ -6,16 +6,28 @@ import '../modules/BlockedUserScreen/bindings/blocked_user_screen_binding.dart';
 import '../modules/BlockedUserScreen/views/blocked_user_screen_view.dart';
 import '../modules/ChangePasswordScreen/bindings/change_password_screen_binding.dart';
 import '../modules/ChangePasswordScreen/views/change_password_screen_view.dart';
+import '../modules/CongratsScreen/bindings/congrats_screen_binding.dart';
+import '../modules/CongratsScreen/views/congrats_screen_view.dart';
 import '../modules/FAQScreen/bindings/f_a_q_screen_binding.dart';
 import '../modules/FAQScreen/views/f_a_q_screen_view.dart';
 import '../modules/HelpSupportScreen/bindings/help_support_screen_binding.dart';
 import '../modules/HelpSupportScreen/views/help_support_screen_view.dart';
+import '../modules/LivechatScreen/bindings/livechat_screen_binding.dart';
+import '../modules/LivechatScreen/views/livechat_screen_view.dart';
+import '../modules/NewconnectionScreen/bindings/newconnection_screen_binding.dart';
+import '../modules/NewconnectionScreen/views/newconnection_screen_view.dart';
 import '../modules/NotificationScreen/bindings/notification_screen_binding.dart';
 import '../modules/NotificationScreen/views/notification_screen_view.dart';
+import '../modules/ProfilePrivacyScreen/bindings/profile_privacy_screen_binding.dart';
+import '../modules/ProfilePrivacyScreen/views/profile_privacy_screen_view.dart';
+import '../modules/SubscriptionScreen/bindings/subscription_screen_binding.dart';
+import '../modules/SubscriptionScreen/views/subscription_screen_view.dart';
 import '../modules/TermaAndCondationScreen/bindings/terma_and_condation_screen_binding.dart';
 import '../modules/TermaAndCondationScreen/views/terma_and_condation_screen_view.dart';
 import '../modules/ThirdPartyIntegrationScreen/bindings/third_party_integration_screen_binding.dart';
 import '../modules/ThirdPartyIntegrationScreen/views/third_party_integration_screen_view.dart';
+import '../modules/VedioCallScreen/bindings/vedio_call_screen_binding.dart';
+import '../modules/VedioCallScreen/views/vedio_call_screen_view.dart';
 import '../modules/accountAndSecurityScreen/bindings/account_and_security_screen_binding.dart';
 import '../modules/accountAndSecurityScreen/views/account_and_security_screen_view.dart';
 import '../modules/audioCallScreen/bindings/audio_call_screen_binding.dart';
@@ -58,6 +70,8 @@ import '../modules/signUpScreen/bindings/sign_up_screen_binding.dart';
 import '../modules/signUpScreen/views/screen/sign_up_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
+import '../modules/test/bindings/test_binding.dart';
+import '../modules/test/views/test_view.dart';
 import '../modules/userDetailScreen/bindings/user_detail_screen_binding.dart';
 import '../modules/userDetailScreen/views/user_detail_screen_view.dart';
 import '../modules/welcomeScreen/bindings/welcome_screen_binding.dart';
@@ -253,13 +267,48 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.USER_DETAIL_SCREEN,
-      page: () => const UserDetailScreenView(),
+      page: () =>  UserDetailScreenView(),
       binding: UserDetailScreenBinding(),
     ),
     GetPage(
       name: _Paths.COMMENT_DETAIL_SCREEN,
       page: () => const CommentDetailScreenView(),
       binding: CommentDetailScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.NEWCONNECTION_SCREEN,
+      page: () => const NewconnectionScreenView(),
+      binding: NewconnectionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.SUBSCRIPTION_SCREEN,
+      page: () => const SubscriptionScreenView(),
+      binding: SubscriptionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.VEDIO_CALL_SCREEN,
+      page: () => const VedioCallScreenView(),
+      binding: VedioCallScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.TEST,
+      page: () => const TestView(),
+      binding: TestBinding(),
+    ),
+    GetPage(
+      name: _Paths.LIVECHAT_SCREEN,
+      page: () => LivechatScreenView(),
+      binding: LivechatScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_PRIVACY_SCREEN,
+      page: () => const ProfilePrivacyScreenView(),
+      binding: ProfilePrivacyScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.CONGRATS_SCREEN,
+      page: () => const CongratsScreenView(),
+      binding: CongratsScreenBinding(),
     ),
   ];
 }

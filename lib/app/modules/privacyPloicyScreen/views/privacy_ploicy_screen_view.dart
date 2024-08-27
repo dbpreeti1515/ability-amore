@@ -1,99 +1,111 @@
-import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/privacy_ploicy_screen_controller.dart';
-
 class PrivacyPloicyScreenView extends GetView<PrivacyPloicyScreenController> {
   const PrivacyPloicyScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
-
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Profile Privacy',
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.w600,
-            fontSize: width * 0.045,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        elevation: 1,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black, size: width * 0.06),
           onPressed: () {
-            Navigator.of(context).pop();
+            Get.back();
           },
+          icon: Icon(
+            Icons.arrow_back_ios_new_outlined,
+            size: width * 0.05,
+          ),
+        ),
+        centerTitle: true,
+        title: Text(
+          'Privacy Policy',
+          style: TextStyle(fontSize: width * 0.045, fontWeight: FontWeight.w600),
         ),
       ),
-      body: Column(
-        children: [
-          Obx(() => SwitchListTile(
-            title: Text(
-              'Visibility',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: width * 0.045,
-              ),
-            ),
-            subtitle: Text(
-              'Choose who can see your profile.',
-              style: TextStyle(
-                fontSize: width * 0.035,
-              ),
-            ),
-            value: controller.isVisible.value, // Bind the switch to the controller's state
-            onChanged: controller.toggleVisibility, // Handle changes with the controller
-            activeColor: Colors.pink,
-          )),
-          Divider(thickness: 1, height: height * 0.01),
-          ListTile(
-            title: Text(
-              'Profile Verification',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: width * 0.045,
-              ),
-            ),
-            subtitle: Text(
-              'Verify your profile to gain more trust.',
-              style: TextStyle(
-                fontSize: width * 0.035,
-              ),
-            ),
-            trailing: Icon(Icons.verified, color: Colors.pink, size: width * 0.06),
-            onTap: () {
-              // Handle the tap for profile verification
-            },
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: width * 0.05, vertical: height * 0.02),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle(context, '1. Data Collection'),
+              _buildBulletPoint(context,
+                  'Stang collects user data, including personal information, to provide and improve our services.'),
+              _buildBulletPoint(context,
+                  'Information collected may include profile data, location, and usage patterns.'),
+              SizedBox(height: height * 0.02),
+              _buildSectionTitle(context, '2. Data Use'),
+              _buildBulletPoint(context,
+                  'We use data to facilitate matching, communication, and personalization of the app.'),
+              _buildBulletPoint(context,
+                  'Your data may be shared with third-party service providers for app functionality.'),
+              SizedBox(height: height * 0.02),
+              _buildSectionTitle(context, '3. Data Protection'),
+              _buildBulletPoint(context,
+                  'Stang employs security measures to protect user data. However, no system is entirely foolproof, and we cannot guarantee absolute security.'),
+              SizedBox(height: height * 0.02),
+              _buildSectionTitle(context, '4. Cookies and Analytics'),
+              _buildSectionContent(
+                  context,
+                  'We use cookies and analytics tools to gather information about app usage, improve our services, and deliver targeted content.'),
+              SizedBox(height: height * 0.02),
+              _buildSectionTitle(context, '5. Third-Party Links'),
+              _buildSectionContent(
+                  context,
+                  'Stang may contain links to third-party websites or services. We are not responsible for their privacy practices.'),
+              SizedBox(height: height * 0.02),
+              _buildSectionTitle(context, '6. Data Retention'),
+              _buildBulletPoint(context,
+                  'We retain user data as long as necessary for app functionality or as required by law.'),
+              _buildBulletPoint(context,
+                  'Users can request data deletion through the app settings.'),
+            ],
           ),
-          Divider(thickness: 1, height: height * 0.01),
-          ListTile(
-            title: Text(
-              'Blocked Users (24)',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: width * 0.045,
-              ),
-            ),
-            subtitle: Text(
-              'The people you blocked are displayed here.',
-              style: TextStyle(
-                fontSize: width * 0.035,
-              ),
-            ),
-            trailing: Icon(Icons.arrow_forward_ios, size: width * 0.06),
-            onTap: () {
-              Get.toNamed(Routes.BLOCKED_USER_SCREEN);
-              // Handle the tap to view blocked users
-            },
-          ),
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+        fontSize: MediaQuery.of(context).size.width * 0.045,
+      ),
+    );
+  }
+
+  Widget _buildSectionContent(BuildContext context, String content) {
+    return Text(
+      content,
+      style: TextStyle(
+        fontSize: MediaQuery.of(context).size.width * 0.04,
+        color: Colors.grey[700],
+      ),
+    );
+  }
+
+  Widget _buildBulletPoint(BuildContext context, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("• ",
+            style: TextStyle(
+                fontSize: MediaQuery.of(context).size.width * 0.04)),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: MediaQuery.of(context).size.width * 0.04,
+              color: Colors.grey[700],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

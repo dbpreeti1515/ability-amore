@@ -141,7 +141,6 @@ class LoginScreenView extends GetView<LoginScreenController> {
                     textColour: Colors.black,
                   ),
                   SizedBox(height: height * 0.03),
-
                   SizedBox(
                     width: width * 0.68,
                     child: Row(

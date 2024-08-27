@@ -1,14 +1,14 @@
+import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
+import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
+import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import '../../../utils/common/divider.dart';
 import '../../../utils/constants/app_text.dart';
 import '../../../utils/constants/application_colors.dart';
@@ -17,7 +17,6 @@ import '../../home/views/widgets/borderIcon.dart';
 import '../../home/views/widgets/info_row.dart';
 import '../../home/views/widgets/volume_text.dart';
 import '../controllers/profile_controller.dart';
-
 
 // Define the ProfileController
 class ProfileScreen extends StatelessWidget {
@@ -36,36 +35,41 @@ class ProfileScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         leadingWidth: width * 0.3,
-        leading: Container(
-          margin: EdgeInsets.only(
-            top: height * 0.015,
-            bottom: height * 0.015,
-            left: width * 0.06,
-          ),
-          padding: EdgeInsets.symmetric(
-              horizontal: width * 0.035, vertical: height * 0.001),
-          decoration: BoxDecoration(
-              color: AppColor.yellow, borderRadius: BorderRadius.circular(15)),
-          child: Center(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CustomImageView(
-                  imagePath: AppSvg.star,
-                  color: Colors.black,
-                  height: height * 0.03,
-                  width: width * 0.03,
-                ),
-                SizedBox(
-                  width: width * 0.015,
-                ),
-                Text(
-                  'Upgrade',
-                  style: theme.textTheme.labelMedium!
-                      .copyWith(fontWeight: FontWeight.bold),
-                )
-              ],
+        leading: InkWell(
+          onTap: (){
+            Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+          },
+          child: Container(
+            margin: EdgeInsets.only(
+              top: height * 0.015,
+              bottom: height * 0.015,
+              left: width * 0.06,
+            ),
+            padding: EdgeInsets.symmetric(
+                horizontal: width * 0.035, vertical: height * 0.001),
+            decoration: BoxDecoration(
+                color: AppColor.yellow, borderRadius: BorderRadius.circular(15)),
+            child: Center(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomImageView(
+                    imagePath: AppSvg.star,
+                    color: Colors.black,
+                    height: height * 0.03,
+                    width: width * 0.03,
+                  ),
+                  SizedBox(
+                    width: width * 0.015,
+                  ),
+                  Text(
+                    'Upgrade',
+                    style: theme.textTheme.labelMedium!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  )
+                ],
+              ),
             ),
           ),
         ),
@@ -341,10 +345,7 @@ class ProfileScreen extends StatelessWidget {
               text: 'Relationship Goals',
             ),
             SizedBox(height: height * 0.02),
-            BorderIcon(
-              text: 'Long-term Relationship',
-              imagePath: 'assets/svg/icons/long_term.svg',
-            ),
+            CommonTagWidget(text: 'Long-term Relationship',image: 'assets/svg/icons/long_term.svg',),
             SizedBox(height: height * 0.02),
           ],
         ),

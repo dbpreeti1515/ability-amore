@@ -1,5 +1,7 @@
 import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controllers/chate_detail_screen_controller.dart';
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
@@ -12,7 +14,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, size: width * 0.06),
+          icon: Icon(Icons.arrow_back_ios_new, size: width * 0.05),
           onPressed: () {
             Get.back();
           },
@@ -24,7 +26,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
               'Margaret',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: width * 0.05,
+                fontSize: width * 0.045,
               ),
             ),
             Text(
@@ -40,6 +42,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
           IconButton(
             icon: Icon(Icons.video_call, size: width * 0.06),
             onPressed: () {
+              Get.toNamed(Routes.VEDIO_CALL_SCREEN);
               // Handle video call
             },
           ),
@@ -102,43 +105,63 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
             ),
           ),
           // Message input field and buttons
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: Icon(Icons.add_circle_outline, size: width * 0.07),
-                  onPressed: () {
-                    // Handle add action
-                  },
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _textController,
-                    decoration: InputDecoration(
-                      hintText: 'Start typing...',
-                      border: InputBorder.none,
-                      hintStyle: TextStyle(fontSize: width * 0.04),
+          Container(
+            color: AppColor.chatScreenBlue,
+            height: height*0.1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(width*0.1)
+
+                      ),
+                      child: TextField(
+                        controller: _textController,
+                        decoration: InputDecoration(
+                          prefixIcon:IconButton(icon:  SvgPicture.asset('assets/svg/icons/chatDetailScreen/smileIcon.svg'),onPressed: (){},),
+                      suffixIcon: SizedBox(
+                        width: width*0.3,
+                        child: Row(children: [
+                          IconButton(onPressed: (){}, icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/clipIcon.svg'),),
+                          IconButton(onPressed: (){}, icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/Send.svg'),)
+                        ],),
+                      ),
+                          fillColor: Colors.white,
+                          hintText: 'Start typing...',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15), // Match the Container's borderRadius
+                            borderSide: BorderSide.none, // No border for InputDecoration
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16.0, vertical: 14.0),
+                          hintStyle: TextStyle(fontSize: width * 0.04),
+                        ),
+
+                        style: TextStyle(fontSize: width * 0.04),
+                      ),
                     ),
-                    style: TextStyle(fontSize: width * 0.04),
                   ),
-                ),
-                IconButton(
-                  icon: Icon(Icons.send, size: width * 0.07),
-                  onPressed: () {
-                    if (_textController.text.trim().isNotEmpty) {
-                      controller.sendMessage(_textController.text.trim());
-                      _textController.clear();
-                    }
-                  },
-                ),
-                IconButton(
-                  icon: Icon(Icons.mic, size: width * 0.07),
-                  onPressed: () {
-                    // Handle voice input
-                  },
-                ),
-              ],
+                  Padding(
+                    padding:  EdgeInsets.symmetric(vertical: height*0.01,horizontal: width*0.03),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColor.appColorPurple,
+                        shape: BoxShape.circle
+                      ),
+                      child: IconButton(
+                        icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/Voice.svg'),
+                        onPressed: () {
+                          // Handle voice input
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           SizedBox(height: height * 0.02), // Padding at the bottom of the screen

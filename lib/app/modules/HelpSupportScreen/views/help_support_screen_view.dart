@@ -53,6 +53,7 @@ class HelpSupportScreenView extends StatelessWidget {
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: width * 0.04),
                     onTap: () {
+                      Get.toNamed(Routes.LIVECHAT_SCREEN);
                       // Handle the tap for live chat
                     },
                   ),
@@ -116,6 +117,7 @@ class HelpSupportScreenView extends StatelessWidget {
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: width * 0.05),
                     onTap: () {
+                      Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
                       // Handle the tap for Privacy Policy
                     },
                   ),

@@ -29,46 +29,55 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
         title:  Text('Discovery Preferences',style: TextStyle(fontSize: width*0.045,fontWeight: FontWeight.w600),),
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: width * 0.08),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: height * 0.03),
-              Text('Connect With', style: TextStyle(color: Colors.black, fontSize: width*0.038,fontWeight: FontWeight.w600),),
-              Text(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: height * 0.03),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: width*0.05),
+              child: Text('Connect With', style: TextStyle(color: Colors.black, fontSize: width*0.038,fontWeight: FontWeight.w600),),
+            ),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: width*0.05),
+              child: Text(
                 "Let's define who you're interested in meeting on our platform!",
                 style: TextStyle(color: Colors.grey, fontSize: width*0.03),
               ),
-              SizedBox(height: height * 0.01),
-              CustomeDropDownWidget(
+            ),
+            SizedBox(height: height * 0.01),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: width*0.05),
+              child: CustomeDropDownWidget(
                 downIcon: Icons.keyboard_arrow_down,
                 hint: "Connect with....",
                 list: CommonList.searchTypeList,
                 onSelected: (String value, IconData? icon) {
                   print(value);
                 },
-              ),              SizedBox(height: height * 0.03),
-              Obx(() => buildRangeSlider(
-                'Age Range',
-                controller.minAgeIndex.value,
-                controller.maxAgeIndex.value,
-                0,
-                5,
-                    (min, max) {
-                  controller.updateAgeRange(min, max);
-                },
-              )),
-              SizedBox(height: height * 0.025),
-              Obx(() => buildSlider(
-                'Distance Range',
-                controller.distanceRange.value,
-                0,
-                100,
-                    (value) => controller.updateDistanceRange(value),
-              )),
-              SizedBox(height: height * 0.03),
-              Row(
+              ),
+            ),              SizedBox(height: height * 0.03),
+            Obx(() => buildRangeSlider(
+              'Age Range',
+              controller.minAgeIndex.value,
+              controller.maxAgeIndex.value,
+              0,
+              4,
+                  (min, max) {
+                controller.updateAgeRange(min, max);
+              },
+            )),
+            SizedBox(height: height * 0.025),
+            Obx(() => buildSlider(
+              'Distance Range',
+              controller.distanceRange.value,
+              0,
+              100,
+                  (value) => controller.updateDistanceRange(value),
+            )),
+            SizedBox(height: height * 0.03),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: width*0.05),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -89,11 +98,14 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
 
                 ],
               ),
-              Text("Going global will allow you to see people from all over the world.",
+            ),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: width*0.05),
+              child: Text("Going global will allow you to see people from all over the world.",
                 style: TextStyle(color: Colors.grey, fontSize: width*0.035),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -146,7 +158,6 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
       ],
     );
   }
-
   Widget buildRangeSlider(String label, double startValue, double endValue,
       double min, double max, void Function(double, double) onChanged) {
     List<String> customLabels = [
@@ -157,7 +168,6 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
       '30>'
     ]; // Custom labels to display
     int divisions = customLabels.length - 1; // Number of divisions
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -167,12 +177,20 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
           ),
           child: Text(
             label,
-            style: theme.textTheme.bodyLarge!.copyWith(color: theme.primaryColor),
+            style:
+            theme.textTheme.bodyLarge!.copyWith(color: theme.primaryColor),
           ),
         ),
-        Padding(padding: EdgeInsets.symmetric(horizontal: Get.width * 0.02,),
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: Get.width * 0.02,
+          ),
           child: RangeSlider(
-            values: RangeValues(startValue, endValue), min: min, max: max, divisions: divisions, labels: RangeLabels(
+            values: RangeValues(startValue, endValue),
+            min: min,
+            max: max,
+            divisions: divisions,
+            labels: RangeLabels(
               customLabels[startValue.round()],
               customLabels[endValue.round()],
             ),
@@ -187,4 +205,5 @@ class DiscoveryPreferencesScreenView extends GetView<DiscoveryPreferencesScreenC
       ],
     );
   }
+
 }

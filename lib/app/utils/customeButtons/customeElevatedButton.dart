@@ -14,9 +14,7 @@ class CustomButton extends StatelessWidget {
   double? verticalPadding;
   Color? colour;
   Color? textColour;
-
   bool transparent;
-
   CustomButton(
       {super.key,
       required this.text,

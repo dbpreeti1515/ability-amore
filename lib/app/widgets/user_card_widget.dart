@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../theme/theme.dart';
+import '../../theme/theme.dart';
 class UserCard extends StatelessWidget {
   const UserCard({
     super.key,
-
     required this.user,
   });
-
-
   final Map<String, String> user;
-
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;

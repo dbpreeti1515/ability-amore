@@ -12,7 +12,7 @@ import '../../../../utils/size/size_utils.dart';
 import '../widgets/comments.dart';
 import '../widgets/likes.dart';
 import '../widgets/super_likes.dart';
-import '../../../home/views/widgets/user_card.dart';
+import '../../../../widgets/user_card_widget.dart';
 import '../../controller/match_controller.dart';
 
 class MatchScreen extends StatelessWidget {
@@ -25,10 +25,8 @@ class MatchScreen extends StatelessWidget {
 
 
     return DefaultTabController(
-
       length: 3,
       child: Scaffold(
-
         appBar: AppBar(
           elevation: 0,
           centerTitle: true,

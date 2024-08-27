@@ -57,7 +57,6 @@ class SignUpScreenController extends GetxController {
 
 
 
-  //percnality Tags
 
   void changeSelectedItems(var selectedItems, TagModel item,) {
     if (selectedItems.contains(item)) {

@@ -25,7 +25,7 @@ class ChatList extends StatelessWidget {
                 ListTile(
                   leading: CircleAvatar(
                     radius: 35.0,
-                    backgroundImage: AssetImage(chat.imageUrl),
+                    backgroundImage: AssetImage('assets/dummyImages/Frame 48095569.png'),
                   ),
                   title: Padding(
                     padding:  EdgeInsets.symmetric(vertical: height*0.01),

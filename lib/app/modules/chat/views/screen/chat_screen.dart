@@ -41,7 +41,7 @@ elevation: 1.5,
         children: [
           NewConnectionsSection(),
           SizedBox(height: height *0.025),
-          DIviderWidget(),
+          Divider(),
           SizedBox(height: height *0.012),
           Expanded(child: ChatList()),
         ],

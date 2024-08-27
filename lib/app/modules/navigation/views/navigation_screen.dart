@@ -17,11 +17,9 @@ class NavigationScreen extends GetView<NavigationContoller> {
   @override
   Widget build(BuildContext context) {
      List<Widget> _widgetOptions = <Widget>[
-      HomePage(),
-
+       HomePage(),
        MatchScreen(),
        ChatScreen(),
-
        ProfileScreen(),
     ];
     return Scaffold(

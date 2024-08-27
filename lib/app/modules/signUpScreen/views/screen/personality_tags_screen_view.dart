@@ -3,14 +3,13 @@ import 'package:ability_amore/app/modules/signUpScreen/views/screen/heightScreen
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:get/get.dart';
 
-
-class PersonalityTagsScreenView
-    extends GetView<SignUpScreenController> {
+class PersonalityTagsScreenView extends GetView<SignUpScreenController> {
   SignUpScreenController controller = Get.put(SignUpScreenController());
 
   @override
@@ -25,7 +24,6 @@ class PersonalityTagsScreenView
           shadowColor: Colors.white,
           surfaceTintColor: Colors.white,
           elevation: 0,
-
           leading: IconButton(
               onPressed: () {
                 Get.back();
@@ -55,6 +53,7 @@ class PersonalityTagsScreenView
                   ),
                   SizedBox(height: height * 0.03),
                   Wrap(
+
                     crossAxisAlignment: WrapCrossAlignment.center,
                     alignment: WrapAlignment.center,
                     children: [
@@ -65,48 +64,51 @@ class PersonalityTagsScreenView
                             controller.selectedOptions,
                             controller.listOfTage[index],
                           ),
-                          child: Obx(
-                            () => Container(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: AppColor.appColorPink, width: 2.0),
-                                color: controller.selectedOptions
-                                        .contains(controller.listOfTage[index])
-                                    ? AppColor.appColorPink
-                                    : Colors.white,
-                                borderRadius:
-                                    BorderRadius.circular(width * 0.1),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width * 0.04,
-                                  vertical: width * 0.022),
-                              margin: EdgeInsets.only(
-                                right: width * 0.03,
-                                bottom: width * 0.02,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SvgPicture.asset(
-                                    controller.listOfTage[index].image,
-                                    height: width * 0.05,
-                                    width: width * 0.05,
-                                  ),
-                                  SizedBox(width: width * 0.02),
-                                  MySubHeadingText(
-                                    text: controller.listOfTage[index].text,
-                                    fontSize: width * 0.035,
-                                    fontWeight: FontWeight.w700,
-                                    color: controller.selectedOptions.contains(
-                                            controller.listOfTage[index])
-                                        ? Colors.white
-                                        : AppColor.appColorPink,
-                                    // fontSize: AppSizer.fontSize12,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                          child: Obx(() => CommonTagWidget(
+                                image: controller.listOfTage[index].image,
+                                text: controller.listOfTage[index].text,
+                                isSelected: controller.selectedOptions
+                                    .contains(controller.listOfTage[index]),
+                              )),
+                          // child: Obx(() => Container(
+                          //     decoration: BoxDecoration(
+                          //       border: Border.all(
+                          //           color: AppColor.appColorPink, width: 2.0),
+                          //       color: controller.selectedOptions.contains(controller.listOfTage[index])
+                          //           ? AppColor.appColorPink
+                          //           : Colors.white,
+                          //       borderRadius:
+                          //           BorderRadius.circular(width * 0.1),
+                          //     ),
+                          //     padding: EdgeInsets.symmetric(
+                          //         horizontal: width * 0.04,
+                          //         vertical: width * 0.022),
+                          //     margin: EdgeInsets.only(
+                          //       right: width * 0.03,
+                          //       bottom: width * 0.02,
+                          //     ),
+                          //     child: Row(
+                          //       mainAxisSize: MainAxisSize.min,
+                          //       children: [
+                          //         SvgPicture.asset(
+                          //           controller.listOfTage[index].image,
+                          //           height: width * 0.05,
+                          //           width: width * 0.05,
+                          //         ),
+                          //         SizedBox(width: width * 0.02),
+                          //         MySubHeadingText(
+                          //           text: controller.listOfTage[index].text,
+                          //           fontSize: width * 0.035,
+                          //           fontWeight: FontWeight.w700,
+                          //           color: controller.selectedOptions.contains(
+                          //                   controller.listOfTage[index])
+                          //               ? Colors.white
+                          //               : AppColor.appColorPink,
+                          //           // fontSize: AppSizer.fontSize12,
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),),
                         ),
                       ),
                     ],
@@ -114,7 +116,9 @@ class PersonalityTagsScreenView
                   SizedBox(height: height * 0.01),
                   CustomButton(
                     text: 'Next',
-                    onPressed: () {Get.to(HeightScreen());},
+                    onPressed: () {
+                      Get.to(HeightScreen());
+                    },
                     horizontalPadding: width * 0.2,
                   )
                 ],

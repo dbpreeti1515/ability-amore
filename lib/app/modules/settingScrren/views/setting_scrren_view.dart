@@ -27,14 +27,14 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
           'Settings',
           textAlign: TextAlign.center,
         ),
-        leadingWidth: width * 0.3,
+        // leadingWidth: width * 0.3,
         centerTitle: true,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new,
             size: width * 0.05,
           ),
-          onPressed: () {},
+          onPressed: () {Get.back();},
         ),
         titleTextStyle: GoogleFonts.libreBaskerville(
           color: Colors.pink,
@@ -51,7 +51,9 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
               Divider(
                 color: Colors.grey.shade300,
               ),
-              _buildUpgradeSection(context, height, width),
+              InkWell(
+                  onTap: (){Get.toNamed(Routes.SUBSCRIPTION_SCREEN);},
+                  child: _buildUpgradeSection(context, height, width)),
               _buildSettingsOption(context, height, width,
                   icon: Icons.location_on_outlined,
                   title: 'Discovery Preferences', onTap: () {
@@ -60,7 +62,7 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
               _buildSettingsOption(context, height, width,
                   icon: Icons.lock_outline,
                   title: 'Profile Privacy', onTap: () {
-                    Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
+                    Get.toNamed(Routes.PROFILE_PRIVACY_SCREEN);
                   }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.security_outlined,
@@ -72,8 +74,7 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   title: 'Notification', onTap: () {
                     Get.toNamed(Routes.NOTIFICATION_SCREEN);
                   }),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.star_border, title: 'Subscription', onTap: () {}),
+              _buildSettingsOption(context, height, width, icon: Icons.star_border, title: 'Subscription', onTap: () {Get.toNamed(Routes.SUBSCRIPTION_SCREEN);}),
               _buildSettingsOption(context, height, width,
                   icon: Icons.color_lens_outlined,
                   title: 'App Appearance', onTap: () {
@@ -88,9 +89,7 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
               _buildSettingsOption(context, height, width,
                   icon: Icons.help_outline,
                   title: 'Help & Support',
-                  onTap: () {
-                    Get.toNamed(Routes.HELP_SUPPORT_SCREEN);
-                  }),
+                  onTap: () {Get.toNamed(Routes.HELP_SUPPORT_SCREEN);}),
               _buildSettingsOption(context, height, width,
                   icon: Icons.logout,
                   title: 'Logout',

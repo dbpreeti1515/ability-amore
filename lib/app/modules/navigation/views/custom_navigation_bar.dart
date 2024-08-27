@@ -30,8 +30,9 @@ class CustomBottomNavigationBar extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
+
             _buildNavItem(AppSvg.home,AppSvg.homeOutline, AppText.home, 0, controller),
-            _buildNavItem(AppSvg.heartWhite,AppSvg.heartOutline, AppText.matches, 1, controller),
+            _buildNavItem(AppSvg.heart,AppSvg.heartOutline, AppText.matches, 1, controller),
             _buildNavItem(AppSvg.message,AppSvg.messageOutline, AppText.chats, 2, controller),
             _buildNavItem(AppSvg.profile,AppSvg.userOutline, AppText.profile, 3, controller),
           ],
@@ -42,7 +43,6 @@ class CustomBottomNavigationBar extends StatelessWidget {
 
   Widget _buildNavItem(String selectIcon,String icon, String label, int index, NavController controller) {
     bool isSelected = index == controller.selectedIndex.value;
-
     return GestureDetector(
       onTap: () => controller.changeTabIndex(index),
       child: Container(

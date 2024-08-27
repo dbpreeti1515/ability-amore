@@ -10,6 +10,7 @@ class AppColor{
   static const Color appColorPurple = Color(0xFF362154);
   static const Color purple = Color(0xFF54426E);
   static const Color purplelite = Color(0xFFa9a0b6);
+  static const Color chatScreenBlue = Color(0xFFCED9FD);
 
   static const Color appColorPurpleLight = Color(0xFFF8C6FF);
   static const Color blue = Color(0xFF1877F2);

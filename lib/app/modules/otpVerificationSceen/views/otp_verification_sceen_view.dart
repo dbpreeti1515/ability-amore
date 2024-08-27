@@ -69,7 +69,11 @@ class OtpVerificationSceenView extends GetView<OtpVerificationSceenController> {
                     if(Get.arguments == "Sign Up"){
                       Get.to(RegistrationScreenView());
                     }
+                    else{
+                      Get.toNamed(Routes.NAVIGATION_SCREEN);
+                    }
                   },
+
                 ),
                 SizedBox(height: height * 0.05),
                 Column(

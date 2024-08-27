@@ -37,6 +37,13 @@ abstract class Routes {
   static const BLOCKED_USER_SCREEN = _Paths.BLOCKED_USER_SCREEN;
   static const USER_DETAIL_SCREEN = _Paths.USER_DETAIL_SCREEN;
   static const COMMENT_DETAIL_SCREEN = _Paths.COMMENT_DETAIL_SCREEN;
+  static const NEWCONNECTION_SCREEN = _Paths.NEWCONNECTION_SCREEN;
+  static const SUBSCRIPTION_SCREEN = _Paths.SUBSCRIPTION_SCREEN;
+  static const VEDIO_CALL_SCREEN = _Paths.VEDIO_CALL_SCREEN;
+  static const TEST = _Paths.TEST;
+  static const LIVECHAT_SCREEN = _Paths.LIVECHAT_SCREEN;
+  static const PROFILE_PRIVACY_SCREEN = _Paths.PROFILE_PRIVACY_SCREEN;
+  static const CONGRATS_SCREEN = _Paths.CONGRATS_SCREEN;
 }
 
 abstract class _Paths {
@@ -72,4 +79,11 @@ abstract class _Paths {
   static const BLOCKED_USER_SCREEN = '/blocked-user-screen';
   static const USER_DETAIL_SCREEN = '/user-detail-screen';
   static const COMMENT_DETAIL_SCREEN = '/comment-detail-screen';
+  static const NEWCONNECTION_SCREEN = '/newconnection-screen';
+  static const SUBSCRIPTION_SCREEN = '/subscription-screen';
+  static const VEDIO_CALL_SCREEN = '/vedio-call-screen';
+  static const TEST = '/test';
+  static const LIVECHAT_SCREEN = '/livechat-screen';
+  static const PROFILE_PRIVACY_SCREEN = '/profile-privacy-screen';
+  static const CONGRATS_SCREEN = '/congrats-screen';
 }
