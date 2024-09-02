@@ -1,14 +1,10 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-
 import 'personality_tags_screen_view.dart';
-
 class BioScreenView extends GetView<SignUpScreenController> {
   SignUpScreenController controller = Get.put(SignUpScreenController());
 

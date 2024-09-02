@@ -1,15 +1,20 @@
 import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import '../controllers/login_screen_controller.dart';
+
 class LoginScreenView extends GetView<LoginScreenController> {
   const LoginScreenView({super.key});
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -37,7 +42,8 @@ class LoginScreenView extends GetView<LoginScreenController> {
                   ),
                   SizedBox(height: height * 0.03),
                   const MySubHeadingText(
-                    text: "Sign in to continue your journey with Ability Amore.",
+                    text:
+                        "Sign in to continue your journey with Ability Amore.",
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),
@@ -132,7 +138,6 @@ class LoginScreenView extends GetView<LoginScreenController> {
                   CustomButton(
                     verticalPadding: height * 0.03,
                     horizontalPadding: width * 0.09,
-
                     text: 'Login In With Email Address',
                     onPressed: () {
                       Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
@@ -141,24 +146,7 @@ class LoginScreenView extends GetView<LoginScreenController> {
                     textColour: Colors.black,
                   ),
                   SizedBox(height: height * 0.03),
-                  SizedBox(
-                    width: width * 0.68,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/google_Icon.svg',
-                          width: width * 0.08,
-                        ),
-                        SvgPicture.asset('assets/icons/faceBook_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/insta_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/writing.svg',
-                            width: width * 0.08),
-                      ],
-                    ),
-                  ),
+                  const SocialIconsWidget(),
                   SizedBox(height: height * 0.26),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -170,10 +158,8 @@ class LoginScreenView extends GetView<LoginScreenController> {
                           fontWeight: FontWeight.w800,
                           fontSize: width * 0.035),
                       InkWell(
-
-                        onTap: (){
+                        onTap: () {
                           Get.toNamed(Routes.SIGN_UP_SCREEN);
-
                         },
                         child: MySubHeadingText(
                           text: ' Sign Up',

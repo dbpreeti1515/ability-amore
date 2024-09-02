@@ -3,6 +3,7 @@ import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -121,24 +122,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                     textColour: Colors.black,
                   ),
                   SizedBox(height: height * 0.03),
-                  SizedBox(
-                    width: width * 0.68,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/google_Icon.svg',
-                          width: width * 0.08,
-                        ),
-                        SvgPicture.asset('assets/icons/faceBook_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/insta_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/x_icon.svg',
-                            width: width * 0.08),
-                      ],
-                    ),
-                  ),
+                  const SocialIconsWidget(),
                   SizedBox(height: height * 0.15),
                   Row(
                     mainAxisSize: MainAxisSize.min,

@@ -34,41 +34,41 @@ class NotificationScreenView extends GetView<NotificationScreenController> {
               controller.messageNotifications,
               width,
             ),
-            buildSwitchTile(
-              'Likes & Super Likes',
-              controller.likesAndSuperLikes,
-              width,
-            ),
-            buildSwitchTile(
-              'Activity Reminders',
-              controller.activityReminders,
-              width,
-            ),
-            buildSwitchTile(
-              'Promotional Notifications',
-              controller.promotionalNotifications,
-              width,
-            ),
-            buildSwitchTile(
-              'Safety and Privacy Alerts',
-              controller.safetyAndPrivacyAlerts,
-              width,
-            ),
+            // buildSwitchTile(
+            //   'Likes & Super Likes',
+            //   controller.likesAndSuperLikes,
+            //   width,
+            // ),
+            // buildSwitchTile(
+            //   'Activity Reminders',
+            //   controller.activityReminders,
+            //   width,
+            // ),
+            // buildSwitchTile(
+            //   'Promotional Notifications',
+            //   controller.promotionalNotifications,
+            //   width,
+            // ),
+            // buildSwitchTile(
+            //   'Safety and Privacy Alerts',
+            //   controller.safetyAndPrivacyAlerts,
+            //   width,
+            // ),
             buildSwitchTile(
               'Push Notifications',
               controller.pushNotifications,
               width,
             ),
-            buildSwitchTile(
-              'Email Notifications',
-              controller.emailNotifications,
-              width,
-            ),
-            buildSwitchTile(
-              'SMS Notifications',
-              controller.smsNotifications,
-              width,
-            ),
+            // buildSwitchTile(
+            //   'Email Notifications',
+            //   controller.emailNotifications,
+            //   width,
+            // ),
+            // buildSwitchTile(
+            //   'SMS Notifications',
+            //   controller.smsNotifications,
+            //   width,
+            // ),
             buildSwitchTile(
               'In-App Notifications',
               controller.inAppNotifications,

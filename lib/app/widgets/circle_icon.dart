@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
-
-
+import 'package:flutter_svg/flutter_svg.dart';
 import '../utils/constants/application_colors.dart';
 class CircleIcon extends StatelessWidget {
   CircleIcon({
@@ -17,14 +15,26 @@ class CircleIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    return CircleAvatar(
-        radius: width * 0.06,
-        backgroundColor: AppColor.white,
-        child: IconButton(
-          icon: CustomImageView(imagePath: imagePath,
-            color: color,
-          ),
-          onPressed: onPressed,
-        ));
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            spreadRadius: 1,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          )
+        ],
+      ),
+      child: CircleAvatar(
+          radius: width * 0.07,
+          backgroundColor: AppColor.white,
+          child: IconButton(
+            icon: SvgPicture.asset(imagePath,color: color,width: width*0.06,height: width*0.06,),
+            onPressed: onPressed,
+          )),
+    );
   }
 }

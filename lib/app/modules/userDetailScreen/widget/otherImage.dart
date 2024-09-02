@@ -1,10 +1,7 @@
 import 'package:ability_amore/app/modules/userDetailScreen/controllers/user_detail_screen_controller.dart';
-import 'package:ability_amore/app/utils/constants/app_svg.dart';
-import 'package:ability_amore/app/utils/constants/application_colors.dart';
-import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
+import 'package:ability_amore/app/modules/userDetailScreen/widget/profileImage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-
 class OtherImage extends StatelessWidget {
   const OtherImage({
     super.key,
@@ -12,11 +9,9 @@ class OtherImage extends StatelessWidget {
     required this.controller,
     required this.width,
   });
-
   final double height;
   final UserDetailScreenController controller;
   final double width;
-
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -33,37 +28,38 @@ class OtherImage extends StatelessWidget {
                     controller.setCurrentPage(index);
                   },
                   itemBuilder: (context, index) {
-                    return Container(
-                      margin: EdgeInsets.symmetric(
-                          horizontal: width * 0.04),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(25),
-                        image: DecorationImage(
-                          image: AssetImage(controller.images[index]),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    );
+                    return ProfileImage(imagePath: controller.images[index]);
+
+                    // return Container(
+                    //   margin: EdgeInsets.symmetric(
+                    //       horizontal: width * 0.04),
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(25),
+                    //     image: DecorationImage(
+                    //       image: AssetImage(controller.images[index]),
+                    //       fit: BoxFit.cover,
+                    //     ),
+                    //   ),
+                    // );
                   },
                 ),
               ),
             ],
           ),
         ),
-        Align(
-          alignment: Alignment.bottomRight,
-          heightFactor: height * 0.0094,
-          widthFactor: width * 0.0152,
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: AppColor.white,
-            child: CustomImageView(
-              imagePath: AppSvg.chat,
-            ),
-          ),
-        ),
-        Align(
-            alignment: Alignment.bottomCenter,
+        // Align(
+        //   alignment: Alignment.bottomRight,
+        //   heightFactor: height * 0.0094,
+        //   widthFactor: width * 0.0152,
+        //   child: CircleAvatar(
+        //     radius: 28,
+        //     backgroundColor: AppColor.white,
+        //     child: CustomImageView(
+        //       imagePath: AppSvg.chat,
+        //     ),
+        //   ),
+        // ),
+        Align(alignment: Alignment.bottomCenter,
             heightFactor: height * 0.01355,
             widthFactor: width * 0.0152,
             child: Padding(
@@ -74,8 +70,8 @@ class OtherImage extends StatelessWidget {
                   children: List.generate(controller.images.length,
                           (index) {
                         return AnimatedContainer(
-                          duration: Duration(milliseconds: 300),
-                          margin: EdgeInsets.symmetric(horizontal: 4.0),
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 4.0),
                           width: controller.imagePage.value == index
                               ? 12.0
                               : 8.0,

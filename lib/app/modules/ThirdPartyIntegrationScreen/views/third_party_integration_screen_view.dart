@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -33,7 +34,7 @@ class ThirdPartyIntegrationScreenView
             'Connected',
             Icons.check_circle_outline,
             Colors.green,
-            'assets/icons/google_Icon.svg', // Replace with your asset path
+           AppSvg.googleIcon, // Replace with your asset path
           ),
           _buildIntegrationTile(
             context,
@@ -41,7 +42,7 @@ class ThirdPartyIntegrationScreenView
             'Connected',
             Icons.check_circle_outline,
             Colors.green,
-            'assets/icons/faceBook_icon.svg', // Replace with your asset path
+            AppSvg.faceBookIconIcon, // Replace with your asset path
           ),
           _buildIntegrationTile(
             context,
@@ -49,7 +50,7 @@ class ThirdPartyIntegrationScreenView
             'Connect',
             Icons.add_circle_outline,
             Colors.pink,
-            'assets/icons/insta_icon.svg',
+            AppSvg.instagramIcon, // Replace with your asset path
             // Replace with your asset path
           ),
           _buildIntegrationTile(
@@ -58,7 +59,7 @@ class ThirdPartyIntegrationScreenView
             'Connect',
             Icons.add_circle_outline,
             Colors.pink,
-            'assets/icons/x_icon.svg', // Replace with your asset path
+            AppSvg.xIcon, // Replace with your asset path
           ),
         ],
       ),

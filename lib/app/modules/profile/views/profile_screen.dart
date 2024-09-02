@@ -13,15 +13,10 @@ import '../../../utils/common/divider.dart';
 import '../../../utils/constants/app_text.dart';
 import '../../../utils/constants/application_colors.dart';
 import '../../../utils/size/size_utils.dart';
-import '../../home/views/widgets/borderIcon.dart';
-import '../../home/views/widgets/info_row.dart';
-import '../../home/views/widgets/volume_text.dart';
 import '../controllers/profile_controller.dart';
-
-// Define the ProfileController
 class ProfileScreen extends StatelessWidget {
   final ProfileController controller = Get.put(ProfileController());
-
+   ProfileScreen({super.key});
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -97,7 +92,9 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             children: [
               if(controller.isProfileCard.value)
-                _buildProfileCompletion(),
+                InkWell(
+                  onTap: (){  Get.toNamed(Routes.EDIT_PROFILE_SCREEN);},
+                    child: _buildProfileCompletion()),
               _buildProfileCard(),
             ],
           ),
@@ -108,7 +105,7 @@ class ProfileScreen extends StatelessWidget {
         width: width * 0.11, // Specify the desired width
         height: height * 0.07, // Specify the desired height
         child: FloatingActionButton(
-          shape: CircleBorder(),
+          shape: const CircleBorder(),
           onPressed: (){
             Get.toNamed(Routes.EDIT_PROFILE_SCREEN);
           },
@@ -119,11 +116,8 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-
-
     );
   }
-
   Widget _buildProfileCompletion() {
     final height = MediaQuery.sizeOf(Get.context!).height;
     final width = MediaQuery.sizeOf(Get.context!).width;
@@ -203,7 +197,6 @@ class ProfileScreen extends StatelessWidget {
       return Card(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-
         ),
         color: AppColor.purple,
         child: Stack(
@@ -217,10 +210,9 @@ class ProfileScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Stack(
-
                     alignment: Alignment.center,
                     children: [
-                      CircularProgressIndicator(
+                      const CircularProgressIndicator(
                         value: 0.25,
                         strokeAlign: 7,
                         strokeCap: StrokeCap.round,
@@ -229,9 +221,8 @@ class ProfileScreen extends StatelessWidget {
                         backgroundColor: AppColor.purplelite,
                       ),
                       Text(
-                        controller.profilePercentage.value.toString() + '%',
-                        style: theme.textTheme.headlineSmall!
-                            .copyWith(color: Colors.white),
+                        '${controller.profilePercentage.value}%',
+                        style: theme.textTheme.headlineSmall!.copyWith(color: Colors.white),
                       )
                     ],
                   ),
@@ -252,15 +243,10 @@ class ProfileScreen extends StatelessWidget {
 
                         ),
                       ),
-
                       SizedBox(
                           width: width * 0.6,
-                          child: Text(
-                            'Complete your profile to experience the best dating experience and better matches!',
-                            style: theme.textTheme.labelSmall!
-                                .copyWith(color: Colors.white),
+                           child: Text('Complete your profile to experience the best dating experience and better matches!', style: theme.textTheme.labelSmall!.copyWith(color: Colors.white),
                             maxLines: 2,
-
                           ))
                     ],
                   ),
@@ -271,7 +257,7 @@ class ProfileScreen extends StatelessWidget {
               // top: height * 0.0,
               right: width * 0.0015,
               child: IconButton(
-                icon: Icon(Icons.close, color: Colors.white,size: 22,),
+                icon: const Icon(Icons.close, color: Colors.white,size: 22,),
 
                 onPressed: () {
                   controller.isProfileCard.value = false;
@@ -345,7 +331,7 @@ class ProfileScreen extends StatelessWidget {
               text: 'Relationship Goals',
             ),
             SizedBox(height: height * 0.02),
-            CommonTagWidget(text: 'Long-term Relationship',image: 'assets/svg/icons/long_term.svg',),
+            const CommonTagWidget(text: 'Long-term Relationship',image: 'assets/svg/icons/long_term.svg',),
             SizedBox(height: height * 0.02),
           ],
         ),
@@ -452,23 +438,23 @@ class ProfileContent extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 16.0),
+          const SizedBox(height: 16.0),
           Center(
             child: Text(
               name,
-              style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
             ),
           ),
-          SizedBox(height: 16.0),
+          const SizedBox(height: 16.0),
           buildInfoRow(Icons.person, gender),
           buildInfoRow(Icons.height, height),
           buildInfoRow(Icons.location_city, location),
-          SizedBox(height: 16.0),
-          Text(
+          const SizedBox(height: 16.0),
+          const Text(
             'About Bio',
             style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 8.0),
+          const SizedBox(height: 8.0),
           Text(bio),
         ],
       ),
@@ -479,7 +465,7 @@ class ProfileContent extends StatelessWidget {
     return Row(
       children: [
         Icon(icon),
-        SizedBox(width: 8.0),
+        const SizedBox(width: 8.0),
         Text(info),
       ],
     );
@@ -491,9 +477,9 @@ class NextPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Next Page'),
+        title: const Text('Next Page'),
       ),
-      body: Center(
+      body: const Center(
         child: Text('This is the next page.'),
       ),
     );

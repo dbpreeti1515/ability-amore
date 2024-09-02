@@ -1,36 +1,16 @@
 import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/widgets/commanAppBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/account_and_security_screen_controller.dart';
-
 class AccountAndSecurityScreenView extends GetView<AccountAndSecurityScreenController> {
   const AccountAndSecurityScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Account & Security',
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.w600,
-            fontSize: width * 0.045,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        elevation: 1,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black, size: width * 0.06),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-      ),
+      appBar: CommonAppBar(title: 'Account & Security',),
       body: Column(
         children: [
           ListTile(

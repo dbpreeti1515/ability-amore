@@ -1,25 +1,26 @@
 import 'dart:io';
-
 import 'package:ability_amore/app/modules/editProfile/controllers/edit_profile_controller.dart';
 import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/edit_bio.dart';
+import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/excercise_screen.dart';
+import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/smoke_screen.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:ability_amore/app/widgets/commonTagWidget.dart';
+import 'package:ability_amore/app/widgets/customeDatePicker.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-
 import '../../../../utils/common/divider.dart';
 import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/list.dart';
 import '../../../../utils/customeTextField/myTextField.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
-
+import 'widgets/alcohol_screen.dart';
+import 'widgets/personality_tags_screen_view.dart';
 class EditProfileScreen extends GetView<EditProfileController> {
   const EditProfileScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -50,25 +51,32 @@ class EditProfileScreen extends GetView<EditProfileController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ProfilePictureGrid(),
-            SizedBox(height: height * 0.02),
             Text('Profile Essentials', style: theme.textTheme.headlineSmall),
             ProfileEssentialsForm(),
             SizedBox(height: height * 0.02),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Hobbies & Interests',
-                    style: theme.textTheme.headlineSmall),
-               SvgPicture.asset('assets/svg/icons/edit.svg')
-               // CustomImageView(imagePath: AppSvg.profile,)
+                Text('Hobbies & Interests', style: theme.textTheme.headlineSmall),
+                SvgPicture.asset('assets/svg/icons/edit.svg'),
+                InkWell(
+                    onTap: () {
+                      Get.to(PersonalityTagsWidgetView());
+                    },
+                    child: SvgPicture.asset(
+                      'assets/svg/icons/Edit.svg',
+                      color: AppColor.appColorPurple,
+                      width: width * 0.06,
+                    )),
+
+                // CustomImageView(imagePath: AppSvg.profile,)
               ],
             ),
             HobbiesInterestsTags(),
             SizedBox(height: height * 0.02),
-            AboutBio(),
+            const AboutBio(),
             SizedBox(height: height * 0.02),
             LifestyleSection(),
-
-
           ],
         ),
       ),
@@ -79,80 +87,106 @@ class EditProfileScreen extends GetView<EditProfileController> {
 class ProfilePictureGrid extends StatelessWidget {
   final EditProfileController controller = Get.put(EditProfileController());
 
+   ProfilePictureGrid({super.key});
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-    return Obx(() {
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: NeverScrollableScrollPhysics(),
-        itemCount: controller.profilePictures.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: height * 0.015,
-          crossAxisSpacing: width * 0.03,
-          childAspectRatio: 0.72, // Adjust the aspect ratio to change height
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          vertical: height * 0.03, horizontal: width * 0.03),
+      child: SizedBox(
+        height: height * 0.44, // Define a height
+        width: double.infinity, // Define a width
+        child: GridView.builder(
+          itemCount: 6,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            childAspectRatio: width * 0.0017,
+            crossAxisSpacing: width * 0.05,
+            mainAxisSpacing: width * 0.05,
+            crossAxisCount: 3,
+          ),
+          itemBuilder: (context, index) {
+            return InkWell(
+                onTap: () {
+                  controller.pickImage(index);
+                },
+                child: Obx(() => controller.imageList[index].value == null
+                    ? CustomePhotoContainer(height, width)
+                    : CustomePhotoContainerWithImage(height, width, index))
+                // CustomePhotoContainer(height, width)
+                );
+          },
         ),
-        itemBuilder: (context, index) {
-          return Card(
-            color: AppColor.grey,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15.0),
+      ),
+    );
+  }
+
+  Widget CustomePhotoContainer(double height, double width) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(width * 0.03),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.add,
+          size: width * 0.07,
+          color: Colors.grey.shade700,
+        ),
+      ),
+    );
+  }
+
+  Widget CustomePhotoContainerWithImage(double height, double width, index) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(width * 0.03),
+      ),
+      child: Stack(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(width * 0.03),
+            child: Image.file(
+              File(controller.imageList[index].value!.path),
+              width: width * 0.25,
+              fit: BoxFit.fill,
             ),
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(15.0),
-                  child: controller.profilePictures[index] != null
-                      ? Image.file(
-                          File(controller.profilePictures[index]!),
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                        )
-                      : GestureDetector(
-                          onTap: () {
-                            controller.takePicture(index);
-                          },
-                          child: Center(
-                              child: Icon(
-                            Icons.add,
-                            size: width * 0.065,
-                            weight: 0.1,
-                          )),
-                        ),
-                ),
-                if (controller.profilePictures[index] != null)
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: GestureDetector(
-                      onTap: () {
-                        controller.removeProfilePicture(index);
-                      },
-                      child: CircleAvatar(
-                        radius: width * 0.025,
-                        backgroundColor: AppColor.appColorPink,
-                        child: Icon(
-                          Icons.close,
-                          size: width * 0.032,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+          ),
+          Align(
+            alignment: Alignment.topRight,
+            child: InkWell(
+              onTap: () {
+                controller.removeImage(index);
+              },
+              child: Container(
+                  width: width * 0.07,
+                  height: width * 0.07,
+                  decoration: const BoxDecoration(
+                    color: AppColor.appColorPink, // Background color
+                    shape: BoxShape.circle, // Shape of the container
                   ),
-              ],
+                  child: Center(
+                    child: Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: width * 0.045,
+                    ),
+                  )),
             ),
-          );
-        },
-      );
-    });
+          )
+        ],
+      ),
+    );
   }
 }
 
 class ProfileEssentialsForm extends StatelessWidget {
   final EditProfileController controller = Get.put(EditProfileController());
+
+   ProfileEssentialsForm({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -172,15 +206,17 @@ class ProfileEssentialsForm extends StatelessWidget {
               width: width * 0.07,
             ),
             Expanded(
-              child: MyTextFeild(
-                  hintText: 'Birthday',
-                  keyboardType: TextInputType.datetime,
-                  suffix: IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.calendar_today_outlined,
-                        size: width * 0.05,
-                      ))),
+              child: Obx(() => CustomDatePicker(
+                    hintText: 'Birthday',
+                    controller: TextEditingController(
+                        text: controller.selectedDate.value),
+                    onDateChanged: (pickedDate) {
+                      controller
+                          .setSelectedDate(pickedDate); // Update selected date
+                    },
+                    iconSize:
+                        width * 0.05, // Adjust icon size based on your design
+                  )),
             ),
           ],
         ),
@@ -203,7 +239,6 @@ class ProfileEssentialsForm extends StatelessWidget {
             ),
             Expanded(
               child: CustomeDropDownWidget(
-
                 hint: 'Pronouns',
                 list: CommonList.pronounsList,
                 onSelected: (String value, IconData? icon) {
@@ -212,7 +247,8 @@ class ProfileEssentialsForm extends StatelessWidget {
               ),
             )
           ],
-        ),    SizedBox(
+        ),
+        SizedBox(
           height: height * 0.02,
         ),
         Row(
@@ -231,7 +267,6 @@ class ProfileEssentialsForm extends StatelessWidget {
             ),
             Expanded(
               child: CustomeDropDownWidget(
-
                 hint: 'Religion',
                 list: CommonList.religionList,
                 onSelected: (String value, IconData? icon) {
@@ -244,7 +279,6 @@ class ProfileEssentialsForm extends StatelessWidget {
         SizedBox(height: height * 0.033),
         const DIviderWidget(),
         SizedBox(height: height * 0.005),
-
       ],
     );
   }
@@ -253,40 +287,41 @@ class ProfileEssentialsForm extends StatelessWidget {
 class HobbiesInterestsTags extends StatelessWidget {
   final EditProfileController controller = Get.put(EditProfileController());
 
+   HobbiesInterestsTags({super.key});
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
 
-      return Column(
-        children: [
-          SizedBox(height: height * 0.02),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.start,
-            runSpacing: height * 0.005,
-            children: [
-              for (var item in CommonList.hobbies)
-                CommonTagWidget(text: item['text']!,image: item['imagePath'],),
-
-            ],
-          ),
-          SizedBox(height: height * 0.005),
-  
-
-
-        ],
-      );
-
+    return Column(
+      children: [
+        SizedBox(height: height * 0.02),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.start,
+          runSpacing: height * 0.005,
+          children: [
+            for (var item in CommonList.hobbies)
+              CommonTagWidget(
+                text: item['text']!,
+                image: item['imagePath'],
+              ),
+          ],
+        ),
+        SizedBox(height: height * 0.005),
+      ],
+    );
   }
 }
+
 class AboutBio extends StatelessWidget {
   const AboutBio({super.key});
 
   @override
-  Widget build(BuildContext context) {  final height = MediaQuery.sizeOf(context).height;
-  final width = MediaQuery.sizeOf(context).width;
-
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final width = MediaQuery.sizeOf(context).width;
     return Column(
       children: [
         const DIviderWidget(),
@@ -294,47 +329,51 @@ class AboutBio extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('About Bio',    style: theme.textTheme.headlineSmall!
-                  .copyWith(color: AppColor.black,
-              fontSize: Get.width*.061,
-              fontWeight: FontWeight.w600)),
+            Text('About Bio',
+                style: theme.textTheme.headlineSmall!.copyWith(
+                    color: AppColor.black,
+                    fontSize: Get.width * .061,
+                    fontWeight: FontWeight.w600)),
 
-          InkWell(
-            onTap: (){
-              Get.to(EditBio());
-
-            },
-              child: Image.asset('assets/icons/Edit.png',color: Colors.black,width: width * 0.06,)),
-          // CustomImageView(
-          //     imagePath: 'assets/svg/icons/edit.svg',
-          //     width: width * 0.06,
-          //   color: Colors.black,
-          //   ),
-     
-            
+            InkWell(
+                onTap: () {
+                  Get.to(const EditBio());
+                },
+                child: SvgPicture.asset(
+                  'assets/svg/icons/Edit.svg',
+                  color: AppColor.appColorPurple,
+                  width: width * 0.06,
+                )),
+            // CustomImageView(
+            //     imagePath: 'assets/svg/icons/edit.svg',
+            //     width: width * 0.06,
+            //   color: Colors.black,
+            //   ),
           ],
         ),
-
         const SizedBox(height: 8.0),
         Text(
           'Living life one pose at a time. As a model, I\'ve traveled the world and met incredible people. Excited to connect with more like-minded souls.',
-          style: theme.textTheme.titleLarge!
-              .copyWith(fontWeight: FontWeight.w400),
+          style:
+              theme.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w400),
         ),
         SizedBox(height: height * 0.02),
       ],
     );
   }
 }
+
 class LifestyleSection extends StatelessWidget {
   final EditProfileController controller = Get.put(EditProfileController());
+
+   LifestyleSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           'Lifestyle',
           style: TextStyle(
             fontSize: 18,
@@ -342,37 +381,36 @@ class LifestyleSection extends StatelessWidget {
           ),
         ),
         Obx(() => LifestyleItem(
-          title: 'Smoking Habits',
-          imagePath: AppSvg.smoke, // Replace with your icon path
-          value: controller.smokingHabits.value,
-          onTap: () {
-            // Handle update logic here
-            controller.updateSmokingHabits('YourValue');
-          },
-        )),
+              title: 'Smoking Habits',
+              imagePath: AppSvg.smoke, // Replace with your icon path
+              value: controller.smokingHabits.value,
+              onTap: () {
+                Get.to(SmokeWidget());
+                // Handle update logic here
+              },
+            )),
         Obx(() => LifestyleItem(
-          title: 'Drinking Habits',
-          imagePath:AppSvg.drink, // Replace with your icon path
-          value: controller.drinkingHabits.value,
-          onTap: () {
-            // Handle update logic here
-            controller.updateDrinkingHabits('YourValue');
-          },
-        )),
+              title: 'Drinking Habits',
+              imagePath: AppSvg.drink, // Replace with your icon path
+              value: controller.drinkingHabits.value,
+              onTap: () {
+                // Handle update logic here
+                Get.to(AlcoholWidget());
+              },
+            )),
         Obx(() => LifestyleItem(
-          title: 'Workout',
-          imagePath: AppSvg.smoke, // Replace with your icon path
-          value: controller.workout.value,
-          onTap: () {
-            // Handle update logic here
-            controller.updateWorkout('YourValue');
-          },
-        )),
+              title: 'Workout',
+              imagePath: AppSvg.smoke, // Replace with your icon path
+              value: controller.workout.value,
+              onTap: () {
+                // Handle update logic here
+                Get.to(ExerciseWidget());
+              },
+            )),
       ],
     );
   }
 }
-
 
 class LifestyleItem extends StatelessWidget {
   final String title;
@@ -380,7 +418,7 @@ class LifestyleItem extends StatelessWidget {
   final String value;
   final VoidCallback onTap;
 
-  LifestyleItem({
+  LifestyleItem({super.key,
     required this.title,
     required this.imagePath,
     required this.value,
@@ -391,23 +429,31 @@ class LifestyleItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-    return ListTile(
-      leading:    CustomImageView(
-        imagePath: imagePath,
-      ),
-      title: Text(title),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value.isEmpty ? 'Select' : value,
-            style: TextStyle(color: value.isEmpty ? Colors.grey : Colors.black),
-          ),
-          IconButton(onPressed: (){}, icon: Icon(Icons.arrow_forward_ios,size: width *0.04 ,))
-
-        ],
-      ),
+    return InkWell(
       onTap: onTap,
+      child: ListTile(
+        leading: CustomImageView(
+          imagePath: imagePath,
+        ),
+        title: Text(title),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value.isEmpty ? 'Select' : value,
+              style:
+                  TextStyle(color: value.isEmpty ? Colors.grey : Colors.black),
+            ),
+            SizedBox(
+              width: width * 0.025,
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: width * 0.04,
+            )
+          ],
+        ),
+      ),
     );
   }
 }

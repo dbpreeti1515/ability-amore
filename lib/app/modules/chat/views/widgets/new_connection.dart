@@ -4,13 +4,9 @@ import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../utils/constants/application_colors.dart';
-
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-
 class NewConnectionsSection extends StatelessWidget {
   final controller = Get.find<ChatController>();
-
+   NewConnectionsSection({super.key});
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -52,28 +48,33 @@ class NewConnectionsSection extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 children: controller.connections
                     .map(
-                      (url) => Padding(
-                        padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-                        child: CircleAvatar(
-                          radius: 35.0,
-                          backgroundImage: AssetImage(
-                              'assets/dummyImages/Frame 48095569.png'),
-                          child: Align(
-                            alignment: Alignment.bottomRight,
-                            child: Container(
-                              margin: EdgeInsets.only(right: width * 0.013),
-                              height: height * 0.015,
-                              width: width * 0.03,
-                              decoration: BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.white,
-                                    blurRadius: 0.5,
-                                    spreadRadius: 1.5,
-                                  ),
-                                ],
-                                color: AppColor.appColorPink,
-                                shape: BoxShape.circle,
+                      (url) => InkWell(
+                        onTap: () {
+                          Get.toNamed(Routes.CHATE_DETAIL_SCREEN);
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+                          child: CircleAvatar(
+                            radius: 35.0,
+                            backgroundImage: const AssetImage(
+                                'assets/dummyImages/Frame 48095569.png'),
+                            child: Align(
+                              alignment: Alignment.bottomRight,
+                              child: Container(
+                                margin: EdgeInsets.only(right: width * 0.013),
+                                height: height * 0.015,
+                                width: width * 0.03,
+                                decoration: const BoxDecoration(
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.white,
+                                      blurRadius: 0.5,
+                                      spreadRadius: 1.5,
+                                    ),
+                                  ],
+                                  color: AppColor.appColorPink,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
                             ),
                           ),

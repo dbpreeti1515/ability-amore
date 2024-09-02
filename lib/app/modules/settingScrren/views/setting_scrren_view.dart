@@ -75,17 +75,17 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                     Get.toNamed(Routes.NOTIFICATION_SCREEN);
                   }),
               _buildSettingsOption(context, height, width, icon: Icons.star_border, title: 'Subscription', onTap: () {Get.toNamed(Routes.SUBSCRIPTION_SCREEN);}),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.color_lens_outlined,
-                  title: 'App Appearance', onTap: () {
-                    Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
-                  }),
-              _buildSettingsOption(context, height, width,
-                  icon: Icons.sync_alt,
-                  title: 'Third Party Integrations',
-                  onTap: () {
-                    Get.toNamed(Routes.THIRD_PARTY_INTEGRATION_SCREEN);
-                  }),
+              // _buildSettingsOption(context, height, width,
+              //     icon: Icons.color_lens_outlined,
+              //     title: 'App Appearance', onTap: () {
+              //       Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
+              //     }),
+              // _buildSettingsOption(context, height, width,
+              //     icon: Icons.sync_alt,
+              //     title: 'Third Party Integrations',
+              //     onTap: () {
+              //       Get.toNamed(Routes.THIRD_PARTY_INTEGRATION_SCREEN);
+              //     }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.help_outline,
                   title: 'Help & Support',

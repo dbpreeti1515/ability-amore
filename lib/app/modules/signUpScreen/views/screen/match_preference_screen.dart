@@ -10,10 +10,9 @@ import '../../../../utils/customeText/myText.dart';
 import '../../../../utils/customeTextField/myTextField.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
 import '../../controllers/sign_up_screen_controller.dart';
-
 class MatchPreferencesScreen extends StatelessWidget {
    MatchPreferencesScreen({super.key});
-  final controller = SignUpScreenController.instance;
+  final controller = Get.put(SignUpScreenController());
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;

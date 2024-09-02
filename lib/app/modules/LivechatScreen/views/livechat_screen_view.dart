@@ -2,11 +2,8 @@ import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/widgets/commanAppBar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import 'package:get/get.dart';
-
 import '../controllers/livechat_screen_controller.dart';
-
 class LivechatScreenView extends GetView<LivechatScreenController> {
    LivechatScreenView({super.key});
   final TextEditingController _textController = TextEditingController();
@@ -73,16 +70,15 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
                       decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(width*0.1)
-
                       ),
                       child: TextField(
                         controller: _textController,
                         decoration: InputDecoration(
-                          prefixIcon:IconButton(icon:  SvgPicture.asset('assets/svg/icons/chatDetailScreen/smileIcon.svg'),onPressed: (){},),
+                          // prefixIcon:IconButton(icon:  SvgPicture.asset('assets/svg/icons/chatDetailScreen/smileIcon.svg'),onPressed: (){},),
                           suffixIcon: SizedBox(
                             width: width*0.3,
                             child: Row(children: [
-                              IconButton(onPressed: (){}, icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/clipIcon.svg'),),
+                              IconButton(onPressed: (){_showAttachmentOptions(context,width);}, icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/clipIcon.svg'),),
                               IconButton(onPressed: (){}, icon: SvgPicture.asset('assets/svg/icons/chatDetailScreen/Send.svg'),)
                             ],),
                           ),
@@ -92,7 +88,7 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
                             borderRadius: BorderRadius.circular(15), // Match the Container's borderRadius
                             borderSide: BorderSide.none, // No border for InputDecoration
                           ),
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16.0, vertical: 14.0),
                           hintStyle: TextStyle(fontSize: width * 0.04),
                         ),
@@ -104,7 +100,7 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
                   Padding(
                     padding:  EdgeInsets.symmetric(vertical: height*0.01,horizontal: width*0.03),
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                           color: AppColor.appColorPurple,
                           shape: BoxShape.circle
                       ),
@@ -125,4 +121,42 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
       ),
     );
   }
+
+   void _showAttachmentOptions(BuildContext context, double width) {
+     showModalBottomSheet(
+       context: context,
+       shape: RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+       ),
+       builder: (context) {
+         return Container(
+           padding: EdgeInsets.all(16),
+           child: Row(
+             mainAxisAlignment: MainAxisAlignment.spaceAround,
+             children: [
+               _buildAttachmentOption(context, Icons.camera_alt, 'Camera', AppColor.chatScreenBlue),
+               _buildAttachmentOption(context, Icons.insert_drive_file, 'Document', Colors.red),
+               _buildAttachmentOption(context, Icons.photo, 'Gallery', Colors.blue),
+               _buildAttachmentOption(context, Icons.audiotrack, 'Audio', Colors.orange),
+             ],
+           ),
+         );
+       },
+     );
+   }
+
+   Widget _buildAttachmentOption(BuildContext context, IconData icon, String label, Color color) {
+     return Column(
+       mainAxisSize: MainAxisSize.min,
+       children: [
+         CircleAvatar(
+           radius: 30,
+           backgroundColor: color,
+           child: Icon(icon, color: Colors.white, size: 30),
+         ),
+         SizedBox(height: 8),
+         Text(label, style: TextStyle(fontSize: 14)),
+       ],
+     );
+   }
 }

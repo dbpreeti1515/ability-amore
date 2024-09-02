@@ -2,6 +2,7 @@ import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -12,8 +13,6 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import '../../../../utils/customeText/myText.dart';
 import '../../controllers/sign_up_screen_controller.dart';
 import 'match_preference_screen.dart';
-
-
 
 class SignUpScreenView extends GetView<SignUpScreenController> {
   @override
@@ -43,7 +42,8 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                   ),
                   SizedBox(height: height * 0.03),
                   const MySubHeadingText(
-                    text: "Create your account below to start your journey towards finding genuine connections.",
+                    text:
+                        "Create your account below to start your journey towards finding genuine connections.",
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),
@@ -97,13 +97,16 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                     },
                   ),
                   SizedBox(height: height * 0.0),
-                  MyTextFeild(hintText: 'Enter Email',validator: "Email",),
+                  MyTextFeild(
+                    hintText: 'Enter Email',
+                    validator: "Email",
+                  ),
                   SizedBox(height: height * 0.02),
                   CustomButton(
                     text: 'Sign Up',
                     onPressed: () {
-                      Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,arguments: 'Sign Up');
-
+                      Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,
+                          arguments: 'Sign Up');
                     },
                   ),
                   SizedBox(height: height * 0.03),
@@ -138,25 +141,7 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                     ],
                   ),
                   SizedBox(height: height * 0.03),
-
-                  SizedBox(
-                    width: width * 0.68,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/google_Icon.svg',
-                          width: width * 0.08,
-                        ),
-                        SvgPicture.asset('assets/icons/faceBook_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/insta_icon.svg',
-                            width: width * 0.08),
-                        SvgPicture.asset('assets/icons/x_icon.svg',
-                            width: width * 0.08),
-                      ],
-                    ),
-                  ),
+                  const SocialIconsWidget(),
                   SizedBox(height: height * 0.26),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -168,7 +153,7 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                           fontWeight: FontWeight.w800,
                           fontSize: width * 0.035),
                       InkWell(
-                        onTap: (){
+                        onTap: () {
                           Get.toNamed(Routes.LOGIN_SCREEN);
                         },
                         child: MySubHeadingText(

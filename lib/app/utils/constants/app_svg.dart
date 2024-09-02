@@ -2,16 +2,25 @@ class AppSvg{
   static const String _icons = 'assets/svg/icons';
 
 
+  // social
+  static const String googleIcon = '$_icons/google_Icon.svg';
+  static const String faceBookIconIcon = '$_icons/faceBook_icon.svg';
+  static const String instagramIcon = '$_icons/instagram.svg';
+  static const String xIcon = '$_icons/x_icon.svg';
+
+
+
+
   // -- Svg Icons
   static const String home = '$_icons/home.svg';
   static const String chat = '$_icons/chat.svg';
   static const String homeOutline = '$_icons/home_outline.svg';
   static const String heartOutline = '$_icons/heart_outline.svg';
-  static const String heart = '$_icons/heartBottamBar.svg';
+  static const String heart = '$_icons/Group.svg';
   static const String cross = '$_icons/cross.svg';
   static const String messageOutline = '$_icons/message_outline.svg';
   static const String sliders = '$_icons/sliders.svg';
-  static const String star = '$_icons/Heart.svg';
+  static const String star = '$_icons/star.svg';
   static const String umbrella = '$_icons/umbrella.svg';
   static const String undo = '$_icons/undo.svg';
   static const String userOutline = '$_icons/user_outline.svg';
@@ -28,3 +37,5 @@ class AppSvg{
   static const String setting = '$_icons/setting.svg';
   static const String edit = '$_icons/edit.svg';
 }
+
+

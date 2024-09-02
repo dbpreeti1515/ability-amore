@@ -1,22 +1,19 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/uplode_photo_screen_view.dart';
-import 'package:ability_amore/app/routes/app_pages.dart';
-import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/widgets/customeDatePicker.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-
 import '../../../../utils/constants/list.dart';
 
 class RegistrationScreenView extends GetView<SignUpScreenController> {
   RegistrationScreenView({super.key});
 
-
   SignUpScreenController controller = Get.put(SignUpScreenController());
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -63,15 +60,38 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                     validator: "Name",
                   ),
                   SizedBox(height: height * 0.02),
-                  MyTextFeild(
-                      hintText: 'Birthday',
-                      keyboardType: TextInputType.datetime,
-                      suffix: IconButton(
-                          onPressed: () {},
-                          icon: Icon(
-                            Icons.calendar_today_outlined,
-                            size: width * 0.05,
-                          ))),
+                  Obx(() => CustomDatePicker(
+                    hintText: 'Birthday',
+                    controller: TextEditingController(text: controller.selectedDate.value),
+                    onDateChanged: (pickedDate) {
+                      controller.setSelectedDate(pickedDate); // Update selected date
+                    },
+                    iconSize: width * 0.05, // Adjust icon size based on your design
+                  )),
+                  // Obx(() => MyTextFeild(
+                  //       hintText: 'Birthday',
+                  //       keyboardType: TextInputType.datetime,
+                  //       controller: TextEditingController(
+                  //           text: controller.selectedDate.value),
+                  //       suffix: IconButton(
+                  //         onPressed: () async {
+                  //           DateTime? pickedDate = await showDatePicker(
+                  //             context: context,
+                  //             initialDate: DateTime.now(),
+                  //             firstDate: DateTime(1900),
+                  //             lastDate: DateTime.now(),
+                  //           );
+                  //           if (pickedDate != null) {
+                  //             controller.setSelectedDate(
+                  //                 pickedDate); // Update selected date
+                  //           }
+                  //         },
+                  //         icon: Icon(
+                  //           Icons.calendar_today_outlined,
+                  //           size: width * 0.05,
+                  //         ),
+                  //       ),
+                  //     )),
                   SizedBox(height: height * 0.02),
                   CustomeDropDownWidget(
                     list: CommonList.genderList,

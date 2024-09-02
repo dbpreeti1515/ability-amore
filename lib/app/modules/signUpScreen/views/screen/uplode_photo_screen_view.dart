@@ -127,8 +127,10 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
             borderRadius: BorderRadius.circular(width * 0.03),
             child: Image.file(
               File(controller.imageList[index].value!.path),
-              width: width * 0.25,
+              // width: width * 0.25,
+
               fit: BoxFit.fill,
+              height: height * 0.2,
             ),
           ),
           Align(

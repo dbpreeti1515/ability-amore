@@ -16,6 +16,11 @@ dependencies:
   image_picker: ^1.0.4
   cached_network_image: ^3.3.1
   swipe_cards: ^2.0.0+1
+  intl: ^0.17.0
+  shared_preferences: ^2.0.11
+  flutter_launcher_icons: ^0.13.1
+  confetti: ^0.7.0  # Ensure this is the latest version
+  lottie: ^2.3.2
 
 
   flutter: 
@@ -25,6 +30,12 @@ dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_test: 
     sdk: flutter
+
+flutter_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/launcherIcon/Ability (1).png"
 
 flutter: 
   uses-material-design: true
@@ -41,6 +52,8 @@ flutter:
     - assets/dummyImages/
     - assets/svg/icons/userDetailscreen/
     - assets/svg/icons/chatDetailScreen/
+    - assets/icons/socialIcons/
+    - assets/lottieFiles/
 #    - assets/svg/images
 
   #--------------- LOCAL FONTS ------------------#

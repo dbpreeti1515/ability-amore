@@ -1,6 +1,7 @@
 import 'package:ability_amore/app/modules/signUpScreen/model/tagModel.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 
 
@@ -88,4 +89,10 @@ class SignUpScreenController extends GetxController {
 
   ];
   RxList<TagModel> selectedOptions = <TagModel>[].obs;
+
+
+  var selectedDate = ''.obs;
+  void setSelectedDate(DateTime date) {
+    selectedDate.value = DateFormat('yyyy-MM-dd').format(date);
+  }
 }
