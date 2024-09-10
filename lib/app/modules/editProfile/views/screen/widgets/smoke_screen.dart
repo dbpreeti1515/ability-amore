@@ -20,6 +20,9 @@ class SmokeWidget extends GetView<SignUpScreenController> {
       title: 'Do You Smoke?',
       subtitle: 'Tell us about your smoking habits',
       list: CommonList.smokeTypeList,
+      onSelected: (value) {
+        // controller.smokeController.text = value;
+      },
       onPressed: () {
         Get.back();
       },

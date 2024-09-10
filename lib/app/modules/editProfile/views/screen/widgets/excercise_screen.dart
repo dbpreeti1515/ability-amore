@@ -22,6 +22,9 @@ class ExerciseWidget extends GetView<SignUpScreenController> {
       title: 'Do You Exercise?',
       subtitle: 'Customise Your Workout Preferences',
       list: CommonList.exerciseTypeList,
+      onSelected: (value) {
+        // controller.smokeController.text = value;
+      },
       onPressed: () {
         Get.back();
       }, hintText: 'Exercise....',

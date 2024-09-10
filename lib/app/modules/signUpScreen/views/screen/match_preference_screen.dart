@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/utils/constants/app_text.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/theme.dart';
@@ -13,224 +14,303 @@ import '../../controllers/sign_up_screen_controller.dart';
 class MatchPreferencesScreen extends StatelessWidget {
    MatchPreferencesScreen({super.key});
   final controller = Get.put(SignUpScreenController());
+  final formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     final controller = SignUpScreenController.instance;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        leading: IconButton(
-            onPressed: () {
-              Get.back();
-            },
-            icon: Icon(
-              Icons.arrow_back_ios_new_outlined,
-              size: width * 0.05,
-            )),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: width * 0.08,
-              ),
-              child: ListView(
-                shrinkWrap: true,
-                children: <Widget>[
-                  MyHeadingText(
-                    text: AppText.matchPreferences,
-                  ),
-                  SizedBox(height: height * 0.015),
-                  MySubHeadingText(
-                    text: AppText.perfectMatch,
-                    color: Colors.black,
-                  ),
-                  SizedBox(height: height * 0.03),
-                ],
-              ),
-            ),
-            Obx(() => buildRangeSlider(
-                  'Age Range',
-                  controller.minAgeIndex.value,
-                  controller.maxAgeIndex.value,
-                  0,
-                  4,
-                  (min, max) {
-                    controller.updateAgeRange(min, max);
-                  },
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            leading: IconButton(
+                onPressed: () {
+                  Get.back();
+                },
+                icon: Icon(
+                  Icons.arrow_back_ios_new_outlined,
+                  size: width * 0.05,
                 )),
-            SizedBox(height: height * 0.025),
-            Obx(() => buildSlider(
-                  'Distance Range',
-                  controller.distanceRange.value,
-                  0,
-                  100,
-                  (value) => controller.updateDistanceRange(value),
-                )),
-            SizedBox(height: height * 0.025),
-            Obx(() => Padding(
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: width * 0.05,
+                    horizontal: width * 0.08,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      buildDropdown(
-                        AppText.gender,
-                        CommonList.genderList,
-                        controller.gender.value,
-                     (String value, IconData? icon) {
-                          print(value);
-                        },
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: <Widget>[
+                      MyHeadingText(
+                        text: AppText.matchPreferences,
                       ),
-                      Obx(() => buildDropdown(
-                            AppText.searchingFor,
-                        CommonList.searchForList,
-                            controller.searchingFor.value,
-                            (String value, IconData? icon) {
-                          print(value);
-                        },
-                          )),
-                      Text(
-                        AppText.height,
-                        style: TextStyle(color: Colors.pink, fontSize: 16),
+                      SizedBox(height: height * 0.015),
+                      MySubHeadingText(
+                        text: AppText.perfectMatch,
+                        color: Colors.black,
                       ),
-                      MyTextFeild(
-                        hintText: '${AppText.height}....',
-                        keyboardType: TextInputType.number,
-                        suffix: Container(
-                            margin: EdgeInsets.only(top: height * 0.025),
-                            width: width * 0.25,
-                            child: CustomeDropDownForHeightWidget(
-                              hint: 'Feet',
-                              list: CommonList.heightType,
-                              onSelected: (p0, p1) {
-                                print(p0);
-                              },
-                            )),
-                      ),
-                      SizedBox(height: height * 0.02),
-                      // Obx(() => buildDropdown(
-                      //       'Height',
-                      //       ['< 5 ft', '5-5.5 ft', '5.5-6 ft', '> 6 ft'],
-                      //       controller.height.value,
-                      //       (value) => controller.updateHeight(value!),
-                      //     )),
-                      Obx(() => buildDropdown(
-                            AppText.smoking,
-                           CommonList.smokeTypeList,
-                            controller.smoking.value,
-                            (String value, IconData? icon) {
-                          print(value);
-                        },
-                          )),
-                      Obx(() => buildDropdown(
-                            AppText.alcohol,
-                            CommonList.alcoholTypeList,
-                            controller.alcohol.value,
-                            (String value, IconData? icon) {
-                          print(value);
-                        },
-                          )),    Obx(() => buildDropdown(
-                            AppText.exercise,
-                            CommonList.alcoholTypeList,
-                            controller.alcohol.value,
-                            (String value, IconData? icon) {
-                          print(value);
-                        },
-                          )),    Obx(() => buildDropdown(
-                            AppText.disability,
-                            CommonList.alcoholTypeList,
-                            controller.alcohol.value,
-                            (String value, IconData? icon) {
-                          print(value);
-                        },
-                          )),
-                      SizedBox(height: height * 0.01),
-                      Center(
-                        child: CustomButton(
-
-                          text: AppText.next,
-                          onPressed: (){
-                            Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-                          },
-                          horizontalPadding: width * 0.15,
-                        ),
-                      ),
-                      SizedBox(height: Get.height * 0.035 ),
+                      SizedBox(height: height * 0.03),
                     ],
                   ),
-                )),
-          ],
+                ),
+                Obx(() =>
+                    buildRangeSlider(
+                      'Age Range',
+                      controller.minAgeIndex.value,
+                      controller.maxAgeIndex.value,
+                      0,
+                      3,
+                      (min, max) {
+                        controller.updateRange(min, max);
+                      },
+                    )),
+                SizedBox(height: height * 0.025),
+                Obx(() => buildSlider(
+                      'Distance Range',
+                      controller.distanceRange.value,
+                     10,
+                      50,
+                      (value) => controller.updateDistanceRange(value),
+                    )),
+                SizedBox(height: height * 0.025),
+                Obx(() => Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.05,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          buildDropdown(
+                            AppText.gender,
+                            CommonList.connectWithList,
+                            controller.whomToConnectWidth.value,
+                         (String value, IconData? icon) {
+                              print(value);
+                              controller.whomToConnectWidth.value = value;
+                            },
+                          ),
+                          Obx(() => buildDropdown(
+                                AppText.searchingFor,
+                            CommonList.searchForList,
+                                controller.whatAreYouSearchingFor.value,
+                                (String value, IconData? icon) {
+                              print(value);
+                              controller.whatAreYouSearchingFor.value = value;
+                            },
+                              )),
+                          Text(
+                            AppText.height,
+                            style: TextStyle(color: Colors.pink, fontSize: 16),
+                          ),
+                          Form(
+                            key:formKey,
+                            child: MyTextFeild(
+                              controller: controller.height,
+                              hintText: '${AppText.height}....',
+                              keyboardType: TextInputType.number,
+                              suffix: Container(
+                                  margin: EdgeInsets.only(top: height * 0.025),
+                                  width: width * 0.25,
+                                  child: CustomeDropDownForHeightWidget(
+                                    hint: 'Feet',
+                                    list: CommonList.heightType,
+                                    onSelected: (p0, p1) {
+                                      print(p0);
+                                      controller.heightFormat.value = p0;
+                                    },
+                                  )),
+                            ),
+                          ),
+                          SizedBox(height: height * 0.02),
+                          // Obx(() => buildDropdown(
+                          //       'Height',
+                          //       ['< 5 ft', '5-5.5 ft', '5.5-6 ft', '> 6 ft'],
+                          //       controller.height.value,
+                          //       (value) => controller.updateHeight(value!),
+                          //     )),
+                          Obx(() => buildDropdown(
+                                AppText.smoking,
+                               CommonList.smokeTypeList,
+                                controller.smoking.value,
+                                (String value, IconData? icon) {
+                              print(value);
+                              controller.smoking.value = value;
+                            },
+                              )),
+                          Obx(() => buildDropdown(
+                                AppText.alcohol,
+                                CommonList.alcoholTypeList,
+                                controller.alcohol.value,
+                                (String value, IconData? icon) {
+                                  print('rrrrrrrrrrrr');
+                              print(value);
+                              controller.alcohol.value = value;
+                            },
+                              )),    Obx(() => buildDropdown(
+                                AppText.exercise,
+                                CommonList.exerciseTypeList,
+                                controller.exercise.value,
+                                (String value, IconData? icon) {
+                              print(value);
+
+                              controller.exercise.value = value;
+
+                            },
+                              )),    Obx(() => buildDropdown(
+                                AppText.disability,
+                                CommonList.disabilityTypeList,
+                                controller.disability.value,
+                                (String value, IconData? icon) {
+                              print(value);
+                              controller.disability.value = value;
+                            },
+                              )),
+                          SizedBox(height: height * 0.01),
+                          Center(
+                            child: CustomButton(
+                              text: 'Submit',
+                              onPressed: (){
+                                if(controller.whomToConnectWidth.isNotEmpty){
+                                  if(controller.whatAreYouSearchingFor.isNotEmpty){
+                                    if(formKey.currentState!.validate()){
+                                      if(controller.smoking.value.isNotEmpty){
+                                        if(controller.alcohol.value.isNotEmpty){
+                                          if(controller.exercise.value.isNotEmpty){
+                                            if(controller.disability.value.isNotEmpty) {
+                                              controller.isProfileComplete = true;
+                                              controller.saveUserToFirestore();
+
+                                            }else{
+                                              MySnackBar.showToast(message: 'Please select Disability');
+                                            }
+
+                                            }else{
+                                            MySnackBar.showToast(message: 'Please select Exercise');
+                                          }
+                                        }else{
+                                          MySnackBar.showToast(message: 'Please select Alcohol');
+                                        }
+
+                                      }else{
+                                        MySnackBar.showToast(message: 'Please select Smoking');
+                                      }
+
+                                    }else{
+                                      MySnackBar.showToast(message: 'Please select Height');
+                                    }
+
+                                  }else{
+                                    MySnackBar.showToast(message: 'Please select Searching For');
+
+                                  }
+
+                                }
+                                else{
+                                  MySnackBar.showToast(message: 'Please select Gender');
+                                }
+                              },
+
+                              horizontalPadding: width * 0.15,
+                            ),
+                          ),
+                          SizedBox(height: Get.height * 0.035 ),
+                        ],
+                      ),
+                    )),
+              ],
+            ),
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget buildSlider(String label, double value, double min, double max,
-      ValueChanged<double> onChanged) {
-    List<String> customLabels = [
-      '10',
-      '20',
-      '30',
-      '40',
-      '50',
-      '50>'
-    ]; // Custom labels to display
-
-    // Calculate divisions based on customLabels
-    int divisions = customLabels.length - 1;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: Get.width * 0.05,
+        Obx(() => controller.isLoading.value
+            ? Container(
+          width: width,
+          height: height,
+          color: Colors.black.withOpacity(0.5),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: AppColor.appColorDartPink,
+              strokeWidth: width * 0.0025,
+            ),
           ),
-          child: Text(
-            label,
-            style:
-                theme.textTheme.bodyLarge!.copyWith(color: theme.primaryColor),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: Get.width * 0.005,
-          ),
-          child: Slider(
-
-            value: value.clamp(
-                min, max), // Ensure value is within min and max range
-            min: min,
-            max: max,
-            divisions: divisions,
-            label: customLabels[(value.toInt() - min.toInt()) ~/
-                ((max - min) /
-                    divisions)], // Display custom label based on current value
-            onChanged: onChanged,
-            activeColor: AppColor.appColorPink,
-            inactiveColor: AppColor.lightBlue,
-          ),
-        ),
-        DividerRange(customLabels: customLabels),
-
-
+        )
+            : const SizedBox()),
       ],
     );
   }
+   Widget buildSlider(
+       String label,
+       double value,
+       double min,
+       double max,
+       ValueChanged<double> onChanged,
+       ) {
+     List<String> customLabels = [
+       '10',
+       '20',
+       '30',
+       '40',
+       '50',
+     ]; // Custom labels to display
 
-  Widget buildRangeSlider(String label, double startValue, double endValue,
-      double min, double max, void Function(double, double) onChanged) {
+     int divisions = customLabels.length - 1;
+
+     // Map the slider value to the nearest custom label
+     String getLabelForValue(double sliderValue) {
+       int index = ((sliderValue - min) / (max - min) * divisions).round();
+       return customLabels[index];
+     }
+     return Column(
+       crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+         Padding(
+           padding: EdgeInsets.symmetric(
+             horizontal: Get.width * 0.05,
+           ),
+           child: Text(
+             label,
+             style: theme.textTheme.bodyLarge!.copyWith(color: theme.primaryColor),
+           ),
+         ),
+         Padding(
+           padding: EdgeInsets.symmetric(
+             horizontal: Get.width * 0.005,
+           ),
+           child: Slider(
+             value: value.clamp(min, max), // Ensure value is within min and max range
+             min: min,
+             max: max,
+             divisions: divisions,
+             label: getLabelForValue(value), // Display custom label based on current value
+             onChanged: (newValue) {
+               // Snap the slider value to the nearest division
+               // double snappedValue = (newValue / (max - min) * divisions).round() * (max - min) / divisions + min;
+               // Print the corresponding custom label (e.g., "20", "30", etc.)
+               print('Distancetttt: $newValue');
+               String label = getLabelForValue(newValue);
+               // print('Distance: $label');
+               // Call the provided onChanged callback with the snapped value
+               //parse lable to double
+                onChanged(double.parse(label),);
+               // onChanged(label);
+             },
+             activeColor: AppColor.appColorPink,
+             inactiveColor: AppColor.lightBlue,
+           ),
+         ),
+         DividerRange(customLabels: customLabels),
+       ],
+     );
+   }
+
+   Widget buildRangeSlider(String label, double startValue, double endValue, double min, double max, void Function(double, double) onChanged) {
     List<String> customLabels = [
       '24',
       '26',
       '28',
       '30',
-      '30>'
     ]; // Custom labels to display
     int divisions = customLabels.length - 1; // Number of divisions
 
@@ -262,6 +342,10 @@ class MatchPreferencesScreen extends StatelessWidget {
             ),
             onChanged: (values) {
               onChanged(values.start, values.end);
+              double minValue = double.parse(customLabels[values.start.round()]);
+              double maxValue = double.parse(customLabels[values.end.round()]);
+              print('Min: $minValue, Max: $maxValue');
+              controller.updateAgeRange(minValue, maxValue);
             },
             activeColor: AppColor.appColorPink,
             inactiveColor: AppColor.lightBlue,
@@ -271,6 +355,7 @@ class MatchPreferencesScreen extends StatelessWidget {
       ],
     );
   }
+
 }
 
 class DividerRange extends StatelessWidget {
@@ -322,7 +407,7 @@ Function(String, IconData?) onSelected) {
       ),
       CustomeDropDownWidget(
         downIcon: Icons.keyboard_arrow_down,
-        hint:  '$label....'..toString().capitalizeFirst,
+        hint:  value!.isNotEmpty ? value! : "${label}......",
         list:  items,
         onSelected: onSelected
       ),

@@ -44,6 +44,7 @@ abstract class Routes {
   static const LIVECHAT_SCREEN = _Paths.LIVECHAT_SCREEN;
   static const PROFILE_PRIVACY_SCREEN = _Paths.PROFILE_PRIVACY_SCREEN;
   static const CONGRATS_SCREEN = _Paths.CONGRATS_SCREEN;
+  static const EAMIL_VERIFACTION_SCREEN = _Paths.EAMIL_VERIFACTION_SCREEN;
 }
 
 abstract class _Paths {
@@ -86,4 +87,5 @@ abstract class _Paths {
   static const LIVECHAT_SCREEN = '/livechat-screen';
   static const PROFILE_PRIVACY_SCREEN = '/profile-privacy-screen';
   static const CONGRATS_SCREEN = '/congrats-screen';
+  static const EAMIL_VERIFACTION_SCREEN = '/eamil-verifaction-screen';
 }

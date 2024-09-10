@@ -4,6 +4,7 @@ import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_scree
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +27,19 @@ class AlcoholScreen extends GetView<SignUpScreenController> {
       title: 'Do You Drink Alcohol?',
       subtitle: 'Tell us about your alcohol consumption',
       list: CommonList.alcoholTypeList,
+      onSelected: (value) {
+
+        controller.doYouDrinkAlcohol = value;
+      },
       onPressed: () {
-        Get.to(ExerciseScreen());
+
+
+        if(controller.doYouDrinkAlcohol.isNotEmpty) {
+          Get.to(ExerciseScreen());
+        }else{
+          MySnackBar.showToast( message:  'Please select an option');
+        }
+
       }, hintText: 'Alcohol....',
     );
   }

@@ -21,6 +21,9 @@ class AlcoholWidget extends GetView<SignUpScreenController> {
       title: 'Do You Drink Alcohol?',
       subtitle: 'Tell us about your alcohol consumption',
       list: CommonList.alcoholTypeList,
+      onSelected: (value) {
+        // controller.smokeController.text = value;
+      },
       onPressed: () {
         Get.back();
       }, hintText: 'Alcohol....',

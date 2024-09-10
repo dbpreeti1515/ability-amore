@@ -1,6 +1,7 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class MyTextFeild extends StatefulWidget {
   final TextEditingController? controller;
@@ -46,6 +47,7 @@ class MyTextFeild extends StatefulWidget {
 class _MyTextFeildState extends State<MyTextFeild> {
   // final _debouncer = AppDebouncer(milliseconds: 1000);
 
+
   bool observeTextField = true;
 
   @override
@@ -66,7 +68,6 @@ class _MyTextFeildState extends State<MyTextFeild> {
             controller: widget.controller,
             cursorColor: AppColor.appColorPink,
             maxLines: widget.maxLines ?? 1,
-
             obscureText:
                 widget.validator == 'Password' ? observeTextField : false,
             decoration: InputDecoration(

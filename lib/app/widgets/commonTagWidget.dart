@@ -36,16 +36,23 @@ class CommonTagWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           image != null
-              ? SvgPicture.asset(
+              ? Image.network(
                   image!,
                   height: width * 0.05,
                   width: width * 0.05,
-                  placeholderBuilder: (BuildContext context) => Icon(
-                    Icons
-                        .error, // This can be replaced with a more suitable icon
+                  errorBuilder: (BuildContext context, Object error,
+                          StackTrace? stackTrace) =>
+                      Icon(
+                    Icons.error, // This can be replaced with a more suitable icon
                     size: width * 0.05,
                     color: AppColor.appColorPink,
                   ),
+                  // placeholderBuilder: (BuildContext context) => Icon(
+                  //   Icons
+                  //       .error, // This can be replaced with a more suitable icon
+                  //   size: width * 0.05,
+                  //   color: AppColor.appColorPink,
+                  // ),
                 )
               : Icon(
                   Icons.error, // This can be replaced with a more suitable icon

@@ -10,6 +10,9 @@ import 'package:get/get.dart';
 import '../controllers/forgot_password_screen_controller.dart';
 
 class ForgotPasswordScreenView extends GetView<ForgotPasswordScreenController> {
+
+  final formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -50,13 +53,24 @@ class ForgotPasswordScreenView extends GetView<ForgotPasswordScreenController> {
                   fontWeight: FontWeight.w500,
                 ),
                 SizedBox(height: height * 0.05),
-                MyTextFeild(hintText: 'Enter email address',validator: "Email",),
+
+
+                Form(
+                  key: formKey,
+                  child: MyTextFeild(
+                    controller: controller.emailController,
+                    hintText: 'Enter email address',validator: "Email",),
+                ),
                 SizedBox(height: height * 0.03),
                 CustomButton(
                   text: 'Submit',
                   onPressed: () {
+                    if(formKey.currentState!.validate()){
+                      controller.forgotPassword();
 
-                    Get.toNamed(Routes.CREATE_NEW_PASSWORD_SCREEN);
+
+
+                    }
                   },
                 ),
                 SizedBox(height: height * 0.05),

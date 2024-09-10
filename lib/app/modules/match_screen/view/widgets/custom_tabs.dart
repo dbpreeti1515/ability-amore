@@ -1,8 +1,6 @@
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/size/size_utils.dart';
 class customTab extends StatelessWidget {
@@ -15,7 +13,6 @@ class customTab extends StatelessWidget {
     var height = MediaQuery.sizeOf(context).height;
     return  Container(
       width: mediaQueryData.size.width * 0.28,
-
       padding: EdgeInsets.symmetric(
           horizontal: Get.width * 0.015, vertical: Get.height * 0.008),
       decoration: BoxDecoration(

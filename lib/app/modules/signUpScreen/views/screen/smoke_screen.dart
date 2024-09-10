@@ -2,6 +2,7 @@ import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_scree
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +27,18 @@ SmokeScreen({super.key});
       title: 'Do You Smoke?',
       subtitle: 'Tell us about your smoking habits',
       list: CommonList.smokeTypeList,
+      onSelected: (value) {
+        print('ttttttt');
+        controller.doYouSmoke = value;
+        print(controller.doYouSmoke);
+        // controller.smokeController.text = value;
+      },
       onPressed: () {
-        Get.to(AlcoholScreen());
+        if(controller.doYouSmoke.isNotEmpty) {
+          Get.to(AlcoholScreen());
+        }else{
+          MySnackBar.showToast( message:  'Please select an option');
+        }
       }, hintText: 'Smoking...',
     );
   }

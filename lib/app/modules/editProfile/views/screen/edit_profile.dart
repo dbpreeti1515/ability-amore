@@ -208,8 +208,6 @@ class ProfileEssentialsForm extends StatelessWidget {
             Expanded(
               child: Obx(() => CustomDatePicker(
                     hintText: 'Birthday',
-                    controller: TextEditingController(
-                        text: controller.selectedDate.value),
                     onDateChanged: (pickedDate) {
                       controller
                           .setSelectedDate(pickedDate); // Update selected date

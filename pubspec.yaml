@@ -19,8 +19,15 @@ dependencies:
   intl: ^0.17.0
   shared_preferences: ^2.0.11
   flutter_launcher_icons: ^0.13.1
-  confetti: ^0.7.0  # Ensure this is the latest version
   lottie: ^2.3.2
+  firebase_core: ^3.4.0
+  firebase_auth: ^5.2.0
+  fluttertoast:
+  cloud_firestore: ^5.4.0
+  geolocator:
+  geocoding: ^2.0.0
+  firebase_storage: ^12.2.0
+  google_sign_in: ^6.2.1
 
 
   flutter: 

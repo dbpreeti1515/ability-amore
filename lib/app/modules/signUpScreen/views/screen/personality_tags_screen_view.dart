@@ -1,12 +1,10 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/heightScreen.dart';
-import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
 import 'package:get/get.dart';
 
 class PersonalityTagsScreenView extends GetView<SignUpScreenController> {
@@ -46,78 +44,47 @@ class PersonalityTagsScreenView extends GetView<SignUpScreenController> {
                   ),
                   SizedBox(height: height * 0.015),
                   const MySubHeadingText(
-                    text:
-                        "Let's connect over shared interests – tell us what you're passionate about.",
+                    text: "Let's connect over shared interests – tell us what you're passionate about.",
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),
                   SizedBox(height: height * 0.03),
-                  Wrap(
-
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      ...List.generate(
-                        controller.listOfTage.length,
-                        (index) => GestureDetector(
-                          onTap: () => controller.changeSelectedItems(
-                            controller.selectedOptions,
-                            controller.listOfTage[index],
+                  Obx(
+                        () =>  Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        // Use the reactive hobbies list to build the UI
+                        ...List.generate(
+                          controller.hobbies.length, // No need to access `.value` directly
+                              (index) => GestureDetector(
+                            onTap: () => controller.changeSelectedItems(
+                              controller.selectedHobbies,
+                              controller.hobbies[index], // Use hobbies list here
+                            ),
+                            child: CommonTagWidget(
+                              image: controller.hobbies[index]['url'] ?? '', // Get image URL from the hobbies list
+                              text: controller.hobbies[index]['HobbiesName'] ?? '', // Get text from the hobbies list
+                              isSelected: controller.selectedHobbies
+                                  .contains(controller.hobbies[index]),
+                            ),
                           ),
-                          child: Obx(() => CommonTagWidget(
-                                image: controller.listOfTage[index].image,
-                                text: controller.listOfTage[index].text,
-                                isSelected: controller.selectedOptions
-                                    .contains(controller.listOfTage[index]),
-                              )),
-                          // child: Obx(() => Container(
-                          //     decoration: BoxDecoration(
-                          //       border: Border.all(
-                          //           color: AppColor.appColorPink, width: 2.0),
-                          //       color: controller.selectedOptions.contains(controller.listOfTage[index])
-                          //           ? AppColor.appColorPink
-                          //           : Colors.white,
-                          //       borderRadius:
-                          //           BorderRadius.circular(width * 0.1),
-                          //     ),
-                          //     padding: EdgeInsets.symmetric(
-                          //         horizontal: width * 0.04,
-                          //         vertical: width * 0.022),
-                          //     margin: EdgeInsets.only(
-                          //       right: width * 0.03,
-                          //       bottom: width * 0.02,
-                          //     ),
-                          //     child: Row(
-                          //       mainAxisSize: MainAxisSize.min,
-                          //       children: [
-                          //         SvgPicture.asset(
-                          //           controller.listOfTage[index].image,
-                          //           height: width * 0.05,
-                          //           width: width * 0.05,
-                          //         ),
-                          //         SizedBox(width: width * 0.02),
-                          //         MySubHeadingText(
-                          //           text: controller.listOfTage[index].text,
-                          //           fontSize: width * 0.035,
-                          //           fontWeight: FontWeight.w700,
-                          //           color: controller.selectedOptions.contains(
-                          //                   controller.listOfTage[index])
-                          //               ? Colors.white
-                          //               : AppColor.appColorPink,
-                          //           // fontSize: AppSizer.fontSize12,
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ),),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   SizedBox(height: height * 0.01),
                   CustomButton(
                     text: 'Next',
                     onPressed: () {
-                      Get.to(HeightScreen());
+
+                      if(controller.selectedHobbies.length >=5){
+                        Get.to(HeightScreen());
+                      }
+                      else{
+                        MySnackBar.showToast(message:  'Error Please select At least 5 hobbies');
+                      }
+                      // Get.to(HeightScreen());
                     },
                     horizontalPadding: width * 0.2,
                   )

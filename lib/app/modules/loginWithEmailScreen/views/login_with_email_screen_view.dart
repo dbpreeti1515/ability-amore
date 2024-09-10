@@ -35,119 +35,129 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
           child: Center(
             child: SizedBox(
               width: width * 0.8,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const MyHeadingText(
-                    text: 'Welcome Back!',
-                  ),
-                  SizedBox(height: height * 0.03),
-                  const MySubHeadingText(
-                    text:
-                        "Sign in to continue your journey with Ability Amore.",
-                    color: Colors.black,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  SizedBox(height: height * 0.07),
-                  MyTextFeild(hintText: 'Enter Email adderss',validator: 'Email',),
-                  SizedBox(height: height * 0.02),
-                  MyTextFeild(
-                    hintText: 'Enter Password',
-                    validator: 'Password',
-                  ),
-                  SizedBox(height: height * 0.015),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      InkWell(
-                        onTap: (){
-                          Get.toNamed(Routes.FORGOT_PASSWORD_SCREEN);
-
-                        },
-                        child: MySubHeadingText(
-                          text: 'Forgot Password?',
-                          color: Colors.black,
-                          fontWeight: FontWeight.w700,
-                          fontSize: width * 0.033,
+              child: Form(
+                key: controller.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const MyHeadingText(
+                      text: 'Welcome Back!',
+                    ),
+                    SizedBox(height: height * 0.03),
+                    const MySubHeadingText(
+                      text:
+                          "Sign in to continue your journey with Ability Amore.",
+                      color: Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    SizedBox(height: height * 0.07),
+                    MyTextFeild(
+                      controller: controller.emailController,
+                      hintText: 'Enter Email adderss',validator: 'Email',),
+                    SizedBox(height: height * 0.02),
+                    MyTextFeild(
+                      controller: controller.passwordController,
+                      hintText: 'Enter Password',
+                      validator: 'Password',
+                    ),
+                    SizedBox(height: height * 0.015),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        InkWell(
+                          onTap: (){
+                            Get.toNamed(Routes.FORGOT_PASSWORD_SCREEN);
+                          },
+                          child: MySubHeadingText(
+                            text: 'Forgot Password?',
+                            color: Colors.black,
+                            fontWeight: FontWeight.w700,
+                            fontSize: width * 0.033,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.03),
-                  CustomButton(
-                    text: 'Login',
-                    onPressed: () {
-                      // Get.toNamed(Routes.OTP_VERIFICATION_SCEEN);
-                    },
-                  ),
-                  SizedBox(height: height * 0.03),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Flexible(
-                          flex: 1,
-                          child: Padding(
-                            padding: EdgeInsets.only(right: 8),
-                            child: Divider(
-                              color: Colors.black,
-                            ),
-                          )),
-                      Flexible(
-                        flex: 2,
-                        child: MySubHeadingText(
-                          text: "Or continue with",
-                          fontSize: ratio * 0.000045,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Flexible(
-                          flex: 1,
-                          child: Padding(
-                            padding: EdgeInsets.only(left: 8),
-                            child: Divider(
-                              color: Colors.black,
-                            ),
-                          )),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.03),
-                  CustomButton(
-                    text: 'Login In With Phone number',
-                    onPressed: () {
-                      Get.toNamed(Routes.LOGIN_SCREEN);
+                      ],
+                    ),
+                    SizedBox(height: height * 0.03),
+                    CustomButton(
+                      text: 'Login',
+                      onPressed: () {
 
-                    },
-                    colour: AppColor.appColorPurpleLight,
-                    textColour: Colors.black,
-                  ),
-                  SizedBox(height: height * 0.03),
-                  const SocialIconsWidget(),
-                  SizedBox(height: height * 0.15),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      MySubHeadingText(
-                          text: 'Don’t have an account?',
-                          color: Colors.black,
-                          fontWeight: FontWeight.w800,
-                          fontSize: width * 0.035),
-                      InkWell(
-                        onTap: (){
-                          Get.toNamed(Routes.SIGN_UP_SCREEN);
-
-                        },
-                        child: MySubHeadingText(
-                          text: ' Sign Up',
-                          color: AppColor.appColorPink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: width * 0.035,
+                        if(controller.formKey.currentState!.validate()){
+                          controller.loginWithEmailPassword();
+                          // Get.toNamed(Routes.NAVIGATION_SCREEN);
+                        }
+                        // Get.toNamed(Routes.OTP_VERIFICATION_SCEEN);
+                      },
+                    ),
+                    SizedBox(height: height * 0.03),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Flexible(
+                            flex: 1,
+                            child: Padding(
+                              padding: EdgeInsets.only(right: 8),
+                              child: Divider(
+                                color: Colors.black,
+                              ),
+                            )),
+                        Flexible(
+                          flex: 2,
+                          child: MySubHeadingText(
+                            text: "Or continue with",
+                            fontSize: ratio * 0.000045,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                ],
+                        const Flexible(
+                            flex: 1,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 8),
+                              child: Divider(
+                                color: Colors.black,
+                              ),
+                            )),
+                      ],
+                    ),
+                    SizedBox(height: height * 0.03),
+                    // CustomButton(
+                    //   text: 'Login In With Phone number',
+                    //   onPressed: () {
+                    //     Get.toNamed(Routes.LOGIN_SCREEN);
+                    //
+                    //   },
+                    //   colour: AppColor.appColorPurpleLight,
+                    //   textColour: Colors.black,
+                    // ),
+                    SizedBox(height: height * 0.02),
+                    const SocialIconsWidget(),
+                    SizedBox(height: height * 0.15),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        MySubHeadingText(
+                            text: 'Don’t have an account?',
+                            color: Colors.black,
+                            fontWeight: FontWeight.w800,
+                            fontSize: width * 0.035),
+                        InkWell(
+                          onTap: (){
+                            Get.toNamed(Routes.SIGN_UP_SCREEN);
+
+                          },
+                          child: MySubHeadingText(
+                            text: ' Sign Up',
+                            color: AppColor.appColorPink,
+                            fontWeight: FontWeight.w800,
+                            fontSize: width * 0.035,
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
               ),
             ),
           ),

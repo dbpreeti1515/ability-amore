@@ -1,6 +1,5 @@
 import 'package:ability_amore/app/modules/home/views/widgets/home_content.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/views/user_detail_screen_view.dart';
-import 'package:confetti/confetti.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:swipe_cards/draggable_card.dart';
@@ -33,14 +32,12 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     _initializeSwipeItems();
-    confettiController = ConfettiController(duration: const Duration(seconds: 1));
 
   }
 
   @override
   void onClose() {
     pageController?.dispose();
-    confettiController.dispose();
 
     super.onClose();
   }
@@ -67,7 +64,7 @@ class HomeController extends GetxController {
       swipeItems.add(SwipeItem(
         content: images[i],
         likeAction: () {
-          print('dfdsffsdfdsfsd');
+          showHearts();
           swipeValue.value = 'Like';
           swipeValue.value = '';
         },
@@ -76,12 +73,13 @@ class HomeController extends GetxController {
           swipeValue.value = '';
         },
         onSlideUpdate: (SlideRegion? region) async {
-          print('ttttttttttttttttt');
           if (region == SlideRegion.inSuperLikeRegion) {
+            showStars();
             swipeValue.value = 'Super Like';
             swipeValue.value = '';
           } else if (region == SlideRegion.inLikeRegion) {
             swipeValue.value = 'Like';
+            showHearts();
           } else if (region == SlideRegion.inNopeRegion) {
             swipeValue.value = 'Dislike';
           } else if (region == null) {
@@ -90,6 +88,7 @@ class HomeController extends GetxController {
         },
 
         superlikeAction: () {
+          showStars();
           swipeValue.value = 'Super Like';
           swipeValue.value = '';
         },
@@ -99,37 +98,24 @@ class HomeController extends GetxController {
   }
 
 
-  late ConfettiController confettiController;
 
 
   var showingStars = false.obs;
   var showingHearts = false.obs;
 
-RxString x = ''.obs;
 
 
   void showStars() {
-    confettiController.stop();
-    x.value = 'Super Like';
-    confettiController.play();
-    //
-    // Future.delayed(Duration(seconds: 2), () {
-    // });
-    //
-
+    showingStars.value = true;
+    Future.delayed(const Duration(milliseconds: 3000), () {
+      showingStars.value = false;
+    });
   }
 
   void showHearts() {
     showingHearts.value = true;
-
-    // confettiController.stop();
-    //
-    // x.value = 'Like';
-    //  confettiController.play();
-     //
-     Future.delayed(Duration(milliseconds: 1000), () {
+     Future.delayed(const Duration(milliseconds: 1000), () {
        showingHearts.value = false;
-
      });
   }
 }

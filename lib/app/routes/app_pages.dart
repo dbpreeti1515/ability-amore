@@ -42,6 +42,8 @@ import '../modules/createNewPasswordScreen/bindings/create_new_password_screen_b
 import '../modules/createNewPasswordScreen/views/create_new_password_screen_view.dart';
 import '../modules/discoveryPreferencesScreen/bindings/discovery_preferences_screen_binding.dart';
 import '../modules/discoveryPreferencesScreen/views/discovery_preferences_screen_view.dart';
+import '../modules/eamilVerifactionScreen/bindings/eamil_verifaction_screen_binding.dart';
+import '../modules/eamilVerifactionScreen/views/eamil_verifaction_screen_view.dart';
 import '../modules/editProfile/bindings/edit_profile_bindings.dart';
 import '../modules/editProfile/views/screen/edit_profile.dart';
 import '../modules/forgotPasswordScreen/bindings/forgot_password_screen_binding.dart';
@@ -267,7 +269,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.USER_DETAIL_SCREEN,
-      page: () =>  UserDetailScreenView(),
+      page: () => UserDetailScreenView(),
       binding: UserDetailScreenBinding(),
     ),
     GetPage(
@@ -309,6 +311,11 @@ class AppPages {
       name: _Paths.CONGRATS_SCREEN,
       page: () => const CongratsScreenView(),
       binding: CongratsScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.EAMIL_VERIFACTION_SCREEN,
+      page: () => const EamilVerifactionScreenView(),
+      binding: EamilVerifactionScreenBinding(),
     ),
   ];
 }

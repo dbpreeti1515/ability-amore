@@ -17,6 +17,8 @@ class HeightScreen extends GetView<SignUpScreenController> {
 
   HeightScreen({super.key});
 
+
+  final formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -37,43 +39,49 @@ class HeightScreen extends GetView<SignUpScreenController> {
           child: Center(
             child: SizedBox(
               width: width * 0.9,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const MyHeadingText(
-                    text: 'Your Height',
-                  ),
-                  SizedBox(height: height * 0.015),
-                  const MySubHeadingText(
-                    text: "Tell us about your height!",
-                    color: Colors.black,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  SizedBox(height: height * 0.05),
-                  MyTextFeild(
-                    hintText: 'Height',
-                    keyboardType: TextInputType.number,
-                    suffix: Container(
-                        margin: EdgeInsets.only(top: height * 0.025),
-                        width: width * 0.25,
-                        child: CustomeDropDownForHeightWidget(
-                          hint: 'Feet',
-                          list: CommonList.heightType,
-                          onSelected: (p0, p1) {
-                            print(p0);
-                          },
-                        )),
-                  ),
-                  SizedBox(height: height * 0.01),
-                  CustomButton(
-                    text: 'Next',
-                    onPressed: () {
-                      Get.to(SmokeScreen());
-                    },
-                    horizontalPadding: width * 0.15,
-                  )
-                ],
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const MyHeadingText(
+                      text: 'Your Height',
+                    ),
+                    SizedBox(height: height * 0.015),
+                    const MySubHeadingText(
+                      text: "Tell us about your height!",
+                      color: Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    SizedBox(height: height * 0.05),
+                    MyTextFeild(
+                      controller: controller.heightController,
+                      hintText: 'Height',
+                      keyboardType: TextInputType.number,
+                      suffix: Container(
+                          margin: EdgeInsets.only(top: height * 0.025),
+                          width: width * 0.25,
+                          child: CustomeDropDownForHeightWidget(
+                            hint: 'Feet',
+                            list: CommonList.heightType,
+                            onSelected: (p0, p1) {
+                              print(p0);
+                            },
+                          )),
+                    ),
+                    SizedBox(height: height * 0.01),
+                    CustomButton(
+                      text: 'Next',
+                      onPressed: () {
+                        if(formKey.currentState!.validate()){
+                          Get.to(() => SmokeScreen());
+                        }
+                      },
+                      horizontalPadding: width * 0.15,
+                    )
+                  ],
+                ),
               ),
             ),
           ),

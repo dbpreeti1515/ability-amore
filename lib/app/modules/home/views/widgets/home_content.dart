@@ -1,7 +1,6 @@
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_preference_screen.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:get/get.dart';
@@ -12,8 +11,10 @@ import '../../../../utils/constants/app_image.dart';
 import '../../../../utils/constants/app_svg.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../widgets/circle_icon.dart';
+
 class SwipeCardWidget extends GetView<HomeController> {
   const SwipeCardWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -71,17 +72,18 @@ class SwipeCardWidget extends GetView<HomeController> {
                         CircleIcon(
                           onPressed: () {
                             controller.matchEngine.currentItem?.superLike();
-                            controller.showStars();  // Show stars on super like
-
+                            controller.showStars(); // Show stars on super like
                           },
-                          imagePath: AppSvg.star,color: Colors.yellowAccent.shade700,
+                          imagePath: AppSvg.star,
+                          color: Colors.yellowAccent.shade700,
                         ),
                         CircleIcon(
                           onPressed: () {
                             controller.matchEngine.currentItem?.like();
                             controller.showHearts();
                           },
-                          imagePath: AppSvg.heart,color: AppColor.appColorPink,
+                          imagePath: AppSvg.heart,
+                          color: AppColor.appColorPink,
                         ),
                         CircleIcon(
                           onPressed: () {
@@ -91,10 +93,18 @@ class SwipeCardWidget extends GetView<HomeController> {
                         ),
                       ],
                     ))),
+
             Obx(() => Align(
                 alignment: Alignment.bottomCenter,
                 child: controller.showingHearts.value
-                    ? Lottie.asset('assets/lottieFiles/heartAnimation.json')
+                    ? Lottie.asset('assets/lottieFiles/heartAnimation1.json',
+                        width: width * 0.9, height: height * 0.9)
+                    : const SizedBox())),
+            Obx(() => Align(
+                alignment: Alignment.bottomCenter,
+                child: controller.showingStars.value
+                    ? Lottie.asset('assets/lottieFiles/starAnimation.json',
+                    width: width * 0.9, height: height * 0.9)
                     : const SizedBox())),
 
             // if(controller.showingHearts.value)
@@ -117,29 +127,29 @@ class SwipeCardWidget extends GetView<HomeController> {
             //     ],
             //   ),
             // )),
-      // Obx(() =>  controller.x.value == 'Like'? Align(
-      //   alignment: Alignment.topCenter,
-      //   child: ConfettiWidget(
-      //     confettiController: controller.confettiController,
-      //     blastDirectionality: BlastDirectionality.explosive,
-      //     emissionFrequency: 0.05,
-      //     numberOfParticles: 30,
-      //     gravity: 0.1,
-      //     createParticlePath: createStarPath,
-      //     colors: [AppColor.yellowDark, AppColor.yellow,AppColor.appColorDartPink],
-      //   ),
-      // ):   Align(
-      //   alignment: Alignment.topCenter,
-      //   child: ConfettiWidget(
-      //     confettiController: controller.confettiController,
-      //     blastDirectionality: BlastDirectionality.explosive,
-      //     emissionFrequency: 0.05,
-      //     numberOfParticles: 30,
-      //     gravity: 0.1,
-      //     createParticlePath: createHeartPath,
-      //     colors: [AppColor.yellowDark, AppColor.yellow,AppColor.appColorDartPink],
-      //   ),
-      // ),)
+            // Obx(() =>  controller.x.value == 'Like'? Align(
+            //   alignment: Alignment.topCenter,
+            //   child: ConfettiWidget(
+            //     confettiController: controller.confettiController,
+            //     blastDirectionality: BlastDirectionality.explosive,
+            //     emissionFrequency: 0.05,
+            //     numberOfParticles: 30,
+            //     gravity: 0.1,
+            //     createParticlePath: createStarPath,
+            //     colors: [AppColor.yellowDark, AppColor.yellow,AppColor.appColorDartPink],
+            //   ),
+            // ):   Align(
+            //   alignment: Alignment.topCenter,
+            //   child: ConfettiWidget(
+            //     confettiController: controller.confettiController,
+            //     blastDirectionality: BlastDirectionality.explosive,
+            //     emissionFrequency: 0.05,
+            //     numberOfParticles: 30,
+            //     gravity: 0.1,
+            //     createParticlePath: createHeartPath,
+            //     colors: [AppColor.yellowDark, AppColor.yellow,AppColor.appColorDartPink],
+            //   ),
+            // ),)
           ],
         ));
   }
@@ -226,22 +236,30 @@ class SwipeCardWidget extends GetView<HomeController> {
       ),
     );
   }
+
   Path createHeartPath(Size size) {
     final path = Path();
     path.moveTo(size.width / 2, size.height / 4);
     path.cubicTo(
-      size.width * 3 / 4, 0,
-      size.width, size.height / 2,
-      size.width / 2, size.height,
+      size.width * 3 / 4,
+      0,
+      size.width,
+      size.height / 2,
+      size.width / 2,
+      size.height,
     );
     path.cubicTo(
-      0, size.height / 2,
-      size.width / 4, 0,
-      size.width / 2, size.height / 4,
+      0,
+      size.height / 2,
+      size.width / 4,
+      0,
+      size.width / 2,
+      size.height / 4,
     );
     path.close();
     return path;
   }
+
   Path createStarPath(Size size) {
     final path = Path();
     path.moveTo(size.width / 2, 0);
@@ -261,7 +279,9 @@ class SwipeCardWidget extends GetView<HomeController> {
 
 class HomeContentWidget extends GetView<HomeController> {
   const HomeContentWidget({super.key, required this.index});
+
   final int index;
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;

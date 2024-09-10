@@ -1,20 +1,21 @@
+import 'package:ability_amore/app/repository/auth_repository.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class ForgotPasswordScreenController extends GetxController {
-  //TODO: Implement ForgotPasswordScreenController
+ TextEditingController emailController = TextEditingController();
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
+
+Future<void> forgotPassword() async {
+    try {
+      FirebaseAuthService().sendPasswordResetEmail(emailController.text).then((value) {
+
+        Get.snackbar('Success', 'Email sent successfully.');
+      }).catchError((e){
+        Get.snackbar('Error', e.toString());
+      });
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    }
   }
-
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {}
-  void increment() => count.value++;
 }

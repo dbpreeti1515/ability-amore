@@ -2,6 +2,7 @@ import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_scree
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -27,8 +28,20 @@ class ExerciseScreen extends GetView<SignUpScreenController> {
       title: 'Do You Exercise?',
       subtitle: 'Customise Your Workout Preferences',
       list: CommonList.exerciseTypeList,
+      onSelected: (value) {
+
+        controller.doYouExercise = value;
+
+      },
       onPressed: () {
-        Get.to(DisablityScreen());
+
+
+        if(controller.doYouExercise.isNotEmpty) {
+          Get.to(DisablityScreen());
+        }else{
+          MySnackBar.showToast( message:  'Please select an option');
+        }
+
       }, hintText: 'Exercise....',
     );
   }
