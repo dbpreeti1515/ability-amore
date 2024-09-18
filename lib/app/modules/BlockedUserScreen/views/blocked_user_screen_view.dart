@@ -39,7 +39,8 @@ class BlockedUserScreenView extends GetView<BlockedUserScreenController> {
               Get.toNamed(Routes.USER_DETAIL_SCREEN);
 
             },
-            child: UserCard( user: user));
+            // child: UserCard( user: user)
+        );
       },
           ),);
   }

@@ -1,4 +1,6 @@
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
+import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/widgets/circle_icon.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/profileImage.dart';
@@ -6,26 +8,32 @@ import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.da
 import 'package:ability_amore/app/utils/common/divider.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
-import 'package:ability_amore/app/utils/constants/list.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/otherImage.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../utils/constants/app_image.dart';
 import '../controllers/user_detail_screen_controller.dart';
 
 class UserDetailScreenView extends GetView<UserDetailScreenController> {
   String? from;
+  UserModel? userData;
 
-  UserDetailScreenView({super.key, this.from});
+  UserDetailScreenView({super.key, this.from, this.userData});
 
   @override
   UserDetailScreenController controller = Get.put(UserDetailScreenController());
 
   @override
   Widget build(BuildContext context) {
+    if (userData != null && from == 'fromHome') {
+      controller.currentUserData.value = userData;
+    } else {
+      controller.currentUserData.value = Get.arguments['userData'] as UserModel;
+      from = Get.arguments['from'];
+      print(from);
+    }
     final homeController = Get.put(HomeController());
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
@@ -59,10 +67,8 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
           ),
           actions: [
             PopupMenuButton<String>(
-              icon:  Icon(Icons.more_vert_outlined, size: width * 0.06),
-              onSelected: (String result) {
-              },
-
+              icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
+              onSelected: (String result) {},
               itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'Text',
@@ -95,64 +101,78 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ProfileImage(
-                imagePath: AppImage.userImage,
+                imagePath:
+                    controller.currentUserData.value!.profilePhotoUrls![0],
+                index: 0.toString(),
               ),
               SizedBox(height: height * 0.02),
-              const VolumeText(
-                text: 'Dawn Howell, 23',
+              VolumeText(
+                text: controller.currentUserData.value!.name!,
+                holeText:
+                    '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height} cm, ${controller.currentUserData.value!.location}',
               ),
               SizedBox(height: height * 0.012),
-              const InfoRow(
+              InfoRow(
                 imagePath: AppSvg.male,
-                info: 'Woman (she/her)',
+                info:
+                    '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
+                //info: 'Woman (she/her)',
               ),
               SizedBox(height: height * 0.01),
-              const InfoRow(
+              InfoRow(
                 imagePath: AppSvg.scale,
-                info: '153 cm',
+                info: controller.currentUserData.value!.height.toString(),
               ),
               SizedBox(height: height * 0.01),
-              const InfoRow(
+              InfoRow(
                 imagePath: AppSvg.house,
-                info: 'Lives in London',
+                info: controller.currentUserData.value!.location!,
               ),
               SizedBox(height: height * 0.02),
               const DIviderWidget(),
               SizedBox(height: height * 0.015),
-              const VolumeText(
+              VolumeText(
                 text: 'About Bio',
+                holeText: controller.currentUserData.value!.whoAreYou,
               ),
               const SizedBox(height: 8.0),
               Text(
-                'Living life one pose at a time. As a model, I\'ve traveled the world and met incredible people. Excited to connect with more like-minded souls.',
+                controller.currentUserData.value!.whoAreYou,
                 style: theme.textTheme.titleLarge!
                     .copyWith(fontWeight: FontWeight.w400),
               ),
               SizedBox(height: height * 0.02),
               const DIviderWidget(),
               SizedBox(height: height * 0.02),
-              const VolumeText(
+              VolumeText(
                 text: 'Relationship Goals',
+                holeText:
+                    controller.currentUserData.value!.whatAreYouSearchingFor,
               ),
               SizedBox(height: height * 0.02),
-              const CommonTagWidget(
-                  image: 'assets/svg/icons/long_term.svg',
-                  text: "Long-term Relationship"),
+              CommonTagWidget(
+                  text:
+                      controller.currentUserData.value!.whatAreYouSearchingFor),
               SizedBox(height: height * 0.02),
               const DIviderWidget(),
-              const VolumeText(
+              VolumeText(
                 text: 'Religion',
+                holeText: controller.currentUserData.value!.religion,
               ),
               SizedBox(height: height * 0.02),
-              const CommonTagWidget(text: 'Christianity'),
+              CommonTagWidget(text: controller.currentUserData.value!.religion),
               const DIviderWidget(),
               SizedBox(height: height * 0.03),
               OtherImage(height: height, controller: controller, width: width),
               SizedBox(height: height * 0.02),
               const DIviderWidget(),
               SizedBox(height: height * 0.03),
-              const VolumeText(
+              VolumeText(
                 text: 'Hobbies & Interests',
+                holeText: controller.currentUserData.value!.hobbies!
+                    .map((hobby) =>
+                        hobby['HobbiesName']) // Extract the hobby name
+                    .join(', '),
               ),
               SizedBox(height: height * 0.02),
               Wrap(
@@ -160,22 +180,20 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                 alignment: WrapAlignment.start,
                 runSpacing: height * 0.005,
                 children: [
-                  for (var item in CommonList.hobbies)
+                  for (var item in controller.currentUserData.value!.hobbies!)
                     CommonTagWidget(
-                      text: item['text']!,
-                      image: item['imagePath'],
+                      text: item['HobbiesName']!,
+                      image: item['url'],
                     ),
-                  // BorderIcon(
-                  //   text: item['text']!,
-                  //   imagePath: item['imagePath']!,
-                  // ),
                 ],
               ),
               SizedBox(height: height * 0.02),
               const DIviderWidget(),
               SizedBox(height: height * 0.02),
-              const VolumeText(
+              VolumeText(
                 text: 'Lifestyle',
+                holeText:
+                    '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
               ),
               SizedBox(height: height * 0.02),
               Wrap(
@@ -183,11 +201,16 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                 alignment: WrapAlignment.start,
                 runSpacing: height * 0.005,
                 children: [
-                  for (var item in CommonList.lifeStyle)
-                    CommonTagWidget(
-                      text: item['text']!,
-                      image: item['imagePath'],
-                    ),
+                  // for (var item in CommonList.lifeStyle)
+                  CommonTagWidget(
+                    text: controller.currentUserData.value!.doYouDrinkAlcohol!,
+                  ),
+                  CommonTagWidget(
+                    text: controller.currentUserData.value!.doYouSmoke!,
+                  ),
+                  CommonTagWidget(
+                    text: controller.currentUserData.value!.doYouExercise!,
+                  ),
                 ],
               ),
               SizedBox(height: height * 0.02),
@@ -204,32 +227,43 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                           CircleIcon(
                             onPressed: () {
                               if (from == 'fromHome') {
-                                // homeController.matchEngine.currentItem?.nope();
-                                homeController.goToFirstPage();
+                                homeController.goToFirstPage(
+                                    from: 'dislike',
+                                    userId:
+                                        controller.currentUserData.value!.uid);
                               } else {
+                                UserRepository().dislikeUser(controller.currentUserData.value!.uid);
                                 Get.back();
                               }
                             },
                             imagePath: AppSvg.cross,
                           ),
-                          CircleIcon(
-                            onPressed: () {
-                              if (from == 'fromHome') {
-                                // homeController.matchEngine.currentItem?.superLike();
-                                homeController.goToFirstPage();
-                              } else {
-                                Get.back();
-                              }
-                            },
-                            imagePath: AppSvg.star,
-                            color: Colors.yellowAccent.shade700,
-                          ),
-                          CircleIcon(
-                            onPressed: () {
-                              if (from == 'fromHome') {
 
-                                homeController.goToFirstPage();
+                          if (from == 'fromHome' || from == 'SuperLike')
+                            CircleIcon(
+                              onPressed: () {
+                                if (from == 'fromHome') {
+                                  homeController.goToFirstPage(
+                                      from: 'superLike',
+                                      userId: controller
+                                          .currentUserData.value!.uid);
+                                } else {
+                                  UserRepository().superLikeUser(controller.currentUserData.value!.uid);
+                                  Get.back();
+                                }
+                              },
+                              imagePath: AppSvg.star,
+                              color: Colors.yellowAccent.shade700,
+                            ),
+                          if (from == 'fromHome' || from == 'Like')
+                            CircleIcon(
+                            onPressed: () {
+                              if (from == 'fromHome') {
+                                homeController.goToFirstPage(
+                                    from: 'like',
+                                    userId: controller.currentUserData.value!.uid);
                               } else {
+                                UserRepository().likeUser(controller.currentUserData.value!.uid);
                                 Get.back();
                               }
                             },

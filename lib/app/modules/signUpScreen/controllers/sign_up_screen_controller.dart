@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/bio_screen_view.dart';
@@ -18,12 +17,11 @@ import 'package:intl/intl.dart';
 
 class SignUpScreenController extends GetxController {
   TextEditingController emailController =
-      TextEditingController(text: 'dbtrilok@gmail.com');
+      TextEditingController();
   TextEditingController phoneController =
-      TextEditingController(text: '1234567890');
+      TextEditingController();
   TextEditingController passwordController =
-      TextEditingController(text: '12345678');
-
+      TextEditingController();
   RxBool isLoading = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
@@ -32,42 +30,39 @@ class SignUpScreenController extends GetxController {
     isLoading.value = true;
     String email = emailController.text.trim();
     String password = passwordController.text.trim();
-    return FirebaseAuthService()
-        .registerWithEmail(email, password)
-        .then((_) async {
+    return FirebaseAuthService().registerWithEmail(email, password).then((_) async {
       isLoading.value = false;
-      saveUserToFirestore();
+      saveToFirestore();
       MySnackBar.showSuccess(message: 'Email Send to your email');
       await FirebaseAuthService().sendEmailVerificationAndCheck().then((_) {
         MySnackBar.showSuccess(message: 'Email verification Complete');
         FirebaseAuthService().verifyPhoneNumber(phoneNumber: phoneNumber).then((_) {
-              saveUserToFirestore();
-
+          saveToFirestore();
+        }).catchError((e) {
+          isLoading.value = false;
+          MySnackBar.showError(message: e.toString());
         });
+      }).catchError((e) {
+        isLoading.value = false;
+        MySnackBar.showError(message: e.toString());
       });
     }).catchError((e) {
       isLoading.value = false;
       MySnackBar.showError(message: e.toString());
     });
   }
-
-
   TextEditingController nameController = TextEditingController();
   var selectedDob = ''.obs;
   String selectedGender = '';
   String selectPronouns = '';
   RxString selectLocation = ''.obs;
   String selectReligion = '';
-
   void setSelectedDate(DateTime date) {
     selectedDob.value = DateFormat('yyyy-MM-dd').format(date);
   }
-
   TextEditingController whoAreYouController = TextEditingController();
-
   RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
-
   Future<void> fetchHobbies() async {
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot =
@@ -100,20 +95,15 @@ class SignUpScreenController extends GetxController {
       print('Error fetching hobbies data: $e');
     }
   }
-
   TextEditingController heightController = TextEditingController();
   var heightType = 'Feet'.obs;
-
-
   String doYouSmoke = '';
   String doYouDrinkAlcohol = '';
   String doYouExercise = '';
   String yourDisabilityType = '';
-
   TextEditingController describeDisabilityController = TextEditingController();
   RxString whomToConnectWidth = ''.obs;
   RxString whatAreYouSearchingFor = ''.obs;
-
 
   static SignUpScreenController instance = Get.find();
   var minAgeIndex = 0.0.obs;
@@ -123,7 +113,6 @@ class SignUpScreenController extends GetxController {
     minAgeIndex.value = min;
     maxAgeIndex.value = max;
   }
-
   var minAgeRange = 24.0.obs;
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
@@ -173,9 +162,7 @@ class SignUpScreenController extends GetxController {
     return photoUrls;
   }
 
-
-
-  Future<void> saveUserToFirestore() async {
+  Future<void> saveToFirestore() async {
     isLoading.value = true;
     try {
       User? user = FirebaseAuth.instance.currentUser;
@@ -192,8 +179,17 @@ class SignUpScreenController extends GetxController {
           exercise: exercise.value,
           disability: disability.value,
         );
+
+        DocumentSnapshot userSnapshot = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        Map<String, dynamic>? existingUserData = userSnapshot.data() as Map<String, dynamic>?;
+
+        // If email already exists, keep the old email value
+        String email = existingUserData != null && existingUserData['email'] != null
+            ? existingUserData['email'] as String
+            : emailController.text.trim();
         UserModel userModel = UserModel(
-          email: emailController.text.trim(),
+          uid: user.uid,
+          email:email,
           phone: phoneController.text.trim(),
           name: nameController.text.trim(),
           dob: selectedDob.value,
@@ -211,16 +207,22 @@ class SignUpScreenController extends GetxController {
           describeDisability: describeDisabilityController.text.trim(),
           profilePhotoUrls: photoUrls,
           profileComplete: isProfileComplete,
+          whatAreYouSearchingFor: whatAreYouSearchingFor.value,
+          whomToConnectWidth: whomToConnectWidth.value,
+          disLikedUsers: [],
+          likedBy: [],
+          likedUsers: [],
+          superLike: [],
+          superLikeBy: [],
         );
         await FirebaseFirestore.instance.collection('users').doc(user.uid).set(userModel.toMap()); // Save user data
         await FirebaseFirestore.instance.collection('match_preferences').doc(user.uid).set(matchPreference.toMap()); // Save user data
         print('User information saved successfully!');
         isLoading.value = false;
         if(isProfileComplete) {
-          Get.toNamed(Routes.NAVIGATION_SCREEN);
+          Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           MySnackBar.showSuccess(message: 'User information saved successfully!');
         }
-
       } else {
         print('No authenticated user found.');
         MySnackBar.showError(message: 'No authenticated user found.');
@@ -232,12 +234,6 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
-
-
-
-
-
-
   @override
   void onInit() {
     super.onInit();
@@ -295,3 +291,4 @@ class SignUpScreenController extends GetxController {
 //   TagModel(text: 'Writing', image: "assets/icons/insta_icon.svg"),
 //   TagModel(text: 'Trading', image: "assets/icons/insta_icon.svg"),
 // ];
+// List<TagModel> listOfTage =

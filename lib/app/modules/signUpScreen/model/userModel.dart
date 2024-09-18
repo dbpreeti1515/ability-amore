@@ -1,4 +1,6 @@
+
 class UserModel {
+   final String uid;
   final String email;
   final String phone;
   final String name;
@@ -15,10 +17,18 @@ class UserModel {
   final String doYouExercise;
   final String yourDisabilityType;
   final String describeDisability;
+  final String whomToConnectWidth;
+  final String whatAreYouSearchingFor;
   final List<String> profilePhotoUrls;
-  final bool profileComplete; // Add profile completion status
+  final List<String> likedUsers;
+  final List<String> likedBy;
+  final List<String> superLike;
+  final List<String> superLikeBy;
+  final List<String> disLikedUsers;
+  final bool profileComplete;
 
   UserModel({
+    required this.uid,
     required this.email,
     required this.phone,
     required this.name,
@@ -36,12 +46,53 @@ class UserModel {
     required this.yourDisabilityType,
     required this.describeDisability,
     required this.profilePhotoUrls,
-    required this.profileComplete, // Initialize profileComplete
+    required this.whomToConnectWidth,
+    required this.whatAreYouSearchingFor,
+    required this.profileComplete,
+    required this.likedUsers,
+    required this.likedBy,
+    required this.superLike,
+    required this.superLikeBy,
+    required this.disLikedUsers,
+
   });
+
+  // Factory constructor to create a UserModel from Firestore data
+  factory UserModel.fromMap(Map<String, dynamic> map) {
+    return UserModel(
+      uid: map['uid'] ?? '',
+      email: map['email'] ?? '',
+      phone: map['phone'] ?? '',
+      name: map['name'] ?? '',
+      dob: map['dob'] ?? '',
+      gender: map['gender'] ?? '',
+      pronouns: map['pronouns'] ?? '',
+      location: map['location'] ?? '',
+      religion: map['religion'] ?? '',
+      whoAreYou: map['whoAreYou'] ?? '',
+      hobbies: List<Map<String, dynamic>>.from(map['hobbies'] ?? []),
+      height: map['height'] ?? '',
+      doYouSmoke: map['doYouSmoke'] ?? '',
+      doYouDrinkAlcohol: map['doYouDrinkAlcohol'] ?? '',
+      doYouExercise: map['doYouExercise'] ?? '',
+      yourDisabilityType: map['yourDisabilityType'] ?? '',
+      describeDisability: map['describeDisability'] ?? '',
+      whomToConnectWidth: map['whomToConnectWidth'] ?? '',
+      whatAreYouSearchingFor: map['whatAreYouSearchingFor'] ?? '',
+      profilePhotoUrls: List<String>.from(map['profilePhotoUrls'] ?? []),
+      profileComplete: map['profileComplete'] ?? false,
+      likedUsers: List<String>.from(map['likedUsers'] ?? []),
+      likedBy: List<String>.from(map['likedBy'] ?? []),
+      superLike: List<String>.from(map['superLike'] ?? []),
+      superLikeBy: List<String>.from(map['superLikeBy'] ?? []),
+      disLikedUsers: List<String>.from(map['disLikedUsers'] ?? []),
+    );
+  }
 
   // Convert UserModel to a Map
   Map<String, dynamic> toMap() {
     return {
+      'uid': uid,
       'email': email,
       'phone': phone,
       'name': name,
@@ -58,8 +109,18 @@ class UserModel {
       'doYouExercise': doYouExercise,
       'yourDisabilityType': yourDisabilityType,
       'describeDisability': describeDisability,
+      'whomToConnectWidth': whomToConnectWidth,
       'profilePhotoUrls': profilePhotoUrls,
-      'profileComplete': profileComplete, // Save profile completion status
+      'whatAreYouSearchingFor': whatAreYouSearchingFor,
+      'profileComplete': profileComplete,
+      'likedUsers': likedUsers,
+      'likedBy': likedBy,
+      'superLike': superLike,
+      'superLikeBy': superLikeBy,
+      'disLikedUsers': disLikedUsers,
+
     };
   }
 }
+
+

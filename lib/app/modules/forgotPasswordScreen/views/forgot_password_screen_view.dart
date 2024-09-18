@@ -18,65 +18,80 @@ class ForgotPasswordScreenView extends GetView<ForgotPasswordScreenController> {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
 
-    return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-              onPressed: () {
-                Get.back();
-              },
-              icon: Icon(
-                Icons.arrow_back_ios_new_outlined,
-                size: width * 0.05,
-              )),
-        ),
-        body: Center(
-          child: SizedBox(
-            // color: Colors.red,
-            width: width * 0.8,
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: height * 0.03,
-                ),
-                MyHeadingText(
-                  text: 'Forgot your password?',
-                  // fontSize: width * 0.07,
-                ),
-                SizedBox(height: height * 0.02),
-                MySubHeadingText(
-                  text:
-                  "If you've forgotten your password, don't worry. We'll help you reset it in just a few simple steps.",
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-                SizedBox(height: height * 0.05),
-
-
-                Form(
-                  key: formKey,
-                  child: MyTextFeild(
-                    controller: controller.emailController,
-                    hintText: 'Enter email address',validator: "Email",),
-                ),
-                SizedBox(height: height * 0.03),
-                CustomButton(
-                  text: 'Submit',
+    return Stack(
+      children: [
+        Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
                   onPressed: () {
-                    if(formKey.currentState!.validate()){
-                      controller.forgotPassword();
-
-
-
-                    }
+                    Get.back();
                   },
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_outlined,
+                    size: width * 0.05,
+                  )),
+            ),
+            body: Center(
+              child: SizedBox(
+                // color: Colors.red,
+                width: width * 0.8,
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: height * 0.03,
+                    ),
+                    MyHeadingText(
+                      text: 'Forgot your password?',
+                      // fontSize: width * 0.07,
+                    ),
+                    SizedBox(height: height * 0.02),
+                    MySubHeadingText(
+                      text:
+                      "If you've forgotten your password, don't worry. We'll help you reset it in just a few simple steps.",
+                      color: Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    SizedBox(height: height * 0.05),
+
+
+                    Form(
+                      key: formKey,
+                      child: MyTextFeild(
+                        controller: controller.emailController,
+                        hintText: 'Enter email address',validator: "Email",),
+                    ),
+                    SizedBox(height: height * 0.03),
+                    CustomButton(
+                      text: 'Submit',
+                      onPressed: () {
+                        if(formKey.currentState!.validate()){
+                          controller.forgotPassword();
+                        }
+                      },
+                    ),
+                    SizedBox(height: height * 0.05),
+                  ],
                 ),
-                SizedBox(height: height * 0.05),
-              ],
+              ),
+            )),
+        Obx(() => controller.isLoading.value
+            ? Container(
+          width: width,
+          height: height,
+          color: Colors.black.withOpacity(0.5),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: AppColor.appColorDartPink,
+              strokeWidth: width * 0.0025,
             ),
           ),
-        ));
+        )
+            : const SizedBox()),
+
+      ],
+    );
   }
 }

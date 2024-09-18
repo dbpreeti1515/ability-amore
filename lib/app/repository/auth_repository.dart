@@ -18,6 +18,17 @@ class FirebaseAuthService {
     return _auth.currentUser;
   }
 
+  Future<bool> isUserLoggedIn() async {
+    try {
+      User? user = _auth.currentUser;
+      return user != null;
+    } catch (e) {
+      // Handle any unexpected errors
+      MySnackBar.showError(message: 'Failed to check login status: ${e.toString()}');
+      return false;
+    }
+  }
+
   Future<void> registerWithEmail(String email, String password) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
@@ -136,8 +147,7 @@ class FirebaseAuthService {
       throw BadRequestException('The email address is not valid.');
     }
     try {
-      UserCredential userCredential = await _auth.signInWithEmailAndPassword(
-          email: email, password: password);
+      UserCredential userCredential = await _auth.signInWithEmailAndPassword(email: email, password: password);
       User? user = userCredential.user;
       if (user != null) {
         sendEmailVerificationAndCheck().then((value) async {
@@ -149,7 +159,7 @@ class FirebaseAuthService {
             bool profileComplete = userDoc['profileComplete'] ??
                 false; // Check the 'profileComplete' field
             if (profileComplete) {
-              Get.toNamed(Routes.NAVIGATION_SCREEN);
+              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             } else {
               Get.to(() => RegistrationScreenView());
             }
@@ -164,7 +174,6 @@ class FirebaseAuthService {
       throw Exception(e);
     }
   }
-
   Future<void> sendPasswordResetEmail(String email) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
@@ -177,7 +186,6 @@ class FirebaseAuthService {
       throw Exception('An unexpected error occurred.');
     }
   }
-
   Future<User?> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
@@ -224,7 +232,6 @@ class FirebaseAuthService {
       return null;
     }
   }
-
   Future<void> saveUserToFirestore(User user) async {
     try {
       String email = user.email ?? '';
@@ -241,6 +248,7 @@ class FirebaseAuthService {
         disability: '',
       );
       UserModel userModel = UserModel(
+        uid: user.uid,
         email: email,
         phone: '',
         name: '',
@@ -258,7 +266,15 @@ class FirebaseAuthService {
         yourDisabilityType: '',
         describeDisability: '',
         profilePhotoUrls: [],
+        whomToConnectWidth: '',
+        whatAreYouSearchingFor: '',
+        likedUsers: [],
+        likedBy: [],
+        superLike: [],
+        superLikeBy: [],
+        disLikedUsers: [],
         profileComplete: false,
+
       );
       await FirebaseFirestore.instance
           .collection('users')
@@ -275,7 +291,6 @@ class FirebaseAuthService {
       MySnackBar.showError(message: 'Error saving user data: $e');
     }
   }
-
   Future<void> signOutFromGoogle() async {
     try {
       await _googleSignIn.signOut();
@@ -287,7 +302,6 @@ class FirebaseAuthService {
       MySnackBar.showError(message: 'Sign-out failed: $e');
     }
   }
-
   bool isValidEmail(String email) {
     final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     return emailRegex.hasMatch(email);
@@ -360,259 +374,3 @@ class FirebaseAuthService {
   }
 }
 
-// class FirebaseAuthService{
-//   final FirebaseAuth _auth = FirebaseAuth.instance;
-//
-//   Future<User?> getCurrentUser() async {
-//     return _auth.currentUser;
-//   }
-//
-//   Future<void> registerWithEmail(String email, String password) async {
-//     if (!isValidEmail(email)) {
-//       throw BadRequestException('The email address is not valid.');
-//     }
-//     try {
-//       await _auth.createUserWithEmailAndPassword(email: email, password: password);
-//     } on FirebaseAuthException catch (e) {
-//       throw _handleFirebaseAuthException(e);
-//     } catch (e) {
-//       throw Exception(e.toString());
-//     }
-//   }
-//
-//   Future<void> sendEmailVerificationAndCheck({bool resend = false}) async {
-//     try {
-//       User? user = FirebaseAuth.instance.currentUser;
-//       if (user == null) {
-//         throw Exception('No user is currently logged in.');
-//       }
-//       if (!user.emailVerified) {
-//         await user.sendEmailVerification();
-//         if(!resend){
-//           Get.toNamed(Routes.EAMIL_VERIFACTION_SCREEN, arguments: user.email);
-//         }
-//       }
-//       else{
-//         MySnackBar.showWarning(message: 'Email is already verified');
-//         return;
-//       }
-//       bool isVerified = false;
-//       while (!isVerified) {
-//         await Future.delayed(const Duration(seconds: 3)); // Wait before checking again
-//         // Reload user data
-//         await user?.reload();
-//         user = FirebaseAuth.instance.currentUser; // Reload user object
-//         // Check if email is verified
-//         isVerified = user?.emailVerified ?? false;
-//       }
-//       // Email verified
-//     } catch (e) {
-//       throw e;
-//
-//     }
-//   }
-//
-//   Future<void> verifyPhoneNumber({String? phoneNumber}) async {
-//     try {
-//       await _auth.verifyPhoneNumber(phoneNumber: phoneNumber,
-//         verificationCompleted: (PhoneAuthCredential credential) async {await _auth.currentUser?.linkWithCredential(credential);},
-//         verificationFailed: (FirebaseAuthException e) {
-//          throw e;
-//         },
-//         codeSent: (String verificationId, int? resendToken) async {
-//         await  Get.toNamed(Routes.OTP_VERIFICATION_SCEEN, arguments: {'verificationId':verificationId,'phoneNumber':phoneNumber,'resendToken':resendToken});
-//         },
-//         codeAutoRetrievalTimeout: (String verificationId) {
-//           print('Auto-retrieval timeout: $verificationId');
-//         },
-//       );
-//     } catch (e) {
-//       throw e;
-//
-//     }
-//   }
-//
-//   Future<void> verifyOTP(String otp, var verificationId) async {
-//     String smsCode = otp.trim();
-//
-//     if (smsCode.isEmpty || smsCode.length != 6) {
-//       Get.snackbar('Error', 'Please enter a valid 6-digit OTP.');
-//       return;
-//     }
-//
-//     try {
-//       // Create a PhoneAuthCredential with the code
-//       PhoneAuthCredential credential = PhoneAuthProvider.credential(
-//         verificationId: verificationId,
-//         smsCode: smsCode,
-//       );
-//
-//       // Link the phone number with the email account
-//       await _auth.currentUser?.linkWithCredential(credential);
-//       print('Phone number verified and linked to user.');
-//
-//     } on FirebaseAuthException catch (e) {
-//       throw e;
-//
-//     }catch(e){
-//       throw e;
-//     }
-//   }
-//
-//   Future<void> resendOtp({
-//     required String phoneNumber,
-//     required int resendToken,
-//   }) async {
-//     try {
-//       await _auth.verifyPhoneNumber(
-//         phoneNumber: phoneNumber,
-//         verificationCompleted: (PhoneAuthCredential credential) async {
-//           await _auth.currentUser?.linkWithCredential(credential);
-//         },
-//         verificationFailed: (FirebaseAuthException e) {
-//           throw e;
-//         },
-//         codeAutoRetrievalTimeout: (String verificationId) {
-//           print('Auto-retrieval timeout: $verificationId');
-//         },
-//         forceResendingToken: resendToken,
-//
-//         codeSent: (String verificationId, int? forceResendingToken) {  }, // Add resendToken to resend OTP
-//       );
-//     } catch (e) {
-//       throw e;
-//     }
-//   }
-//
-//   Future<void> loginWithEmail(String email, String password) async {
-//     if (!isValidEmail(email)) {
-//       throw BadRequestException('The email address is not valid.');
-//     }
-//     try {
-//       await _auth.signInWithEmailAndPassword(email: email, password: password);
-//     } on FirebaseAuthException catch (e) {
-//       throw _handleFirebaseAuthException(e);
-//     } catch (e) {
-//       throw Exception('An unexpected error occurred.');
-//     }
-//   }
-//   Future<void> sendPasswordResetEmail(String email) async {
-//     if (!isValidEmail(email)) {
-//       throw BadRequestException('The email address is not valid.');
-//     }
-//
-//     try {
-//       await _auth.sendPasswordResetEmail(email: email);
-//     } on FirebaseAuthException catch (e) {
-//       throw _handleFirebaseAuthException(e);
-//     } catch (e) {
-//       throw Exception('An unexpected error occurred.');
-//     }
-//   }
-//
-//
-//
-//
-//   Future<void> signOut() async {
-//     try {
-//       await _auth.signOut();
-//     } catch (e) {
-//       throw Exception('An unexpected error occurred.');
-//     }
-//   }
-//
-//   bool isValidEmail(String email) {
-//     final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-//     return emailRegex.hasMatch(email);
-//   }
-//
-//   Exception _handleFirebaseAuthException(FirebaseAuthException e) {
-//     switch (e.code) {
-//       case 'email-already-in-use':
-//         return BadRequestException('The email address is already in use.');
-//       case 'invalid-email':
-//         return BadRequestException('The email address is not valid.');
-//       case 'weak-password':
-//         return BadRequestException('The password is too weak.');
-//       case 'user-not-found':
-//         return BadRequestException('No user found for that email.');
-//       case 'wrong-password':
-//         return BadRequestException('Wrong password provided.');
-//       case 'too-many-requests':
-//         return BadRequestException('Too many requests. Please try again later.');
-//       case 'network-request-failed':
-//         return FetchDataException('Network request failed. Please check your internet connection.');
-//       default:
-//         return Exception('An unexpected error occurred.');
-//     }
-//   }
-// }
-
-// Future<void> verifyPhoneNumber({
-//   required String phoneNumber,
-//   required void Function(PhoneAuthCredential) verificationCompleted,
-//   required void Function(FirebaseAuthException) verificationFailed,
-//   required void Function(String, int?) codeSent,
-//   required void Function(String) codeAutoRetrievalTimeout,
-// }) async {
-//   try {
-//     await _auth.verifyPhoneNumber(
-//       phoneNumber: phoneNumber,
-//       verificationCompleted: verificationCompleted,
-//       verificationFailed: verificationFailed,
-//       codeSent: codeSent,
-//       codeAutoRetrievalTimeout: codeAutoRetrievalTimeout,
-//     );
-//   } on FirebaseAuthException catch (e) {
-//     throw _handleFirebaseAuthException(e);
-//   } catch (e) {
-//     throw Exception('An unexpected error occurred.');
-//   }
-// }
-
-// Future<void> registerWithEmailAndVerifyPhone(String email, String password, String phoneNumber) async {
-//   if (!isValidEmail(email)) {
-//     throw BadRequestException('The email address is not valid.');
-//   }
-//
-//   try {
-//     // Register with email and password
-//     UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
-//       email: email,
-//       password: password,
-//     );
-//     User? user = userCredential.user;
-//
-//     // Optionally, send email verification
-//     // if (user != null && !user.emailVerified) {
-//     //   await user.sendEmailVerification();
-//     //   print('Verification email sent to ${user.email}');
-//     // }
-//
-//     // Proceed to phone number verification
-//     await verifyPhoneNumber(
-//       phoneNumber: phoneNumber,
-//       verificationCompleted: (PhoneAuthCredential credential) async {
-//         // Automatically sign in and link the phone number to the email account
-//         await user?.linkWithCredential(credential);
-//         print('Phone number automatically verified and linked to user.');
-//       },
-//       verificationFailed: (FirebaseAuthException e) {
-//         print('Phone number verification failed: ${e.message}');
-//         throw _handleFirebaseAuthException(e);
-//       },
-//       codeSent: (String verificationId, int? resendToken) {
-//         // Handle the OTP screen navigation
-//         Get.toNamed(Routes.OTP_VERIFICATION_SCEEN, arguments: verificationId);
-//       },
-//       codeAutoRetrievalTimeout: (String verificationId) {
-//         print('Auto-retrieval timeout: $verificationId');
-//       },
-//     );
-//   } on FirebaseAuthException catch (e) {
-//     print('Error during registration and phone verification: ${e.message}');
-//     throw _handleFirebaseAuthException(e);
-//   } catch (e) {
-//     throw Exception('An unexpected error occurred.');
-//   }
-// }

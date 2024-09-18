@@ -40,7 +40,7 @@ class NewconnectionScreenView extends GetView<NewconnectionScreenController> {
           itemCount: CommonList.users.length,
           itemBuilder: (context, index) {
             final user = CommonList.users[index];
-            return UserCard( user: user);
+            // return UserCard( user: user);
           },
         ),
       ),

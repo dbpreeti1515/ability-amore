@@ -4,15 +4,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class LoginWithEmailScreenController extends GetxController {
-
-
   var isLoading = false.obs;
-
   final formKey = GlobalKey<FormState>();
 
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
-
   Future<void> loginWithEmailPassword() async {
     isLoading.value = true;
     try {
@@ -21,7 +17,6 @@ class LoginWithEmailScreenController extends GetxController {
         isLoading.value = false;
       }).onError((error, stackTrace) {
         isLoading.value = false;
-
         MySnackBar.showError(message: error.toString());
       });
     } catch (e) {

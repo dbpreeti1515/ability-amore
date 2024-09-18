@@ -1,19 +1,19 @@
+import 'package:ability_amore/app/data/userPrefrences.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/gestures.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-
 import '../controllers/welcome_screen_controller.dart';
 
 class WelcomeScreenView extends GetView<WelcomeScreenController> {
+  const WelcomeScreenView({super.key});
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -55,10 +55,16 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CustomButton(
-                  horizontalPadding: width * 0.2,
+                  horizontalPadding: width * 0.22,
                   text: 'Create an Account',
                   onPressed: () {
-                    Get.toNamed(Routes.SIGN_UP_SCREEN);
+                    if(controller.checkBox.value){
+                      Get.toNamed(Routes.SIGN_UP_SCREEN);
+                       UserPreferenceStorage.saveIsFirstTime(true);
+                    }
+                    else{
+                      MySnackBar.showToast(message: 'Please accept the privacy policy and cookies policy');
+                    }
                   },
                   transparent: true,
                 ),
@@ -70,20 +76,53 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                     horizontalPadding: width * 0.28,
                     text: 'Get Started',
                     onPressed: () {
-                      Get.toNamed(Routes.LOGIN_SCREEN);
+                      if(controller.checkBox.value){
+                        Get.offAllNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+                        UserPreferenceStorage.saveIsFirstTime(true);
+
+                      }else{
+                        MySnackBar.showToast(message: 'Please accept the privacy policy and cookies policy');
+
+                      }
                     },
                   ),
                 ),
                 SizedBox(
                   height: height * 0.035,
                 ),
-                MyClickableText(
-                    fontSize: width * 0.035,
-                    onPrivacyPolicyTap: () {},
-                    onCookiesPolicyTap: () {}),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(
+                          () => Checkbox(
+                        activeColor: AppColor.appColorDartPink,
+                        checkColor: Colors.white,
+
+                        value: controller.checkBox.value,
+                        onChanged: (value) {
+                          controller.checkBox.value = value!;
+                        },
+                      ),
+                    ),
+
+                    Flexible(
+                      child: MyClickableText(
+                        fontSize: width * 0.035,
+                        onPrivacyPolicyTap: () {
+                          Get.toNamed(Routes.PRIVACY_PLOICY_SCREEN);
+                        },
+                        onCookiesPolicyTap: () {
+                          Get.toNamed(Routes.TERMA_AND_CONDATION_SCREEN);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
                 SizedBox(
                   height: height * 0.08,
                 ),
+
               ],
             ),
           ),
@@ -92,4 +131,3 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
     ));
   }
 }
-

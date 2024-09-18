@@ -142,6 +142,7 @@ class MyClickableText extends StatelessWidget {
     required this.onCookiesPolicyTap,
   });
 
+
   @override
   Widget build(BuildContext context) {
     return RichText(

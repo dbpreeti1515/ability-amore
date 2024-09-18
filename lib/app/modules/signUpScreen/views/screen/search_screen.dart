@@ -5,7 +5,6 @@ import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dar
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
-import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -34,7 +33,7 @@ class SearchScreen extends GetView<SignUpScreenController> {
       onPressed: () {
         if (controller.whatAreYouSearchingFor.isNotEmpty) {
           print(controller.whatAreYouSearchingFor);
-          Get.to(MatchPreferencesScreen());
+          Get.to(MatchPreferencesScreen(controller: controller,));
         } else {
           MySnackBar.showToast(message: 'Please select an option');
         }

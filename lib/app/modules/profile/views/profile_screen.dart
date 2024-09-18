@@ -294,8 +294,9 @@ class ProfileScreen extends StatelessWidget {
 
 
             SizedBox(height: height * 0.02),
-            const VolumeText(
+             VolumeText(
               text: 'Brett Schiller, 28',
+              holeText: '',
             ),
             SizedBox(height: height * 0.012),
             const InfoRow(
@@ -315,8 +316,9 @@ class ProfileScreen extends StatelessWidget {
             SizedBox(height: height * 0.02),
             const DIviderWidget(),
             SizedBox(height: height * 0.015),
-            const VolumeText(
+             VolumeText(
               text: 'About Bio',
+              holeText: '',
             ),
             const SizedBox(height: 8.0),
             Text(
@@ -327,8 +329,9 @@ class ProfileScreen extends StatelessWidget {
             SizedBox(height: height * 0.02),
             const DIviderWidget(),
             SizedBox(height: height * 0.02),
-            const VolumeText(
+             VolumeText(
               text: 'Relationship Goals',
+              holeText: '',
             ),
             SizedBox(height: height * 0.02),
             const CommonTagWidget(text: 'Long-term Relationship',image: 'assets/svg/icons/long_term.svg',),

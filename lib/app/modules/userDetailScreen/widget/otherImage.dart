@@ -23,42 +23,19 @@ class OtherImage extends StatelessWidget {
               Expanded(
                 child: PageView.builder(
                   controller: controller.imageController,
-                  itemCount: controller.images.length,
+                  itemCount: controller.currentUserData.value!.profilePhotoUrls.length,
                   onPageChanged: (index) {
                     controller.setCurrentPage(index);
                   },
                   itemBuilder: (context, index) {
-                    return ProfileImage(imagePath: controller.images[index]);
-
-                    // return Container(
-                    //   margin: EdgeInsets.symmetric(
-                    //       horizontal: width * 0.04),
-                    //   decoration: BoxDecoration(
-                    //     borderRadius: BorderRadius.circular(25),
-                    //     image: DecorationImage(
-                    //       image: AssetImage(controller.images[index]),
-                    //       fit: BoxFit.cover,
-                    //     ),
-                    //   ),
-                    // );
+                    return ProfileImage(imagePath: controller.currentUserData.value!.profilePhotoUrls[index], index: index.toString());
                   },
                 ),
               ),
             ],
           ),
         ),
-        // Align(
-        //   alignment: Alignment.bottomRight,
-        //   heightFactor: height * 0.0094,
-        //   widthFactor: width * 0.0152,
-        //   child: CircleAvatar(
-        //     radius: 28,
-        //     backgroundColor: AppColor.white,
-        //     child: CustomImageView(
-        //       imagePath: AppSvg.chat,
-        //     ),
-        //   ),
-        // ),
+
         Align(alignment: Alignment.bottomCenter,
             heightFactor: height * 0.01355,
             widthFactor: width * 0.0152,
@@ -67,7 +44,7 @@ class OtherImage extends StatelessWidget {
               child: Obx(() {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(controller.images.length,
+                  children: List.generate(controller.currentUserData.value!.profilePhotoUrls.length,
                           (index) {
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 300),

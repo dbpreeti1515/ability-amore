@@ -170,7 +170,8 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                         ),
                         SizedBox(height: height * 0.03),
                         const SocialIconsWidget(),
-                        SizedBox(height: height * 0.26),
+                        SizedBox(height: height * 0.12),
+
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -180,9 +181,10 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                                 color: Colors.black,
                                 fontWeight: FontWeight.w800,
                                 fontSize: width * 0.035),
+
                             InkWell(
                               onTap: () {
-                                Get.toNamed(Routes.LOGIN_SCREEN);
+                                Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
                               },
                               child: MySubHeadingText(
                                 text: ' Sign In',

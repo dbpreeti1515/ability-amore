@@ -36,30 +36,30 @@ class CommonTagWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           image != null
-              ? Image.network(
+              ? Padding(
+                padding:  EdgeInsets.symmetric(
+                  horizontal: width * 0.01,
+                ),
+                child: Image.network(
                   image!,
                   height: width * 0.05,
                   width: width * 0.05,
                   errorBuilder: (BuildContext context, Object error,
                           StackTrace? stackTrace) =>
-                      Icon(
-                    Icons.error, // This can be replaced with a more suitable icon
-                    size: width * 0.05,
-                    color: AppColor.appColorPink,
+                      Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.01,
+                    ),
+                    child: Icon(
+                      Icons.error,
+                      // This can be replaced with a more suitable icon
+                      size: width * 0.05,
+                      color: AppColor.appColorPink,
+                    ),
                   ),
-                  // placeholderBuilder: (BuildContext context) => Icon(
-                  //   Icons
-                  //       .error, // This can be replaced with a more suitable icon
-                  //   size: width * 0.05,
-                  //   color: AppColor.appColorPink,
-                  // ),
-                )
-              : Icon(
-                  Icons.error, // This can be replaced with a more suitable icon
-                  size: width * 0.05,
-                  color: AppColor.appColorPink,
                 ),
-          SizedBox(width: width * 0.02),
+              )
+              : const SizedBox(),
           MySubHeadingText(
             text: text,
             fontSize: width * 0.035,

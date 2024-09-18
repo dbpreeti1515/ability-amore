@@ -3,23 +3,27 @@ import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/theme.dart';
-import '../../../../routes/app_pages.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/list.dart';
 import '../../../../utils/customeButtons/customeElevatedButton.dart';
 import '../../../../utils/customeText/myText.dart';
 import '../../../../utils/customeTextField/myTextField.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
-import '../../controllers/sign_up_screen_controller.dart';
 class MatchPreferencesScreen extends StatelessWidget {
-   MatchPreferencesScreen({super.key});
-  final controller = Get.put(SignUpScreenController());
+  MatchPreferencesScreen({
+    Key? key,
+    required this.controller, // Accept controller dynamically
+  }) : super(key: key);
+   // MatchPreferencesScreen({super.key});
+  // final controller = Get.put(SignUpScreenController());
   final formKey = GlobalKey<FormState>();
+   // final GlobalKey<FormState> formKey;
+   final dynamic controller; // Dynamic controller type
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
-    final controller = SignUpScreenController.instance;
+    // final controller = SignUpScreenController.instance;
     return Stack(
       children: [
         Scaffold(
@@ -59,11 +63,11 @@ class MatchPreferencesScreen extends StatelessWidget {
                 Obx(() =>
                     buildRangeSlider(
                       'Age Range',
-                      controller.minAgeIndex.value,
-                      controller.maxAgeIndex.value,
-                      0,
-                      3,
+                     controller.minAgeRange.value,
+                     controller.maxAgeRange.value,
                       (min, max) {
+                        print('Min: $min, Max: $max');
+                        print('tttttttttttttttttttt');
                         controller.updateRange(min, max);
                       },
                     )),
@@ -115,7 +119,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                                   margin: EdgeInsets.only(top: height * 0.025),
                                   width: width * 0.25,
                                   child: CustomeDropDownForHeightWidget(
-                                    hint: 'Feet',
+                                    hint: controller.heightFormat.value.isNotEmpty ? controller.heightFormat.value : 'Feet',
                                     list: CommonList.heightType,
                                     onSelected: (p0, p1) {
                                       print(p0);
@@ -173,16 +177,17 @@ class MatchPreferencesScreen extends StatelessWidget {
                             child: CustomButton(
                               text: 'Submit',
                               onPressed: (){
-                                if(controller.whomToConnectWidth.isNotEmpty){
-                                  if(controller.whatAreYouSearchingFor.isNotEmpty){
+                                print('pppppppppppppp');
+                                print(controller.whomToConnectWidth);
+                                if(controller.whomToConnectWidth.value.isNotEmpty){
+                                  if(controller.whatAreYouSearchingFor.value.isNotEmpty){
                                     if(formKey.currentState!.validate()){
                                       if(controller.smoking.value.isNotEmpty){
                                         if(controller.alcohol.value.isNotEmpty){
                                           if(controller.exercise.value.isNotEmpty){
                                             if(controller.disability.value.isNotEmpty) {
                                               controller.isProfileComplete = true;
-                                              controller.saveUserToFirestore();
-
+                                              controller.saveToFirestore();
                                             }else{
                                               MySnackBar.showToast(message: 'Please select Disability');
                                             }
@@ -305,15 +310,18 @@ class MatchPreferencesScreen extends StatelessWidget {
      );
    }
 
-   Widget buildRangeSlider(String label, double startValue, double endValue, double min, double max, void Function(double, double) onChanged) {
+   Widget buildRangeSlider(String label, double startValue, double endValue, void Function(double, double) onChanged) {
+
+
     List<String> customLabels = [
       '24',
       '26',
       '28',
       '30',
-    ]; // Custom labels to display
-    int divisions = customLabels.length - 1; // Number of divisions
-
+    ];
+    double min = double.parse(customLabels[0]);
+    double max = double.parse(customLabels[customLabels.length - 1]);
+    // int divisions = customLabels.length - 1; // Number of divisions
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -331,22 +339,24 @@ class MatchPreferencesScreen extends StatelessWidget {
           padding: EdgeInsets.symmetric(
             horizontal: Get.width * 0.02,
           ),
-          child: RangeSlider(
-            values: RangeValues(startValue, endValue),
-            min: min,
-            max: max,
-            divisions: divisions,
+          child: RangeSlider(values: RangeValues(startValue, endValue), min: min, max: max,
+            divisions: (max - min).toInt(),  // Number of divisions based on the range
             labels: RangeLabels(
-              customLabels[startValue.round()],
-              customLabels[endValue.round()],
+              startValue.toStringAsFixed(0),  // Show actual min value
+              endValue.toStringAsFixed(0),    // Show actual max value
             ),
+            // divisions: divisions,
+            // labels: RangeLabels(customLabels[startValue.round()], customLabels[endValue.round()],),
             onChanged: (values) {
-              onChanged(values.start, values.end);
-              double minValue = double.parse(customLabels[values.start.round()]);
-              double maxValue = double.parse(customLabels[values.end.round()]);
-              print('Min: $minValue, Max: $maxValue');
-              controller.updateAgeRange(minValue, maxValue);
+              onChanged(values.start, values.end);  // Return actual values for updates
             },
+            // onChanged: (values) {
+            //   onChanged(values.start, values.end);
+            //   double minValue = double.parse(customLabels[values.start.round()]);
+            //   double maxValue = double.parse(customLabels[values.end.round()]);
+            //   print('Min: $minValue, Max: $maxValue');
+            //   controller.updateAgeRange(minValue, maxValue);
+            // },
             activeColor: AppColor.appColorPink,
             inactiveColor: AppColor.lightBlue,
           ),
@@ -416,210 +426,4 @@ Function(String, IconData?) onSelected) {
   );
 }
 
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-//
-// import '../../../../utils/constants/app_text.dart';
-// import '../../../../utils/customeText/myText.dart';
-// import '../../controllers/sign_up_screen_controller.dart';
-//
-// class MatchPreferencesScreen extends StatelessWidget {
-//   final controller = SignUpScreenController.instance;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
-//     final controller = SignUpScreenController.instance;
-//     return Scaffold(
-//       backgroundColor: Colors.white,
-//       appBar: AppBar(
-//         leading: IconButton(
-//           onPressed: () {
-//             Get.back();
-//           },
-//           icon: Icon(
-//             Icons.arrow_back_ios_new_outlined,
-//             size: width * 0.05,
-//           ),
-//         ),
-//       ),
-//       body: Padding(
-//         padding: EdgeInsets.symmetric(horizontal: width * 0.1),
-//         child: ListView(
-//           children: <Widget>[
-//             MyHeadingText(
-//               text: AppText.matchPreferences,
-//             ),
-//             SizedBox(height: height * 0.015),
-//             Text(
-//               AppText.perfectMatch,
-//               style: TextStyle(fontSize: 16, fontFamily: 'Lato'),
-//               textAlign: TextAlign.center,
-//             ),
-//             SizedBox(height: 24),
-//             Obx(() => buildRangeSlider(
-//               'Age Range',
-//               controller.minAge.value,
-//               controller.maxAge.value,
-//               18,
-//               60,
-//                   (min, max) {
-//                 controller.updateAgeRange(min, max);
-//               },
-//             )),
-//             // Other widgets like Dropdowns, etc.
-//           ],der(String label, double value, double min, double max, ValueChanged<double> onChanged) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text(
-//           label,
-//           style: TextStyle(color: Colors.pink, fontSize: 16),
-//         ),
-//         Slider(
-//           value: value,
-//           min: min,
-//           max: max,
-//
-//           divisions: (max - min).toInt(),
-//           label: value.round().toString(),
-//           onChanged: onChanged,
-//           activeColor: AppColor.lightBlue,
-//           inactiveColor: AppColor.lightBlue,
-//         ),
-//         SizedBox(height: 16),
-//       ],
-//     );
-//   }
-//
-//   Widget buildDropdown(String label, List<String> items, String? value, ValueChanged<String?> onChanged) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text(
-//           label,
-//           style: TextStyle(color: Colors.pink, fontSize: 16),
-//         ),
-//         DropdownButtonFormField<String>(
-//           decoration: InputDecoration(
-//             enabledBorder: UnderlineInputBorder(
-//               borderSide: BorderSide(color: Colors.pink),
-//             ),
-//             focusedBorder: UnderlineInputBorder(
-//               borderSide: BorderSide(color: Colors.pink),
-//             ),
-//           ),
-//           value: value == '' ? null : value,
-//           isExpanded: true,
-//           items: items.map<DropdownMenuItem<String>>((String item) {
-//             return DropdownMenuItem<String>(
-//               value: item,
-//               child: Text(item),
-//             );
-//           }).toList(),
-//           onChanged: onChanged,
-//         ),
-//         SizedBox(height: 16),
-//       ],
-//     );
-//   }
-// }
-// // import 'package:flutter/material.dart';
-// // import 'package:get/get.dart';
-// //
-// // import '../../../../utils/constants/app_text.dart';
-// // import '../../../../utils/customeText/myText.dart';
-// // import '../../controllers/sign_up_screen_controller.dart';
-// //
-// // class MatchPreferencesScreen extends StatelessWidget {
-// //   final controller = SignUpScreenController.instance;
-// //
-// //   @override
-// //   Widget build(BuildContext context) {
-// //     var height = MediaQuery.of(context).size.height;
-// //     var width = MediaQuery.of(context).size.width;
-// //     final controller = SignUpScreenController.instance;
-// //     return Scaffold(
-// //       backgroundColor: Colors.white,
-// //       appBar: AppBar(
-// //         leading: IconButton(
-// //           onPressed: () {
-// //             Get.back();
-// //           },
-// //           icon: Icon(
-// //             Icons.arrow_back_ios_new_outlined,
-// //             size: width * 0.05,
-// //           ),
-// //         ),
-// //       ),
-// //       body: Padding(
-// //         padding: EdgeInsets.symmetric(horizontal: width * 0.1),
-// //         child: ListView(
-// //           children: <Widget>[
-// //             MyHeadingText(
-// //               text: AppText.matchPreferences,
-// //             ),
-// //             SizedBox(height: height * 0.015),
-// //             Text(
-// //               AppText.perfectMatch,
-// //               style: TextStyle(fontSize: 16, fontFamily: 'Lato'),
-// //               textAlign: TextAlign.center,
-// //             ),
-// //             SizedBox(height: 24),
-// //             Obx(() => buildRangeSlider(
-// //               'Age Range',
-// //               controller.minAge.value,
-// //               controller.maxAge.value,
-// //               18,
-// //               60,
-// //                   (min, max) {
-// //                 controller.updateAgeRange(min, max);
-// //               },
-// //             )),
-// //             // Other widgets like Dropdowns, etc.
-// //           ],
-// //         ),
-// //       ),
-// //     );
-// //   }
-// //
-// //   Widget buildRangeSlider(String label, double startValue, double endValue, double min, double max, void Function(double, double) onChanged) {
-// //     return Column(
-// //       crossAxisAlignment: CrossAxisAlignment.start,
-// //       children: [
-// //         Text(
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget buildRangeSlider(String label, double startValue, double endValue, double min, double max, void Function(double, double) onChanged) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text(
-//           label,
-//           style: TextStyle(color: Colors.pink, fontSize: 16),
-//         ),
-//         RangeSlider(
-//           values: RangeValues(startValue, endValue),
-//           min: min,
-//           max: max,
-//           divisions: (max - min).toInt(),
-//           labels: RangeLabels(
-//             startValue.round().toString(),
-//             endValue.round().toString(),
-//           ),
-//           onChanged: (values) {
-//             onChanged(values.start, values.end);
-//           },
-//           activeColor: Colors.pink,
-//           inactiveColor: Colors.lightBlue,
-//         ),
-//         SizedBox(height: 16),
-//       ],
-//     );
-//   }
-// }
-//
+

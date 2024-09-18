@@ -1,5 +1,6 @@
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -96,7 +97,12 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   title: 'Logout',
                   textColor: Colors.red,
                   onTap: () {
-                FirebaseAuthService().signOutFromGoogle();
+                FirebaseAuthService().signOutFromGoogle().then((value) {
+                  Get.offAllNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+                }).catchError((e) {
+                  MySnackBar.showError(message: e.toString());
+                });
+
                   }),
             ],
           ),

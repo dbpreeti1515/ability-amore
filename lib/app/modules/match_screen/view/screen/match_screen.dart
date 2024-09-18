@@ -9,6 +9,7 @@ import '../widgets/comments.dart';
 import '../widgets/likes.dart';
 import '../widgets/super_likes.dart';
 import '../../controller/match_controller.dart';
+
 class MatchScreen extends StatelessWidget {
   final controller = Get.put(MatchController());
   final PageController _pageController = PageController();
@@ -21,6 +22,7 @@ class MatchScreen extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           elevation: 0,
           centerTitle: true,
           title: const Text(AppText.matches),
@@ -31,33 +33,105 @@ class MatchScreen extends StatelessWidget {
           ),
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(height * 0.07),
-            child: Obx(
-                  () => TabBar(
-                dragStartBehavior: DragStartBehavior.start,
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.label,
-                automaticIndicatorColorAdjustment: true,
-                labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
-                onTap: (index) {
-                  controller.onItemTapped(index);
-                  _pageController.jumpToPage(index); // Change page programmatically
-                },
-                tabs: [
-                  customTab(text: AppText.likes, isSelected: controller.selectedIndex.value == 0),
-                  customTab(text: AppText.superLikes, isSelected: controller.selectedIndex.value == 1),
-                  customTab(text: AppText.comments, isSelected: controller.selectedIndex.value == 2),
-                ],
-                indicator: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
+            child: Obx(() => TabBar(
+                      dragStartBehavior: DragStartBehavior.start,
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.label,
+                      automaticIndicatorColorAdjustment: true,
+                      labelPadding:
+                          const EdgeInsets.symmetric(horizontal: 15.0),
+                      onTap: (index) {
+                        controller.onItemTapped(index);
+                        _pageController
+                            .jumpToPage(index); // Change page programmatically
+                      },
+                      tabs: [
+                        InkWell(
+                          onTap: () {
+                            controller.onItemTapped(0);
+                            _pageController.jumpToPage(0);
+                          },
+                          borderRadius: BorderRadius.circular(30),
+                          // Adjust radius here
+                          splashColor: AppColor.appColorPink.withOpacity(0.3),
+                          radius: 50,
+                          // Customize the radius of the tap effect here
+                          child: customTab(
+                            text: AppText.likes,
+                            isSelected: controller.selectedIndex.value == 0,
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            controller.onItemTapped(1);
+                            _pageController.jumpToPage(1);
+                          },
+                          borderRadius: BorderRadius.circular(30),
+                          splashColor: AppColor.appColorPink.withOpacity(0.3),
+                          radius: 50,
+                          child: customTab(
+                            text: AppText.superLikes,
+                            isSelected: controller.selectedIndex.value == 1,
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            controller.onItemTapped(2);
+                            _pageController.jumpToPage(2);
+                          },
+                          borderRadius: BorderRadius.circular(30),
+                          splashColor: AppColor.appColorPink.withOpacity(0.3),
+                          radius: 50,
+                          child: customTab(
+                            text: AppText.comments,
+                            isSelected: controller.selectedIndex.value == 2,
+                          ),
+                        ),
+                      ],
+                      indicator: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      indicatorWeight: 2.0,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: AppColor.appColorPink,
+                      indicatorColor: Colors.transparent,
+                    )
+
+                //     TabBar(
+                //   dragStartBehavior: DragStartBehavior.start,
+                //   dividerColor: Colors.transparent,
+                //   indicatorSize: TabBarIndicatorSize.label,
+                //   automaticIndicatorColorAdjustment: true,
+                //   labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+                //   onTap: (index) {
+                //     controller.onItemTapped(index);
+                //     _pageController
+                //         .jumpToPage(index); // Change page programmatically
+                //   },
+                //   tabs: [
+                //     customTab(
+                //         text: AppText.likes,
+                //         isSelected: controller.selectedIndex.value == 0),
+                //     customTab(
+                //         text: AppText.superLikes,
+                //         isSelected: controller.selectedIndex.value == 1),
+                //     customTab(
+                //         text: AppText.comments,
+                //         isSelected: controller.selectedIndex.value == 2),
+                //   ],
+                //   indicator: BoxDecoration(
+                //     color: Colors.transparent,
+                //     borderRadius: BorderRadius.circular(20),
+                //   ),
+                //   indicatorWeight: 2.0,
+                //   labelColor: Colors.white,
+                //   unselectedLabelColor: AppColor.appColorPink,
+                //   indicatorColor: Colors.transparent,
+                //
+                //   // padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                // ),
                 ),
-                indicatorWeight: 2.0,
-                labelColor: Colors.white,
-                unselectedLabelColor: AppColor.appColorPink,
-                indicatorColor: Colors.transparent,
-                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
-              ),
-            ),
           ),
         ),
         body: Padding(
@@ -91,105 +165,3 @@ class MatchScreen extends StatelessWidget {
     );
   }
 }
-
-// import 'package:ability_amore/app/modules/match_screen/view/widgets/custom_tabs.dart';
-// import 'package:flutter/gestures.dart';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-// import 'package:google_fonts/google_fonts.dart';
-// import '../../../../utils/constants/app_text.dart';
-// import '../../../../utils/constants/application_colors.dart';
-// import '../../../../utils/size/size_utils.dart';
-// import '../widgets/comments.dart';
-// import '../widgets/likes.dart';
-// import '../widgets/super_likes.dart';
-// import '../../controller/match_controller.dart';
-// class MatchScreen extends StatelessWidget {
-//   final controller = Get.put(MatchController());
-//
-//    MatchScreen({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final height = MediaQuery.sizeOf(context).height;
-//     final width = MediaQuery.sizeOf(context).width;
-//
-//
-//     return DefaultTabController(
-//       length: 3,
-//       child: Scaffold(
-//         appBar: AppBar(
-//           elevation: 0,
-//           centerTitle: true,
-//           title: const Text(AppText.matches),
-//           titleTextStyle: GoogleFonts.libreBaskerville(
-//             color: AppColor.appColorPink,
-//             fontSize: mediaQueryData.size.width  * 0.071,
-//             fontWeight: FontWeight.bold,
-//           ),
-//           bottom: PreferredSize(
-//             preferredSize: Size.fromHeight(height * 0.07),
-//             child: Obx(
-//               () => TabBar(
-//                 dragStartBehavior:  DragStartBehavior.start,
-//                 dividerColor: Colors.transparent,
-//                 indicatorSize: TabBarIndicatorSize.label,
-//                 automaticIndicatorColorAdjustment: true,
-//                 labelPadding: EdgeInsets.symmetric(
-//                   horizontal: 15.0,
-//                 ),
-//
-//                 onTap: (index) {
-//                   controller.onItemTapped(index);
-//                 },
-//                 tabs: [
-//                   customTab(text:
-//                       AppText.likes, isSelected:  controller.selectedIndex.value == 0),
-//                   customTab(text:
-//                       AppText.superLikes,isSelected:  controller.selectedIndex.value == 1),
-//                   customTab(text:
-//                       AppText.comments,isSelected:  controller.selectedIndex.value == 2),
-//                 ],
-//                 indicator: BoxDecoration(
-//                   color: Colors.transparent,
-//                   borderRadius: BorderRadius.circular(20),
-//                 ),
-//                 indicatorWeight: 2.0,
-//
-//
-//                 labelColor: Colors.white,
-//                 unselectedLabelColor: AppColor.appColorPink,
-//                 indicatorColor: Colors.transparent,
-//                 padding: EdgeInsets.symmetric(horizontal: width * 0.05,
-//                ),
-//               ),
-//             ),
-//           ),
-//         ),
-//         body: Padding(
-//           padding:  EdgeInsets.only(top: Get.height * 0.015,
-//               left: Get.width * 0.015, right: Get.width * 0.015),
-//           child: TabBarView(
-//             dragStartBehavior: DragStartBehavior.start,
-//             children: [
-//               LikesPage(),
-//               SuperLikes(),
-//               CommentsPage(),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//
-// }
-//
-//
-//
-//
-//
-//
-//
-//
-//
