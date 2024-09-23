@@ -1,12 +1,10 @@
-
 import 'package:ability_amore/app/modules/match_screen/controller/match_controller.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
-import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:shimmer/shimmer.dart'; // Add shimmer package for loading effect
+import 'package:shimmer/shimmer.dart';
 import '../../../../widgets/user_card_widget.dart';
 
 class LikesPage extends GetView<MatchController> {
@@ -16,7 +14,6 @@ class LikesPage extends GetView<MatchController> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-
     return Obx(() {
       if (controller.isLoading.value) {
         return SizedBox(
@@ -88,7 +85,8 @@ class LikesPage extends GetView<MatchController> {
             final user = controller.likedByUsers.value[index];
             return InkWell(
               onTap: () {
-                Get.toNamed(Routes.USER_DETAIL_SCREEN, arguments: {'userData': user, 'from': 'Like'});
+                Get.toNamed(Routes.USER_DETAIL_SCREEN,
+                    arguments: {'userData': user, 'from': 'Like'});
               },
               child: UserCard(user: user),
             );

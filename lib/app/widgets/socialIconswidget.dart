@@ -2,10 +2,13 @@ import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 class SocialIconsWidget extends StatelessWidget {
   const SocialIconsWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.sizeOf(context).width;
@@ -16,22 +19,41 @@ class SocialIconsWidget extends StatelessWidget {
         children: [
           InkWell(
             radius: 0,
-          onTap: () {
-             FirebaseAuthService().signInWithGoogle();
-          },
+            onTap: () {
+              try {
+                FirebaseAuthService().signInWithGoogle().then((value) {
+                  MySnackBar.showToast(message: 'Google Sign In Success');
+                }).catchError((e) {
+                  MySnackBar.showError(message: e.toString());
+                });
+              } catch (e) {
+                MySnackBar.showError(message: e.toString());
+              }
+            },
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: width*0.08,vertical: width*0.025),
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.08, vertical: width * 0.025),
               decoration: BoxDecoration(
                 border: Border.all(width: 1, color: AppColor.appColorDartPink),
-                borderRadius: BorderRadius.circular(width * 0.1),),
-              child: Row(children: [
-                SvgPicture.asset(
-                  AppSvg.googleIcon,
-                  width: width * 0.05,
-                ),
-                SizedBox(width: width*0.02,),
-                MySubHeadingText(text: 'Connect With Google',color: Colors.black, fontWeight: FontWeight.w600,fontSize: width*0.032,)
-              ],),
+                borderRadius: BorderRadius.circular(width * 0.1),
+              ),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    AppSvg.googleIcon,
+                    width: width * 0.05,
+                  ),
+                  SizedBox(
+                    width: width * 0.02,
+                  ),
+                  MySubHeadingText(
+                    text: 'Connect With Google',
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: width * 0.032,
+                  )
+                ],
+              ),
             ),
           ),
           // IconButton(

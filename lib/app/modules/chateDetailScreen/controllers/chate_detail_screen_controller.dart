@@ -1,7 +1,19 @@
+import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 import 'package:get/get.dart';
 
 class ChateDetailScreenController extends GetxController {
-  // List of messages, each message has a text and a boolean to determine if it's sent or received
+
+   Rx<ChatRoomModel> chatRoomList = ChatRoomModel().obs;
+
+
+   @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+    // chatRoomList.value = Get.arguments;
+  }
+
+
   var messages = <Map<String, dynamic>>[
     {"text": "Hi, good morning Charlotte...", "isSent": true},
     {"text": "Hello, good morning too Andrew 🌟", "isSent": false},

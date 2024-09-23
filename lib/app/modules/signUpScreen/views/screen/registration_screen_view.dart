@@ -119,18 +119,12 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                     CustomButton(
                       text: 'Next',
                       onPressed: () {
-
-
-
                         if(formKey.currentState!.validate()) {
-
                           if(controller.selectedDob.isNotEmpty){
-
                             if(controller.selectedGender.isNotEmpty) {
                               if (controller.selectPronouns.isNotEmpty) {
                                 if (controller.selectLocation.isNotEmpty) {
                                   if (controller.selectReligion.isNotEmpty) {
-
                                     print(controller.selectedGender);
                                     print(controller.selectPronouns);
                                     print(controller.selectLocation);
@@ -138,8 +132,6 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                                     print(controller.selectedDob);
                                     print(controller.nameController.text);
                                     Get.to(UplodePhotoScreenView());
-
-
                                   } else {
                                     MySnackBar.showToast(
                                         message: "Please select your Religion");
@@ -156,11 +148,6 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                               else {
                                 MySnackBar.showToast(
                                     message: "Please Select Gender");}
-
-
-
-
-
                           }else{
                             MySnackBar.showToast(message: "Please select your Date of Birth");
                           }

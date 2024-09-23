@@ -30,7 +30,7 @@ dependencies:
   google_sign_in: ^6.2.1
   shimmer: ^2.0.0  # Make sure to get the latest version
   flutter_tts: ^4.0.2
-
+  connectivity_plus: ^6.0.5
 
 
   flutter: 

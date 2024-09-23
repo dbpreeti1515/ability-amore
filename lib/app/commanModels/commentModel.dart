@@ -29,18 +29,20 @@ class CommentModel {
     };
   }
 }
-
 class ImageCommentModel {
   final String imageId;
   final String imageUrl;
   final List<CommentModel> comments;
+  final bool isSeen; // New field to track if the image's comments have been seen
 
   ImageCommentModel({
     required this.imageId,
     required this.imageUrl,
     required this.comments,
+    this.isSeen = false, // Default to false if not provided
   });
 
+  // Factory constructor to create an ImageCommentModel from Firestore data
   factory ImageCommentModel.fromMap(Map<String, dynamic> map) {
     return ImageCommentModel(
       imageId: map['imageId'] ?? '',
@@ -48,14 +50,47 @@ class ImageCommentModel {
       comments: (map['comments'] as List<dynamic>)
           .map((comment) => CommentModel.fromMap(comment as Map<String, dynamic>))
           .toList(),
+      isSeen: map['isSeen'] ?? false, // Extracting isSeen from map, default to false
     );
   }
 
+  // Convert ImageCommentModel to a Map
   Map<String, dynamic> toMap() {
     return {
       'imageId': imageId,
       'imageURL': imageUrl,
       'comments': comments.map((comment) => comment.toMap()).toList(),
+      'isSeen': isSeen, // Adding isSeen to the map
     };
   }
 }
+
+// class ImageCommentModel {
+//   final String imageId;
+//   final String imageUrl;
+//   final List<CommentModel> comments;
+//
+//   ImageCommentModel({
+//     required this.imageId,
+//     required this.imageUrl,
+//     required this.comments,
+//   });
+//
+//   factory ImageCommentModel.fromMap(Map<String, dynamic> map) {
+//     return ImageCommentModel(
+//       imageId: map['imageId'] ?? '',
+//       imageUrl: map['imageURL'] ?? '',
+//       comments: (map['comments'] as List<dynamic>)
+//           .map((comment) => CommentModel.fromMap(comment as Map<String, dynamic>))
+//           .toList(),
+//     );
+//   }
+//
+//   Map<String, dynamic> toMap() {
+//     return {
+//       'imageId': imageId,
+//       'imageURL': imageUrl,
+//       'comments': comments.map((comment) => comment.toMap()).toList(),
+//     };
+//   }
+// }

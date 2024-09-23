@@ -11,6 +11,25 @@ class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  Future<UserModel?> getCurrentUser() async {
+    try {
+      // Get the currently authenticated user's ID
+      String? currentUserId = _auth.currentUser?.uid;
+
+      if (currentUserId == null) {
+        MySnackBar.showError(message: 'No user is currently logged in.');
+        return null;
+      }
+
+      // Fetch the user data by userId using the existing getUserById function
+      return await getUserById(currentUserId);
+    } catch (e) {
+      MySnackBar.showError(message: 'Error fetching current user: $e');
+      return null;
+    }
+  }
+
+
   // Function to fetch user data by userId and map it to UserModel
   Future<UserModel?> getUserById(String userId) async {
     try {
@@ -159,6 +178,7 @@ class UserRepository {
         commenterId: currentUserId,
         commentText: comment,
         timestamp: (serverTimestampValue as Timestamp).toDate(),
+
       );
       DocumentSnapshot docSnapshot = await userCommentDoc.get();
       if (docSnapshot.exists) {
@@ -168,6 +188,7 @@ class UserRepository {
         for (var image in images) {
           if (image['imageId'] == imageId) {
             (image['comments'] as List<dynamic>).add(newComment.toMap());
+            image['isSeen'] = false;
             imageFound = true;
             break;
           }
@@ -177,6 +198,7 @@ class UserRepository {
             imageId: imageId,
             imageUrl: imageUrl,
             comments: [newComment],
+            isSeen: false, // Set isSeen to false for the new image
           ).toMap());
         }
         await userCommentDoc.update({'images': images});
@@ -198,41 +220,7 @@ class UserRepository {
     }
   }
 
-  Future<List<CommentModel>> fetchCommentsForImage({
-    required String targetUserId, // The ID of the user whose image you want to fetch comments for
-    required String imageId,
-  }) async {
-    try {
-      // Reference to the target user's comment document
-      DocumentReference userCommentDoc = _firestore.collection('comments').doc(targetUserId);
 
-      // Fetch the document
-      DocumentSnapshot docSnapshot = await userCommentDoc.get();
-
-      if (docSnapshot.exists) {
-        Map<String, dynamic> data = docSnapshot.data() as Map<String, dynamic>;
-        List<dynamic> images = data['images'] ?? [];
-
-        // Find the image by imageId
-        for (var image in images) {
-          if (image['imageId'] == imageId) {
-            List<dynamic> comments = image['comments'] ?? [];
-
-            // Convert the comments to a list of CommentModel
-            return comments.map((comment) => CommentModel.fromMap(comment as Map<String, dynamic>)).toList();
-          }
-        }
-        return []; // Return an empty list if the imageId was not found
-      } else {
-        print("No comments found for user $targetUserId.");
-        return []; // Return an empty list if the document does not exist
-      }
-    } catch (e) {
-      print('Error fetching comments: $e');
-      MySnackBar.showError(message: 'Error fetching comments: $e');
-      return [];
-    }
-  }
 
   // Future<void> addCommentToImage({
   //   required String targetUserId, // The ID of the user whose post/image you're commenting on
@@ -301,37 +289,28 @@ class UserRepository {
 
   Future<void> likeUser(String likedUserId) async {
     try {
-      // Get the current user's ID
       String? currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
         throw Exception("Current user not logged in.");
       }
-
       DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
       DocumentReference likedUserDoc = _firestore.collection('users').doc(likedUserId);
-
-      // Perform both updates in a batch to ensure atomicity
       WriteBatch batch = _firestore.batch();
-
-      // Update the current user's likedUsers list
       batch.update(currentUserDoc, {
         'likedUsers': FieldValue.arrayUnion([likedUserId]),
       });
-
-      // Update the liked user's likedBy list
       batch.update(likedUserDoc, {
         'likedBy': FieldValue.arrayUnion([currentUserId]),
       });
-
-      // Commit the batch
       await batch.commit();
-
       print("User liked successfully.");
     } catch (e) {
       print("Error liking user: $e");
     }
   }
-  // Method to superlike a user
+
+
+
   Future<void> superLikeUser(String superLikedUserId) async {
     try {
       // Get the current user's ID
@@ -366,7 +345,6 @@ class UserRepository {
     }
   }
 
-  // Method to dislike a user
 
   Future<void> dislikeUser(String dislikedUserId) async {
     try {

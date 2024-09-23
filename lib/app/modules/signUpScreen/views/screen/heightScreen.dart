@@ -4,21 +4,17 @@ import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dar
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../utils/constants/list.dart';
-import 'personality_tags_screen_view.dart';
 
 class HeightScreen extends GetView<SignUpScreenController> {
   SignUpScreenController controller = Get.put(SignUpScreenController());
 
-
-
   HeightScreen({super.key});
 
-
   final formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -55,26 +51,33 @@ class HeightScreen extends GetView<SignUpScreenController> {
                       fontWeight: FontWeight.w500,
                     ),
                     SizedBox(height: height * 0.05),
-                    MyTextFeild(
-                      controller: controller.heightController,
-                      hintText: 'Height',
-                      keyboardType: TextInputType.number,
-                      suffix: Container(
-                          margin: EdgeInsets.only(top: height * 0.025),
-                          width: width * 0.25,
-                          child: CustomeDropDownForHeightWidget(
-                            hint: 'Feet',
-                            list: CommonList.heightType,
-                            onSelected: (p0, p1) {
-                              print(p0);
-                            },
-                          )),
+                    Obx(
+                      () => MyTextFeild(
+                        controller: controller.heightController,
+                        hintText: 'Height',
+                        heightFormat: controller.heightType.value,
+                        keyboardType: TextInputType.number,
+                        suffix: Container(
+                            margin: EdgeInsets.only(top: height * 0.025),
+                            width: width * 0.25,
+                            child: CustomeDropDownForHeightWidget(
+                              hint: 'Feet',
+                              list: CommonList.heightType,
+                              onSelected: (p0, p1) {
+                                print(p0);
+                                controller.heightType.value = p0;
+                                print('oooooooooo');
+                                print(controller.heightType.value);
+                              },
+                            )),
+                        validator: 'Height',
+                      ),
                     ),
                     SizedBox(height: height * 0.01),
                     CustomButton(
                       text: 'Next',
                       onPressed: () {
-                        if(formKey.currentState!.validate()){
+                        if (formKey.currentState!.validate()) {
                           Get.to(() => SmokeScreen());
                         }
                       },

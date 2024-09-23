@@ -1,23 +1,15 @@
+import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
 import 'package:get/get.dart';
 
 class NewconnectionScreenController extends GetxController {
-  //TODO: Implement NewconnectionScreenController
 
-  final count = 0.obs;
+  RxList<UserModel> newConnectionList = <UserModel>[].obs;
+
   @override
   void onInit() {
+    // TODO: implement onInit
     super.onInit();
+    newConnectionList.assignAll(Get.arguments);
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
 }

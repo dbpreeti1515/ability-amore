@@ -116,9 +116,7 @@ class HomeController extends GetxController {
   var disability = ''.obs;
   bool isProfileComplete = true;
   void getUserMatchPreferences(var controller) async {
-    MatchPreferenceModel? preferences = await _userRepository
-        .fetchMatchPreferences()
-        .then((value) {
+    MatchPreferenceModel? preferences = await _userRepository.fetchMatchPreferences().then((value) {
       return value;
     }).catchError((e) {
       MySnackBar.showToast(message: e.toString());

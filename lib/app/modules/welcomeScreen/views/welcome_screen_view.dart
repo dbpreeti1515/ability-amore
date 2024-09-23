@@ -8,12 +8,10 @@ import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/welcome_screen_controller.dart';
-
 class WelcomeScreenView extends GetView<WelcomeScreenController> {
   const WelcomeScreenView({super.key});
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -77,7 +75,7 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                     text: 'Get Started',
                     onPressed: () {
                       if(controller.checkBox.value){
-                        Get.offAllNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+                        Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
                         UserPreferenceStorage.saveIsFirstTime(true);
 
                       }else{

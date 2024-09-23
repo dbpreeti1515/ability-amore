@@ -6,7 +6,7 @@ import 'app_svg.dart';
 
 class CommonList {
   static List<CustomDropdownModel> genderList = [
-    CustomDropdownModel(text: 'women', icon: Icons.female),
+    CustomDropdownModel(text: 'Female', icon: Icons.female),
     CustomDropdownModel(text: 'Male', icon: Icons.male),
     CustomDropdownModel(text: 'Non-Binary', icon: Icons.transgender),
   ];
@@ -44,6 +44,7 @@ class CommonList {
     CustomDropdownModel(text: 'Hearing Impairment'),
     CustomDropdownModel(text: 'Cognitive Disability'),
     CustomDropdownModel(text: 'Mental Health Condition'),
+    CustomDropdownModel(text: 'Non Disabled'),
   ];
   static List<CustomDropdownModel> relationshipTypeList = [
     CustomDropdownModel(text: 'Single'),
@@ -74,8 +75,9 @@ class CommonList {
 
 
   ];
+
   static List<CustomDropdownModel> heightType = [
-    CustomDropdownModel(text: 'cm'),
+    CustomDropdownModel(text: 'CM'),
     CustomDropdownModel(text: 'Feet'),
   ];
   static  List<Map<String, String>> hobbies = [

@@ -25,6 +25,9 @@ class UserModel {
   final List<String> superLike;
   final List<String> superLikeBy;
   final List<String> disLikedUsers;
+  final List<String> chatRoomsIdList;
+  final List<String> matchedUserList;
+
   final bool profileComplete;
 
   UserModel({
@@ -54,6 +57,9 @@ class UserModel {
     required this.superLike,
     required this.superLikeBy,
     required this.disLikedUsers,
+    required this.chatRoomsIdList,
+    required this.matchedUserList,
+
 
   });
 
@@ -86,6 +92,8 @@ class UserModel {
       superLike: List<String>.from(map['superLike'] ?? []),
       superLikeBy: List<String>.from(map['superLikeBy'] ?? []),
       disLikedUsers: List<String>.from(map['disLikedUsers'] ?? []),
+      chatRoomsIdList: List<String>.from(map['chatRoomsIdList'] ?? []),
+      matchedUserList: List<String>.from(map['matchedUserList'] ?? []),
     );
   }
 
@@ -118,7 +126,8 @@ class UserModel {
       'superLike': superLike,
       'superLikeBy': superLikeBy,
       'disLikedUsers': disLikedUsers,
-
+      'chatRoomsIdList': chatRoomsIdList,
+      'matchedUserList': matchedUserList,
     };
   }
 }

@@ -16,27 +16,29 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 class SignUpScreenController extends GetxController {
-  TextEditingController emailController =
-      TextEditingController();
-  TextEditingController phoneController =
-      TextEditingController();
-  TextEditingController passwordController =
-      TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController phoneController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
   RxBool isLoading = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
+
   Future<void> registerUser() {
     String phoneNumber = completePhoneNumber.trim();
     isLoading.value = true;
     String email = emailController.text.trim();
     String password = passwordController.text.trim();
-    return FirebaseAuthService().registerWithEmail(email, password).then((_) async {
+    return FirebaseAuthService()
+        .registerWithEmail(email, password)
+        .then((_) async {
       isLoading.value = false;
       saveToFirestore();
       MySnackBar.showSuccess(message: 'Email Send to your email');
       await FirebaseAuthService().sendEmailVerificationAndCheck().then((_) {
         MySnackBar.showSuccess(message: 'Email verification Complete');
-        FirebaseAuthService().verifyPhoneNumber(phoneNumber: phoneNumber).then((_) {
+        FirebaseAuthService()
+            .verifyPhoneNumber(phoneNumber: phoneNumber)
+            .then((_) {
           saveToFirestore();
         }).catchError((e) {
           isLoading.value = false;
@@ -51,18 +53,22 @@ class SignUpScreenController extends GetxController {
       MySnackBar.showError(message: e.toString());
     });
   }
+
   TextEditingController nameController = TextEditingController();
   var selectedDob = ''.obs;
   String selectedGender = '';
   String selectPronouns = '';
   RxString selectLocation = ''.obs;
   String selectReligion = '';
+
   void setSelectedDate(DateTime date) {
     selectedDob.value = DateFormat('yyyy-MM-dd').format(date);
   }
+
   TextEditingController whoAreYouController = TextEditingController();
   RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
+
   Future<void> fetchHobbies() async {
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot =
@@ -95,6 +101,7 @@ class SignUpScreenController extends GetxController {
       print('Error fetching hobbies data: $e');
     }
   }
+
   TextEditingController heightController = TextEditingController();
   var heightType = 'Feet'.obs;
   String doYouSmoke = '';
@@ -109,11 +116,21 @@ class SignUpScreenController extends GetxController {
   var minAgeIndex = 0.0.obs;
   var maxAgeIndex = 3.0.obs;
 
+  // void updateRange(double min, double max) {
+  //   minAgeIndex.value = min;
+  //   maxAgeIndex.value = max;
+  // }
+
+
   void updateRange(double min, double max) {
-    minAgeIndex.value = min;
-    maxAgeIndex.value = max;
+    minAgeRange.value = min;
+    maxAgeRange.value = max;
   }
-  var minAgeRange = 24.0.obs;
+
+
+
+
+  var minAgeRange = 25.0.obs;
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
   TextEditingController height = TextEditingController();
@@ -123,18 +140,18 @@ class SignUpScreenController extends GetxController {
   var exercise = ''.obs;
   var disability = ''.obs;
 
-  void updateAgeRange(double minAge, double maxAge) {
-    minAgeRange.value = minAge;
-    maxAgeRange.value = maxAge;
+  // void updateAgeRange(double minAge, double maxAge) {
+  //   minAgeRange.value = minAge;
+  //   maxAgeRange.value = maxAge;
+  // }
 
-  }
-
-  void updateDistanceRange(double value){
+  void updateDistanceRange(double value) {
     distanceRange.value = value;
   }
 
   List<String> photoUrls = [];
   RxBool isPhotoUploading = false.obs;
+
   Future<List<String>> uploadProfilePhotos() async {
     isPhotoUploading.value = true;
     User? user = FirebaseAuth.instance.currentUser;
@@ -152,8 +169,6 @@ class SignUpScreenController extends GetxController {
       }
       isPhotoUploading.value = false;
       Get.to(BioScreenView());
-
-
     } catch (e) {
       isPhotoUploading.value = false;
       print("Error uploading photos: $e");
@@ -172,24 +187,28 @@ class SignUpScreenController extends GetxController {
           maxAgeRange: maxAgeRange.value.toString(),
           distanceRange: distanceRange.value.toString(),
           gender: whomToConnectWidth.value,
-          searchingFor: whatAreYouSearchingFor.value, // Example input
+          searchingFor: whatAreYouSearchingFor.value,
+          // Example input
           heightFormat: '${heightController.text.trim()} ${heightFormat.value}',
           smoking: smoking.value,
           alcohol: alcohol.value,
           exercise: exercise.value,
           disability: disability.value,
         );
-
-        DocumentSnapshot userSnapshot = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
-        Map<String, dynamic>? existingUserData = userSnapshot.data() as Map<String, dynamic>?;
-
+        DocumentSnapshot userSnapshot = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
+        Map<String, dynamic>? existingUserData =
+            userSnapshot.data() as Map<String, dynamic>?;
         // If email already exists, keep the old email value
-        String email = existingUserData != null && existingUserData['email'] != null
-            ? existingUserData['email'] as String
-            : emailController.text.trim();
+        String email =
+            existingUserData != null && existingUserData['email'] != null
+                ? existingUserData['email'] as String
+                : emailController.text.trim();
         UserModel userModel = UserModel(
           uid: user.uid,
-          email:email,
+          email: email,
           phone: phoneController.text.trim(),
           name: nameController.text.trim(),
           dob: selectedDob.value,
@@ -214,14 +233,23 @@ class SignUpScreenController extends GetxController {
           likedUsers: [],
           superLike: [],
           superLikeBy: [],
+          chatRoomsIdList: [],
+          matchedUserList: [],
         );
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set(userModel.toMap()); // Save user data
-        await FirebaseFirestore.instance.collection('match_preferences').doc(user.uid).set(matchPreference.toMap()); // Save user data
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .set(userModel.toMap()); // Save user data
+        await FirebaseFirestore.instance
+            .collection('match_preferences')
+            .doc(user.uid)
+            .set(matchPreference.toMap()); // Save user data
         print('User information saved successfully!');
         isLoading.value = false;
-        if(isProfileComplete) {
+        if (isProfileComplete) {
           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-          MySnackBar.showSuccess(message: 'User information saved successfully!');
+          MySnackBar.showSuccess(
+              message: 'User information saved successfully!');
         }
       } else {
         print('No authenticated user found.');
@@ -234,6 +262,7 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+
   @override
   void onInit() {
     super.onInit();
@@ -269,7 +298,6 @@ class SignUpScreenController extends GetxController {
       selectedItems.add(item);
     }
   }
-
 }
 // List<TagModel> listOfTage = [
 //   TagModel(text: 'Reading', image: "assets/icons/insta_icon.svg"),

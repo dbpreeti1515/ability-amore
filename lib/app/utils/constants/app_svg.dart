@@ -29,6 +29,8 @@ class AppSvg{
   static const String profile = '$_icons/profile.svg';
   static const String house = '$_icons/house.png';
   static const String male = '$_icons/male.svg';
+  static const String female = '$_icons/female.svg';
+  static const String nonBinary = '$_icons/non_binary.svg';
   static const String scale = '$_icons/scale.svg';
   static const String volume = '$_icons/volume.svg';
   static const String drink = '$_icons/drink.svg';

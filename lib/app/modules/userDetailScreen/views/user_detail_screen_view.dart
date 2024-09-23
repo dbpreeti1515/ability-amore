@@ -1,6 +1,9 @@
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
+import 'package:ability_amore/app/modules/match_screen/controller/match_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/repository/matchesRepository.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
+import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/widgets/circle_icon.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/profileImage.dart';
@@ -113,7 +116,17 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
               ),
               SizedBox(height: height * 0.012),
               InfoRow(
-                imagePath: AppSvg.male,
+                imagePath:
+                    _getGenderIcon(controller.currentUserData.value!.gender),
+
+                // imagePath: controller.currentUserData.value!.gender == 'Male'
+                //     ? AppSvg.male
+                //     : controller.currentUserData.value!.gender == 'Female'
+                //         ? AppSvg.female
+                //         : controller.currentUserData.value!.gender ==
+                //                 'Non-Binary'
+                //             ? AppSvg.nonBinary
+                //             : AppSvg.male,
                 info:
                     '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
                 //info: 'Woman (she/her)',
@@ -232,13 +245,13 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                     userId:
                                         controller.currentUserData.value!.uid);
                               } else {
-                                UserRepository().dislikeUser(controller.currentUserData.value!.uid);
+                                UserRepository().dislikeUser(
+                                    controller.currentUserData.value!.uid);
                                 Get.back();
                               }
                             },
                             imagePath: AppSvg.cross,
                           ),
-
                           if (from == 'fromHome' || from == 'SuperLike')
                             CircleIcon(
                               onPressed: () {
@@ -248,8 +261,14 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                       userId: controller
                                           .currentUserData.value!.uid);
                                 } else {
-                                  UserRepository().superLikeUser(controller.currentUserData.value!.uid);
-                                  Get.back();
+                                  MatchesRepository()
+                                      .superLikeUser(
+                                          controller.currentUserData.value!.uid)
+                                      .then((value) {
+                                    Get.offNamed(Routes.CONGRATS_SCREEN);
+                                    Get.find<MatchController>()
+                                        .getSuperLikeByUser();
+                                  });
                                 }
                               },
                               imagePath: AppSvg.star,
@@ -257,19 +276,26 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                             ),
                           if (from == 'fromHome' || from == 'Like')
                             CircleIcon(
-                            onPressed: () {
-                              if (from == 'fromHome') {
-                                homeController.goToFirstPage(
-                                    from: 'like',
-                                    userId: controller.currentUserData.value!.uid);
-                              } else {
-                                UserRepository().likeUser(controller.currentUserData.value!.uid);
-                                Get.back();
-                              }
-                            },
-                            imagePath: AppSvg.heart,
-                            color: AppColor.appColorPink,
-                          ),
+                              onPressed: () {
+                                if (from == 'fromHome') {
+                                  homeController.goToFirstPage(
+                                      from: 'like',
+                                      userId: controller
+                                          .currentUserData.value!.uid);
+                                } else {
+                                  MatchesRepository()
+                                      .likeUser(
+                                          controller.currentUserData.value!.uid)
+                                      .then((value) {
+                                    Get.offNamed(Routes.CONGRATS_SCREEN);
+                                    Get.find<MatchController>()
+                                        .getLikedUsersList();
+                                  });
+                                }
+                              },
+                              imagePath: AppSvg.heart,
+                              color: AppColor.appColorPink,
+                            ),
                         ],
                       ))),
             ],
@@ -277,6 +303,16 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
         ),
       ),
     );
+  }
+
+  String _getGenderIcon(String gender) {
+    const genderIconMap = {
+      'Male': AppSvg.male,
+      'Female': AppSvg.female,
+      'Non-Binary': AppSvg.nonBinary,
+    };
+
+    return genderIconMap[gender] ?? AppSvg.male; // Default to male if no match
   }
 }
 // @override

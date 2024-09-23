@@ -19,6 +19,7 @@ class MyTextFeild extends StatefulWidget {
   final TextInputType? keyboardType; // New parameter
   final String? validator;
   final bool? typingEnabled;
+  final String? heightFormat;
 
   MyTextFeild(
       {super.key,
@@ -34,11 +35,10 @@ class MyTextFeild extends StatefulWidget {
       this.maxLines,
       this.maxLength,
       this.hintTextColor,
-      this.keyboardType, // Initialize keyboardType parameter
+      this.keyboardType,
       this.typingEnabled,
-      this.prefix
-// Initialize keyboardType paramete
-      });
+      this.prefix,
+      this.heightFormat});
 
   @override
   State<MyTextFeild> createState() => _MyTextFeildState();
@@ -46,7 +46,6 @@ class MyTextFeild extends StatefulWidget {
 
 class _MyTextFeildState extends State<MyTextFeild> {
   // final _debouncer = AppDebouncer(milliseconds: 1000);
-
 
   bool observeTextField = true;
 
@@ -102,31 +101,31 @@ class _MyTextFeildState extends State<MyTextFeild> {
               border: UnderlineInputBorder(
                 borderSide: BorderSide(
                   color: AppColor.appColorPink,
-                  width: 1.0,
+                  width: 1.4,
                 ),
               ),
               disabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
                   color: AppColor.appColorPink,
-                  width: 1.0,
+                  width: 1.4,
                 ),
               ),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
                   color: AppColor.appColorPink,
-                  width: 1.0,
+                  width: 1.4,
                 ),
               ),
               focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
                   color: AppColor.appColorPink,
-                  width: 1.0,
+                  width: 1.4,
                 ),
               ),
               errorBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
                   color: Colors.red,
-                  width: 1.0,
+                  width: 1.4,
                 ),
               ),
 
@@ -144,6 +143,24 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 // Password validation: At least 6 characters
                 if (value.length < 6) {
                   return 'Password must be at least 6 characters long';
+                }
+                return null;
+              } else if (widget.validator == "Height") {
+                print('ddsvsdsdvdsv');
+                print(widget.controller?.text);
+                print(widget.heightFormat);
+                print(value);
+                if (value == null || value.isEmpty) {
+                  return 'Please enter the Value';
+                }
+                if (widget.heightFormat == 'CM') {
+                  if (int.parse(value) < 60 || int.parse(value) > 304) {
+                    return 'Height must be between 60 and 304 CM';
+                  }
+                } else if (widget.heightFormat == 'Feet') {
+                  if (int.parse(value) < 2 || int.parse(value) > 10) {
+                    return 'Height must be between 2 and 10 Feet';
+                  }
                 }
                 return null;
               } else if (widget.validator == "Email") {

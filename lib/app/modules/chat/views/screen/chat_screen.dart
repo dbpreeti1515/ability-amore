@@ -7,52 +7,40 @@ import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/size/size_utils.dart';
 import '../widgets/chat_list.dart';
 import '../widgets/new_connection.dart';
-class ChatScreen extends StatelessWidget {
-  const ChatScreen({super.key});
+
+class ChatScreen extends GetView<ChatController> {
+  ChatScreen({super.key});
+
+  final controller = Get.put(ChatController());
+
   @override
   Widget build(BuildContext context) {
-    final  controller = Get.put(ChatController());
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: IconButton(
-          onPressed: () {
-            Get.back();
-          },
-          icon: Icon(
-            Icons.arrow_back_ios_new_outlined,
-            size: width * 0.05,
-          ),
-        ),
         shadowColor: Colors.black,
-elevation: 1.5,
-
-
+        elevation: 1.5,
         centerTitle: true,
         title: const Text(AppText.chats),
         titleTextStyle: GoogleFonts.libreBaskerville(
           color: AppColor.appColorPink,
-          fontSize: mediaQueryData.size.width  * 0.071,
+          fontSize: mediaQueryData.size.width * 0.071,
           fontWeight: FontWeight.bold,
         ),
-
         backgroundColor: Colors.white,
-
-
       ),
       body: Column(
         children: [
           NewConnectionsSection(),
-          SizedBox(height: height *0.025),
+          SizedBox(height: height * 0.01),
           Divider(),
-          SizedBox(height: height *0.012),
+          SizedBox(height: height * 0.012),
           Expanded(child: ChatList()),
         ],
       ),
-
     );
   }
 }

@@ -10,9 +10,7 @@ class UserCard extends StatelessWidget {
     super.key,
     required this.user,
   });
-
   final UserModel user;
-
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -21,14 +19,16 @@ class UserCard extends StatelessWidget {
       children: [
         Card(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
+            borderRadius: BorderRadius.circular(width * 0.05),
           ),
           child: Container(
+            height: height * 0.3,
+            width: width*0.5,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(width * 0.05),
               image: DecorationImage(
                 image: NetworkImage(user.profilePhotoUrls[0]),
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
               ),
             ),
             child: ClipRRect(
@@ -43,7 +43,10 @@ class UserCard extends StatelessWidget {
                     color: Colors.grey[300],
                   ),
                 ),
-                errorWidget: (context, url, error) => Icon(Icons.error,size: width*0.5,),
+                errorWidget: (context, url, error) => Icon(
+                  Icons.error,
+                  size: width * 0.5,
+                ),
               ),
             ),
           ),
@@ -56,7 +59,7 @@ class UserCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: EdgeInsets.symmetric(vertical: height * 0.005,horizontal: width*0.01),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -18,6 +18,7 @@ class SplashScreenController extends GetxController {
          Get.offNamed(Routes.ON_BOARDING_SCREEN);}
        else {
          bool loggedIn = await FirebaseAuthService().isUserLoggedIn();
+
          if (loggedIn) {
            bool isProfileComplete = await _isProfileComplete();
            if (isProfileComplete) {

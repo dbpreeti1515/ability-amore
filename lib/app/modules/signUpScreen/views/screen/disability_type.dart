@@ -4,15 +4,13 @@ import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/customeDropDownWidget.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/list.dart';
 import 'connect_screen.dart';
-import 'excercise_screen.dart';
-import 'personality_tags_screen_view.dart';
+
 
 class DisablityScreen extends GetView<SignUpScreenController> {
   SignUpScreenController controller = Get.put(SignUpScreenController());
@@ -102,14 +100,15 @@ class DisablityScreen extends GetView<SignUpScreenController> {
                         CustomButton(
                           text: 'Next',
                           onPressed: () {
-                            if (controller.yourDisabilityType.isNotEmpty) {
-                              if (formKey.currentState!.validate()) {
-                                Get.to(ConnectScreen());
-                              }
-                            } else {
-                              MySnackBar.showToast(
-                                  message: 'Please select an option');
-                            }
+                            Get.to(ConnectScreen());
+
+                            // if (controller.yourDisabilityType.isNotEmpty) {
+                            //   if (formKey.currentState!.validate()) {
+                            //   }
+                            // } else {
+                            //   MySnackBar.showToast(
+                            //       message: 'Please select an option');
+                            // }
                           },
                           horizontalPadding: width * 0.15,
                         ),
