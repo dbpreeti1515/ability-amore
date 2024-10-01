@@ -7,12 +7,10 @@ import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/size/size_utils.dart';
 import '../widgets/chat_list.dart';
 import '../widgets/new_connection.dart';
-
 class ChatScreen extends GetView<ChatController> {
   ChatScreen({super.key});
-
+  @override
   final controller = Get.put(ChatController());
-
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -32,15 +30,18 @@ class ChatScreen extends GetView<ChatController> {
         ),
         backgroundColor: Colors.white,
       ),
-      body: Column(
+      body:Obx(() =>  Column(
         children: [
-          NewConnectionsSection(),
-          SizedBox(height: height * 0.01),
-          Divider(),
-          SizedBox(height: height * 0.012),
+          controller.newConnectionList.value.isNotEmpty
+              ? NewConnectionsSection()
+              : Container(),
+          SizedBox(height: height * 0.02),
+          controller.newConnectionList.value.isNotEmpty
+              ? Divider()
+              : Container(),
           Expanded(child: ChatList()),
         ],
-      ),
+      ),),
     );
   }
 }

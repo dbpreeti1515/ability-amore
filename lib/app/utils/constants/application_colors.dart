@@ -5,6 +5,7 @@ import 'dart:ui';
 class AppColor{
   static const Color appColorPink = Color(0xFFFF4081);
   static const Color appColorDartPink = Color(0xFFFA0D69);
+  static const Color chatPink = Color(0xFFFF69B4);
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
   static const Color appColorPurple = Color(0xFF362154);

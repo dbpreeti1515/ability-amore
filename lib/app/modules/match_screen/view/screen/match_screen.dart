@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../widgets/comments.dart';
@@ -22,12 +23,21 @@ class MatchScreen extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: _buildAppBar(width, height),
-        body: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: width * 0.015,
-            vertical: height * 0.015,
+        body: SmartRefresher(
+          controller: controller.refreshController,
+          onRefresh: controller.refresh,
+          enablePullDown: true,
+          header: const WaterDropMaterialHeader(
+            backgroundColor: AppColor.appColorDartPink,
+            color: Colors.white,
           ),
-          child: _buildPageView(),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.015,
+              vertical: height * 0.015,
+            ),
+            child: _buildPageView(),
+          ),
         ),
       ),
     );

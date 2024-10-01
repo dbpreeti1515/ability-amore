@@ -1,10 +1,10 @@
-
 import 'package:ability_amore/app/commanModels/commentModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
 import 'package:ability_amore/app/repository/matchesRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 class MatchController extends GetxController with SingleGetTickerProviderMixin {
   static MatchController get instance => Get.find();
@@ -15,6 +15,13 @@ class MatchController extends GetxController with SingleGetTickerProviderMixin {
   var selectedIndex = 0.obs;
   final PageController pageController = PageController();
   late TabController tabController;
+  final refreshController = RefreshController(initialRefresh: false);
+
+  @override
+  void refresh() async {
+    await _loadTabData(selectedIndex.value)
+        .then((value) => refreshController.refreshCompleted());
+  }
 
   @override
   void onInit() {
@@ -69,7 +76,7 @@ class MatchController extends GetxController with SingleGetTickerProviderMixin {
 
   /// Updates the isSeen status for a specific image and navigates to the comment details screen.
   Future<void> updateIsSeenForImage(String imageId) async {
-  await  getImagesWithComments();
+    await getImagesWithComments();
     await _fetchData(
       onFetch: () => MatchesRepository().updateIsSeenForImage(imageId),
       onSuccess: (_) {
@@ -78,7 +85,8 @@ class MatchController extends GetxController with SingleGetTickerProviderMixin {
         //   Routes.COMMENT_DETAIL_SCREEN,
         //   arguments: imageComment, // Pass the ImageCommentModel as an argument
         // );
-      },      errorMessage: 'Error updating seen status',
+      },
+      errorMessage: 'Error updating seen status',
     );
   }
 
@@ -89,7 +97,7 @@ class MatchController extends GetxController with SingleGetTickerProviderMixin {
   }
 
   /// Loads the data based on the selected tab index.
-  void _loadTabData(int index) {
+  Future _loadTabData(int index) async {
     switch (index) {
       case 0:
         getLikedUsersList();

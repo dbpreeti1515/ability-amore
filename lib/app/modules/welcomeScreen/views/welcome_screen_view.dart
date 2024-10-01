@@ -8,8 +8,10 @@ import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/welcome_screen_controller.dart';
+
 class WelcomeScreenView extends GetView<WelcomeScreenController> {
   const WelcomeScreenView({super.key});
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -56,12 +58,13 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                   horizontalPadding: width * 0.22,
                   text: 'Create an Account',
                   onPressed: () {
-                    if(controller.checkBox.value){
+                    if (controller.checkBox.value) {
                       Get.toNamed(Routes.SIGN_UP_SCREEN);
-                       UserPreferenceStorage.saveIsFirstTime(true);
-                    }
-                    else{
-                      MySnackBar.showToast(message: 'Please accept the privacy policy and cookies policy');
+                      UserPreferenceStorage.saveIsFirstTime(true);
+                    } else {
+                      MySnackBar.showToast(
+                          message:
+                              'Please accept the privacy policy and cookies policy');
                     }
                   },
                   transparent: true,
@@ -74,13 +77,13 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                     horizontalPadding: width * 0.28,
                     text: 'Get Started',
                     onPressed: () {
-                      if(controller.checkBox.value){
+                      if (controller.checkBox.value) {
                         Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
                         UserPreferenceStorage.saveIsFirstTime(true);
-
-                      }else{
-                        MySnackBar.showToast(message: 'Please accept the privacy policy and cookies policy');
-
+                      } else {
+                        MySnackBar.showToast(
+                            message:
+                                'Please accept the privacy policy and cookies policy');
                       }
                     },
                   ),
@@ -93,17 +96,22 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(
-                          () => Checkbox(
-                        activeColor: AppColor.appColorDartPink,
-                        checkColor: Colors.white,
-
-                        value: controller.checkBox.value,
-                        onChanged: (value) {
-                          controller.checkBox.value = value!;
-                        },
+                          () => Theme(
+                        data: Theme.of(context).copyWith(
+                          checkboxTheme: CheckboxThemeData(
+                            side: BorderSide(color: AppColor.appColorDartPink, width: 2), // Change to your desired border color
+                          ),
+                        ),
+                        child: Checkbox(
+                          activeColor: AppColor.appColorDartPink,
+                          checkColor: Colors.white,
+                          value: controller.checkBox.value,
+                          onChanged: (value) {
+                            controller.checkBox.value = value!;
+                          },
+                        ),
                       ),
                     ),
-
                     Flexible(
                       child: MyClickableText(
                         fontSize: width * 0.035,
@@ -120,7 +128,6 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
                 SizedBox(
                   height: height * 0.08,
                 ),
-
               ],
             ),
           ),

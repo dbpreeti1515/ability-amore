@@ -607,6 +607,7 @@ class FirebaseAuthService {
     }
   }
   Future<User?> signInWithGoogle() async {
+    print('dffdsdfsdfdsfsdfsdfdsfsdsffsdfdsfddSSSÈ');
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
@@ -622,12 +623,13 @@ class FirebaseAuthService {
       UserCredential userCredential =
           await _auth.signInWithCredential(credential);
       User? user = userCredential.user;
-
+      print('}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
       if (user != null) {
         DocumentSnapshot userDoc = await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
             .get();
+        print('}}}}}}}}}}}}}}}{{{{{{{))))))))))))))))))))))))))))))))))))))');
         if (userDoc.exists) {
           bool profileComplete = userDoc['profileComplete'] ??
               false; // Fetch the profileComplete field, default to false
@@ -642,9 +644,10 @@ class FirebaseAuthService {
           Get.to(() => RegistrationScreenView());
         }
       }
-
       return user;
     } on FirebaseAuthException catch (e) {
+      print('tttttttttttttttttttt');
+      print(e.toString());
       throw _handleFirebaseAuthException(e);
     } catch (e) {
       MySnackBar.showError(message: 'Google Sign-In failed: $e');

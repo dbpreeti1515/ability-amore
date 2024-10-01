@@ -1,3 +1,5 @@
+import 'package:ability_amore/app/modules/NewconnectionScreen/controllers/newconnection_screen_controller.dart';
+import 'package:ability_amore/app/modules/chat/controllers/chat_controller.dart';
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
 import 'package:ability_amore/app/modules/match_screen/controller/match_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
@@ -290,6 +292,7 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                     Get.offNamed(Routes.CONGRATS_SCREEN);
                                     Get.find<MatchController>()
                                         .getLikedUsersList();
+                                    Get.find<ChatController>().getNewConnections();
                                   });
                                 }
                               },

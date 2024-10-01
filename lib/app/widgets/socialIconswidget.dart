@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/modules/loginWithEmailScreen/controllers/login_with_email_screen_controller.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
@@ -5,6 +6,7 @@ import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 class SocialIconsWidget extends StatelessWidget {
   const SocialIconsWidget({super.key});
@@ -21,13 +23,21 @@ class SocialIconsWidget extends StatelessWidget {
             radius: 0,
             onTap: () {
               try {
+                Get.find<LoginWithEmailScreenController>().isLoading.value =
+                    true;
                 FirebaseAuthService().signInWithGoogle().then((value) {
                   MySnackBar.showToast(message: 'Google Sign In Success');
+                  Get.find<LoginWithEmailScreenController>().isLoading.value =
+                      true;
                 }).catchError((e) {
                   MySnackBar.showError(message: e.toString());
+                  Get.find<LoginWithEmailScreenController>().isLoading.value =
+                      true;
                 });
               } catch (e) {
                 MySnackBar.showError(message: e.toString());
+                Get.find<LoginWithEmailScreenController>().isLoading.value =
+                    true;
               }
             },
             child: Container(
