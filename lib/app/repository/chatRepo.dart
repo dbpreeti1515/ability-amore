@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
-import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -44,8 +43,8 @@ class ChatRepository {
       ChatRoomModel chatRoom = ChatRoomModel(
         chatRoomId: chatRoomId,
         lastMessage: LastMessage(
-          createdAt: '',
-          message: '',
+          createdAt: DateTime.now().toIso8601String(),
+          message: 'No Messages yet',
           senderID: '',
         ),
         participants: [

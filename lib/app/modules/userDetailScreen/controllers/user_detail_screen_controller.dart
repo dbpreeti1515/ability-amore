@@ -13,10 +13,13 @@ class UserDetailScreenController extends GetxController {
   }
   Rx<UserModel?> currentUserData = Rx<UserModel?>(null);
   RxString from = ''.obs;
+
+  RxString currentUserProfileImage = ''.obs;
   // Observable UserModel
   @override
   void onInit() {
     super.onInit();
+    getCurrentUser();
     // currentUserData.value = Get.arguments['userData'] as UserModel;
     // from = Get.arguments['from'];
   }
@@ -59,4 +62,30 @@ class UserDetailScreenController extends GetxController {
 
     }
   }
+
+
+
+
+  Rx<UserModel?> logInUser = Rx<UserModel?>(null);
+
+  UserRepository userRepository = UserRepository();
+
+
+  Future<void> getCurrentUser() async {
+    try {
+      await userRepository.getCurrentUser().then((value) {
+        print('User profile fetched successfully');
+        print(value);
+        print('||||||||||||||||||||||||||||||||');
+        logInUser.value = value;
+        currentUserProfileImage.value = value!.profilePhotoUrls[0];
+        print('User profile updated successfully');
+      }).catchError((e) {
+        print('Error updating user profile: $e');
+      });
+    } catch (e) {
+      print('Error updating user profile: $e');
+    }
+  }
+
 }

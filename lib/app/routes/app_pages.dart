@@ -287,11 +287,11 @@ class AppPages {
       page: () => const SubscriptionScreenView(),
       binding: SubscriptionScreenBinding(),
     ),
-    GetPage(
-      name: _Paths.VEDIO_CALL_SCREEN,
-      page: () => const VedioCallScreenView(),
-      binding: VedioCallScreenBinding(),
-    ),
+    // GetPage(
+    //   name: _Paths.VEDIO_CALL_SCREEN,
+    //   page: () => const VedioCallScreenView(),
+    //   binding: VedioCallScreenBinding(),
+    // ),
     GetPage(
       name: _Paths.TEST,
       page: () => const TestView(),
@@ -309,7 +309,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.CONGRATS_SCREEN,
-      page: () => const CongratsScreenView(),
+      page: () =>  CongratsScreenView(),
       binding: CongratsScreenBinding(),
     ),
     GetPage(

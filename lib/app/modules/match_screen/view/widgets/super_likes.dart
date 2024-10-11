@@ -1,6 +1,7 @@
 import 'package:ability_amore/app/modules/match_screen/controller/match_controller.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/widgets/user_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -89,78 +90,79 @@ class SuperLikes extends GetView<MatchController> {
               onTap: () {
                 Get.toNamed(Routes.USER_DETAIL_SCREEN, arguments: {'userData': user, 'from': 'SuperLike'});
               },
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Stack(
-                  children: [
-                    // User image with shimmer effect
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(width * 0.05),
-                        image: DecorationImage(
-                          image: NetworkImage(user.profilePhotoUrls[0]),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(width * 0.05),
-                        child: CachedNetworkImage(
-                          imageUrl: user.profilePhotoUrls[0],
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Shimmer.fromColors(
-                            baseColor: Colors.grey[300]!,
-                            highlightColor: Colors.grey[100]!,
-                            child: Container(
-                              color: Colors.grey[300],
-                            ),
-                          ),
-                          errorWidget: (context, url, error) => Icon(Icons.error, size: width * 0.5),
-                        ),
-                      ),
-                    ),
-                    // User details
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: width * 0.02, vertical: height * 0.02),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user.name!,
-                                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                SizedBox(height: height * 0.002),
-                                Text(
-                                  user.location,
-                                  style: Theme.of(context).textTheme.labelMedium!
-                                      .copyWith(color: Colors.white),
-                                ),
-                                SizedBox(height: height * 0.002),
-                                Text(
-                                  '15 Km',
-                                  style: Theme.of(context).textTheme.labelMedium!
-                                      .copyWith(color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              child: UserCard(user: user),
+              // child: Card(
+              //   shape: RoundedRectangleBorder(
+              //     borderRadius: BorderRadius.circular(25),
+              //   ),
+              //   child: Stack(
+              //     children: [
+              //       // User image with shimmer effect
+              //       Container(
+              //         decoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(width * 0.05),
+              //           image: DecorationImage(
+              //             image: NetworkImage(user.profilePhotoUrls[0]),
+              //             fit: BoxFit.cover,
+              //           ),
+              //         ),
+              //         child: ClipRRect(
+              //           borderRadius: BorderRadius.circular(width * 0.05),
+              //           child: CachedNetworkImage(
+              //             imageUrl: user.profilePhotoUrls[0],
+              //             fit: BoxFit.cover,
+              //             placeholder: (context, url) => Shimmer.fromColors(
+              //               baseColor: Colors.grey[300]!,
+              //               highlightColor: Colors.grey[100]!,
+              //               child: Container(
+              //                 color: Colors.grey[300],
+              //               ),
+              //             ),
+              //             errorWidget: (context, url, error) => Icon(Icons.error, size: width * 0.5),
+              //           ),
+              //         ),
+              //       ),
+              //       // User details
+              //       Padding(
+              //         padding: EdgeInsets.symmetric(
+              //             horizontal: width * 0.02, vertical: height * 0.02),
+              //         child: Column(
+              //           crossAxisAlignment: CrossAxisAlignment.start,
+              //           mainAxisAlignment: MainAxisAlignment.end,
+              //           children: [
+              //             Padding(
+              //               padding: const EdgeInsets.all(8.0),
+              //               child: Column(
+              //                 crossAxisAlignment: CrossAxisAlignment.start,
+              //                 children: [
+              //                   Text(
+              //                     user.name!,
+              //                     style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+              //                       color: Colors.white,
+              //                       fontWeight: FontWeight.w600,
+              //                     ),
+              //                   ),
+              //                   SizedBox(height: height * 0.002),
+              //                   Text(
+              //                     user.location,
+              //                     style: Theme.of(context).textTheme.labelMedium!
+              //                         .copyWith(color: Colors.white),
+              //                   ),
+              //                   SizedBox(height: height * 0.002),
+              //                   Text(
+              //                     '15 Km',
+              //                     style: Theme.of(context).textTheme.labelMedium!
+              //                         .copyWith(color: Colors.white),
+              //                   ),
+              //                 ],
+              //               ),
+              //             ),
+              //           ],
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
             );
           },
         );

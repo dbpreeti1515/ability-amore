@@ -480,6 +480,8 @@ class FirebaseAuthService {
       }
       bool isVerified = false;
       while (!isVerified) {
+        print("}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}");
+        print('Checking email verification status...');
         await Future.delayed(
             const Duration(seconds: 3)); // Wait before checking again
         await user?.reload(); // Reload user data
@@ -606,15 +608,99 @@ class FirebaseAuthService {
       throw Exception('An unexpected error occurred.');
     }
   }
+  bool _isSigningIn = false;
+
+  // Future<User?> signInWithGoogle() async {
+  //   signOutFromGoogle();
+  //   // Prevent multiple sign-in attempts
+  //   if (_isSigningIn) {
+  //     print('Sign-in is already in progress.');
+  //     return null;
+  //   }
+  //   _isSigningIn = true;
+  //
+  //   try {
+  //     print('Starting Google sign-in...');
+  //
+  //     // Initiate Google sign-in
+  //     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+  //
+  //     // Check if the user canceled the sign-in
+  //     if (googleUser == null) {
+  //       print('Google sign-in was canceled.');
+  //       _isSigningIn = false;
+  //       return null;
+  //     }
+  //
+  //     print('Google user authenticated: ${googleUser.displayName}');
+  //
+  //     // Authenticate with Firebase using Google credentials
+  //     final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+  //     final AuthCredential credential = GoogleAuthProvider.credential(
+  //       accessToken: googleAuth.accessToken,
+  //       idToken: googleAuth.idToken,
+  //     );
+  //
+  //     // Sign in to Firebase
+  //     UserCredential userCredential = await _auth.signInWithCredential(credential);
+  //     User? user = userCredential.user;
+  //
+  //     if (user != null) {
+  //       print('User signed in: ${user.email}');
+  //
+  //       // Check if the user document exists in Firestore
+  //       DocumentSnapshot userDoc = await FirebaseFirestore.instance
+  //           .collection('users')
+  //           .doc(user.uid)
+  //           .get();
+  //
+  //       if (userDoc.exists) {
+  //         // Fetch the profile completion status
+  //         bool profileComplete = userDoc['profileComplete'] ?? false;
+  //
+  //         if (profileComplete) {
+  //           print('Profile is complete. Navigating to home screen.');
+  //           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+  //         } else {
+  //           print('Profile incomplete. Navigating to registration screen.');
+  //           Get.to(() => RegistrationScreenView());
+  //         }
+  //       } else {
+  //         print('User not found in Firestore. Saving new user data.');
+  //         await saveUserToFirestore(user);
+  //         Get.to(() => RegistrationScreenView());
+  //       }
+  //     }
+  //
+  //     return user;
+  //   } on FirebaseAuthException catch (e) {
+  //     // Handle Firebase authentication errors
+  //     print('FirebaseAuthException: ${e.message}');
+  //     MySnackBar.showError(message: 'Firebase Authentication failed: ${e.message}');
+  //     throw _handleFirebaseAuthException(e);
+  //   } catch (e) {
+  //     // Handle general errors
+  //     print('Error during Google sign-in: $e');
+  //     MySnackBar.showError(message: 'Google Sign-In failed: $e');
+  //     return null;
+  //   } finally {
+  //     // Reset the sign-in state to allow future sign-ins
+  //     _isSigningIn = false;
+  //   }
+  // }
+
   Future<User?> signInWithGoogle() async {
     print('dffdsdfsdfdsfsdfsdfdsfsdsffsdfdsfddSSSÈ');
     try {
+
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      print('}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
+
+
       if (googleUser == null) {
         return null; // The user canceled the sign-in
       }
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final AuthCredential credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
@@ -623,7 +709,6 @@ class FirebaseAuthService {
       UserCredential userCredential =
           await _auth.signInWithCredential(credential);
       User? user = userCredential.user;
-      print('}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
       if (user != null) {
         DocumentSnapshot userDoc = await FirebaseFirestore.instance
             .collection('users')
@@ -635,7 +720,7 @@ class FirebaseAuthService {
               false; // Fetch the profileComplete field, default to false
 
           if (profileComplete) {
-            Get.toNamed(Routes.NAVIGATION_SCREEN);
+            Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           } else {
             Get.to(() => RegistrationScreenView());
           }

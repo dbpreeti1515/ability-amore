@@ -51,3 +51,36 @@ class CardSliderPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+//{
+//  "project_info": {
+//    "project_number": "932180165432",
+//    "project_id": "abilityamore-bf309",
+//    "storage_bucket": "abilityamore-bf309.appspot.com"
+//  },
+//  "client": [
+//    {
+//      "client_info": {
+//        "mobilesdk_app_id": "1:932180165432:android:c3e9e8b2b3b91a9196b7cd",
+//        "android_client_info": {
+//          "package_name": "com.abilityAmore.ability_amore"
+//        }
+//      },
+//      "oauth_client": [],
+//      "api_key": [
+//        {
+//          "current_key": "AIzaSyBzMCz2nlnjUulmevRL02LeSRg_6EQW34E"
+//        }
+//      ],
+//      "services": {
+//        "appinvite_service": {
+//          "other_platform_oauth_client": []
+//        }
+//      }
+//    }
+//  ],
+//  "configuration_version": "1"
+//}

@@ -1,48 +1,48 @@
 {
   "project_info": {
-    "project_number": "597748377378",
-    "project_id": "abilityamore",
-    "storage_bucket": "abilityamore.appspot.com"
+    "project_number": "78190814480",
+    "project_id": "abilityamore-c9ad6",
+    "storage_bucket": "abilityamore-c9ad6.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:597748377378:android:5fd9ce609e65ce3f49677b",
+        "mobilesdk_app_id": "1:78190814480:android:52d2437d652d527c87b195",
         "android_client_info": {
-          "package_name": "com.abilityAmore.ability_amore"
+          "package_name": "com.ability.ability_amore"
         }
       },
       "oauth_client": [
         {
-          "client_id": "597748377378-akbrd11fk67gl14s888mh2hpnv6lq9r6.apps.googleusercontent.com",
+          "client_id": "78190814480-th3tghjrus19233df25n3egpb19aabc4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.abilityAmore.ability_amore",
+            "package_name": "com.ability.ability_amore",
             "certificate_hash": "445a5c763c9789e06e456ccd6f69b31eb3b3d205"
           }
         },
         {
-          "client_id": "597748377378-seerbnrgiicc9mb3mqmre0725kl50tp2.apps.googleusercontent.com",
+          "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyARjfSRVkCh6IxMIHRqutcVPWnL-Ibt8ds"
+          "current_key": "AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "597748377378-seerbnrgiicc9mb3mqmre0725kl50tp2.apps.googleusercontent.com",
+              "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "597748377378-p20ib9jqesvgc61rp8rh748h6ks7ikmb.apps.googleusercontent.com",
+              "client_id": "78190814480-snh54gappm7jsl107fchq8dn3kat58oa.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.abilityAmore.abilityAmore"
+                "bundle_id": "com.ability.abilityAmore"
               }
             }
           ]

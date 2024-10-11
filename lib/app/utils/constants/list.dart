@@ -24,19 +24,19 @@ class CommonList {
     CustomDropdownModel(text: 'Non-Smoker'),
     CustomDropdownModel(text: 'Regular Smoker'),
     CustomDropdownModel(text: 'Occasional Smoker'),
-    CustomDropdownModel(text: 'Trying to Quit'),
+    CustomDropdownModel(text: 'Trying to Quit Smoking'),
   ];
   static List<CustomDropdownModel> alcoholTypeList = [
     CustomDropdownModel(text: 'Non-Drinker'),
     CustomDropdownModel(text: 'Regular Drinker'),
     CustomDropdownModel(text: 'Occasional Drinker'),
-    CustomDropdownModel(text: 'Trying to Cut Down'),
+    CustomDropdownModel(text: 'Trying to Cut Down Drinking'),
   ];
   static List<CustomDropdownModel> exerciseTypeList = [
-    CustomDropdownModel(text: 'Regularly'),
-    CustomDropdownModel(text: 'Sometimes'),
-    CustomDropdownModel(text: 'Rarely'),
-    CustomDropdownModel(text: 'Never'),
+    CustomDropdownModel(text: 'Regularly Exercise'),
+    CustomDropdownModel(text: 'Sometimes Exercise'),
+    CustomDropdownModel(text: 'Rarely Exercise'),
+    CustomDropdownModel(text: 'Never Exercise'),
   ];
   static List<CustomDropdownModel> disabilityTypeList = [
     CustomDropdownModel(text: 'Physical Disability'),

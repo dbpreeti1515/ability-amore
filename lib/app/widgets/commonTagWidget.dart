@@ -40,6 +40,7 @@ class CommonTagWidget extends StatelessWidget {
                 padding:  EdgeInsets.symmetric(
                   horizontal: width * 0.01,
                 ),
+
                 child: Image.network(
                   image!,
                   height: width * 0.05,

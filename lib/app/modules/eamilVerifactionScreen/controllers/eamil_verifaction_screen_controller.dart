@@ -18,7 +18,7 @@ class EamilVerifactionScreenController extends GetxController {
       isLoading.value = true;
       FirebaseAuthService().sendEmailVerificationAndCheck(resend: true).then((value) {
         isLoading.value = false;
-        Get.snackbar('Success', 'Email sent successfully.');
+        MySnackBar.showSuccess(message: "Email sent successfully");
       }).catchError((e){
         MySnackBar.showError(message: e.toString());
         isLoading.value = false;

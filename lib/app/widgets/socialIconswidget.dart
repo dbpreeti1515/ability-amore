@@ -26,18 +26,19 @@ class SocialIconsWidget extends StatelessWidget {
                 Get.find<LoginWithEmailScreenController>().isLoading.value =
                     true;
                 FirebaseAuthService().signInWithGoogle().then((value) {
+                  print('Google Sign In Success${value}');
                   MySnackBar.showToast(message: 'Google Sign In Success');
                   Get.find<LoginWithEmailScreenController>().isLoading.value =
-                      true;
+                      false;
                 }).catchError((e) {
                   MySnackBar.showError(message: e.toString());
                   Get.find<LoginWithEmailScreenController>().isLoading.value =
-                      true;
+                      false;
                 });
               } catch (e) {
                 MySnackBar.showError(message: e.toString());
                 Get.find<LoginWithEmailScreenController>().isLoading.value =
-                    true;
+                    false;
               }
             },
             child: Container(

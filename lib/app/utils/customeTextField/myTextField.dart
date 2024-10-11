@@ -154,11 +154,11 @@ class _MyTextFeildState extends State<MyTextFeild> {
                   return 'Please enter the Value';
                 }
                 if (widget.heightFormat == 'CM') {
-                  if (int.parse(value) < 60 || int.parse(value) > 304) {
+                  if (double.parse(value) < 60 || double.parse(value) > 304) {
                     return 'Height must be between 60 and 304 CM';
                   }
                 } else if (widget.heightFormat == 'Feet') {
-                  if (int.parse(value) < 2 || int.parse(value) > 10) {
+                  if (double.parse(value) < 2 || double.parse(value) > 10) {
                     return 'Height must be between 2 and 10 Feet';
                   }
                 }
@@ -174,14 +174,24 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 if (!phoneRegExp.hasMatch(value!)) {
                   return 'Please enter a valid phone number';
                 }
-              } else if (widget.validator == "Name") {
-                // Phone number validation: 10 digits
-                final usernameRegExp = RegExp(r'^[a-zA-Z0-9_]+$');
+              }
+              else if (widget.validator == "Name") {
+                // Updated regex to allow letters, numbers, underscores, and spaces
+                final usernameRegExp = RegExp(r'^[a-zA-Z0-9_ ]+$');
                 if (!usernameRegExp.hasMatch(value!)) {
-                  return 'Name  can only contain letters, numbers, and underscores';
+                  return 'Name can only contain letters, numbers, underscores, and spaces';
                 }
                 return null;
-              } else if (value == null || value.isEmpty) {
+              }
+              // else if (widget.validator == "Name") {
+              //   // Phone number validation: 10 digits
+              //   final usernameRegExp = RegExp(r'^[a-zA-Z0-9_]+$');
+              //   if (!usernameRegExp.hasMatch(value!)) {
+              //     return 'Name  can only contain letters, numbers, and underscores';
+              //   }
+              //   return null;
+              // }
+              else if (value == null || value.isEmpty) {
                 // _debouncer.run(() {
                 //
                 //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(

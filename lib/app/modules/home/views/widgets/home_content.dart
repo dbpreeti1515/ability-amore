@@ -28,12 +28,12 @@ class SwipeCardWidget extends GetView<HomeController> {
       () => controller.isLoading.value
           ? const Center(child: CircularProgressIndicator())
           : Scaffold(
+
               appBar: _buildAppBar(height, width),
               body: Stack(
                 children: [
                   _buildSwipeCards(context),
-                  _buildBottomActions(height, width,
-                      controller.usersList[controller.index.value].uid),
+                  controller.usersList.isEmpty?Center(child: MySubHeadingText(text: 'No User',color: Colors.black,),):  _buildBottomActions(height, width, controller.usersList[controller.index.value].uid),
                   _buildHeartsAnimation(height, width),
                   _buildStarsAnimation(height, width),
                 ],

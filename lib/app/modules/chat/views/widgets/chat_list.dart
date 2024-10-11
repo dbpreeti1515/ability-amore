@@ -13,13 +13,13 @@ class ChatList extends GetView<ChatController> {
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    // print(controller.chatRoomDisplayList.value[0].lastMessageTime);
     return Obx(() => ListView.builder(
           itemCount: controller.chatRoomDisplayList.length,
           itemBuilder: (context, index) {
             // final chat = controller.chatsRoom[index];
             // final lastMessage = chat.lastMessage!.message;
-            final bool hasUnreadMessages =
-                controller.chatRoomDisplayList.value[index].unreadCount > 0;
+            final bool hasUnreadMessages = controller.chatRoomDisplayList.value[index].unreadCount > 0;
 
             return InkWell(
               onTap: () {
@@ -32,7 +32,8 @@ class ChatList extends GetView<ChatController> {
                         controller.chatRoomDisplayList.value[index].userName,
                   },
                 );
-                ChatRepository().markMessagesAsSeen(controller.chatRoomDisplayList.value[index].chatRoom.chatRoomId!);
+                ChatRepository().markMessagesAsSeen(controller
+                    .chatRoomDisplayList.value[index].chatRoom.chatRoomId!);
               },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -62,10 +63,18 @@ class ChatList extends GetView<ChatController> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                            controller.chatRoomDisplayList.value[index]
-                                .lastMessageTime,
-                            style: TextStyle(color: Colors.black54)),
+                        MySubHeadingText(
+                          text: controller.chatRoomDisplayList.value[index]
+                                  .lastMessageTime.isNotEmpty
+                              ? controller.formatMessageDateTime(controller
+                                  .chatRoomDisplayList
+                                  .value[index]
+                                  .lastMessageTime)
+                              : '',
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600,
+                          fontSize: width * 0.028,
+                        ),
                         if (controller
                                 .chatRoomDisplayList.value[index].unreadCount >
                             0)

@@ -267,7 +267,13 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                       .superLikeUser(
                                           controller.currentUserData.value!.uid)
                                       .then((value) {
-                                    Get.offNamed(Routes.CONGRATS_SCREEN);
+                                    Get.offNamed(Routes.CONGRATS_SCREEN,
+                                        arguments: {
+                                          'userData':
+                                              controller.currentUserData.value,
+                                          'currentUser': controller
+                                              .currentUserProfileImage.value,
+                                        });
                                     Get.find<MatchController>()
                                         .getSuperLikeByUser();
                                   });
@@ -289,10 +295,17 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                       .likeUser(
                                           controller.currentUserData.value!.uid)
                                       .then((value) {
-                                    Get.offNamed(Routes.CONGRATS_SCREEN);
+                                    Get.offNamed(Routes.CONGRATS_SCREEN,
+                                        arguments: {
+                                          'userData':
+                                              controller.currentUserData.value,
+                                          'currentUser': controller
+                                              .currentUserProfileImage.value,
+                                        });
                                     Get.find<MatchController>()
                                         .getLikedUsersList();
-                                    Get.find<ChatController>().getNewConnections();
+                                    Get.find<ChatController>()
+                                        .getNewConnections();
                                   });
                                 }
                               },

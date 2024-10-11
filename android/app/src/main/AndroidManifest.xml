@@ -1,20 +1,34 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
 
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.ability.ability_amore">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:label="ability_amore"
-        tools:replace="android:icon, android:label"> <!-- Added tools:replace -->
+        tools:replace="android:icon, android:label">
 
+        <!-- Main Activity -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -27,12 +41,16 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Google Play Services (if applicable) -->
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version" />
 
         <meta-data
             android:name="flutterEmbedding"
@@ -48,21 +66,37 @@
     </queries>
 </manifest>
 
-    <!--<manifest xmlns:android="http://schemas.android.com/apk/res/android">-->
-
+<!--<manifest xmlns:android="http://schemas.android.com/apk/res/android"-->
+<!--    xmlns:tools="http://schemas.android.com/tools">-->
+<!--<manifest xmlns:android="http://schemas.android.com/apk/res/android"-->
+<!--    xmlns:tools="http://schemas.android.com/tools"-->
+<!--    package="com.ability.ability_amore">-->
+<!--    <uses-permission android:name="android.permission.INTERNET" />-->
+<!--    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />-->
 <!--    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />-->
 <!--    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />-->
 <!--    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />-->
 <!--    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />-->
 <!--    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />-->
+<!--    <uses-permission android:name="android.permission.RECORD_AUDIO" />-->
+<!--    <uses-permission android:name="android.permission.RECORD_AUDIO" />-->
 <!--    <uses-permission android:name="android.permission.INTERNET" />-->
-
-
-
+<!--    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />-->
+<!--    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />-->
+<!--    <uses-permission android:name="android.permission.BLUETOOTH" />-->
+<!--    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />-->
+<!--    <uses-permission android:name="android.permission.CAMERA" />-->
+<!--    <uses-permission android:name="android.permission.WAKE_LOCK" />-->
+<!--    <uses-permission android:name="android.permission.VIBRATE" />-->
+<!--    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />-->
+<!--    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />-->
+<!--    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />-->
 <!--    <application-->
 <!--        android:name="${applicationName}"-->
 <!--        android:icon="@mipmap/launcher_icon"-->
-<!--        android:label="ability_amore">-->
+<!--        android:label="ability_amore"-->
+<!--        tools:replace="android:icon, android:label"> &lt;!&ndash; Added tools:replace &ndash;&gt;-->
+
 <!--        <activity-->
 <!--            android:name=".MainActivity"-->
 <!--            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"-->
@@ -71,29 +105,24 @@
 <!--            android:launchMode="singleTop"-->
 <!--            android:theme="@style/LaunchTheme"-->
 <!--            android:windowSoftInputMode="adjustResize">-->
-<!--            &lt;!&ndash; Specifies an Android theme to apply to this Activity as soon as-->
-<!--                 the Android process has started. This theme is visible to the user-->
-<!--                 while the Flutter UI initializes. After that, this theme continues-->
-<!--                 to determine the Window background behind the Flutter UI. &ndash;&gt;-->
+
+
 <!--            <meta-data-->
 <!--                android:name="io.flutter.embedding.android.NormalTheme"-->
 <!--                android:resource="@style/NormalTheme" />-->
+
 <!--            <intent-filter>-->
 <!--                <action android:name="android.intent.action.MAIN" />-->
 <!--                <category android:name="android.intent.category.LAUNCHER" />-->
 <!--            </intent-filter>-->
 <!--        </activity>-->
-<!--        &lt;!&ndash; Don't delete the meta-data below.-->
-<!--             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java &ndash;&gt;-->
+
 <!--        <meta-data-->
 <!--            android:name="flutterEmbedding"-->
 <!--            android:value="2" />-->
 <!--    </application>-->
-<!--    &lt;!&ndash; Required to query activities that can process text, see:-->
-<!--         https://developer.android.com/training/package-visibility?hl=en and-->
-<!--         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.-->
 
-<!--         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. &ndash;&gt;-->
+<!--    &lt;!&ndash; Required to query activities that can process text &ndash;&gt;-->
 <!--    <queries>-->
 <!--        <intent>-->
 <!--            <action android:name="android.intent.action.PROCESS_TEXT" />-->
@@ -101,3 +130,63 @@
 <!--        </intent>-->
 <!--    </queries>-->
 <!--</manifest>-->
+
+
+
+
+
+
+
+
+    <!--<manifest xmlns:android="http://schemas.android.com/apk/res/android">-->
+
+    <!--    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />-->
+    <!--    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />-->
+    <!--    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />-->
+    <!--    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />-->
+    <!--    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />-->
+    <!--    <uses-permission android:name="android.permission.INTERNET" />-->
+
+
+    <!--    <application-->
+    <!--        android:name="${applicationName}"-->
+    <!--        android:icon="@mipmap/launcher_icon"-->
+    <!--        android:label="ability_amore">-->
+    <!--        <activity-->
+    <!--            android:name=".MainActivity"-->
+    <!--            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"-->
+    <!--            android:exported="true"-->
+    <!--            android:hardwareAccelerated="true"-->
+    <!--            android:launchMode="singleTop"-->
+    <!--            android:theme="@style/LaunchTheme"-->
+    <!--            android:windowSoftInputMode="adjustResize">-->
+    <!--            &lt;!&ndash; Specifies an Android theme to apply to this Activity as soon as-->
+    <!--                 the Android process has started. This theme is visible to the user-->
+    <!--                 while the Flutter UI initializes. After that, this theme continues-->
+    <!--                 to determine the Window background behind the Flutter UI. &ndash;&gt;-->
+    <!--            <meta-data-->
+    <!--                android:name="io.flutter.embedding.android.NormalTheme"-->
+    <!--                android:resource="@style/NormalTheme" />-->
+    <!--            <intent-filter>-->
+    <!--                <action android:name="android.intent.action.MAIN" />-->
+    <!--                <category android:name="android.intent.category.LAUNCHER" />-->
+    <!--            </intent-filter>-->
+    <!--        </activity>-->
+    <!--        &lt;!&ndash; Don't delete the meta-data below.-->
+    <!--             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java &ndash;&gt;-->
+    <!--        <meta-data-->
+    <!--            android:name="flutterEmbedding"-->
+    <!--            android:value="2" />-->
+    <!--    </application>-->
+    <!--    &lt;!&ndash; Required to query activities that can process text, see:-->
+    <!--         https://developer.android.com/training/package-visibility?hl=en and-->
+    <!--         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.-->
+
+    <!--         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. &ndash;&gt;-->
+    <!--    <queries>-->
+    <!--        <intent>-->
+    <!--            <action android:name="android.intent.action.PROCESS_TEXT" />-->
+    <!--            <data android:mimeType="text/plain" />-->
+    <!--        </intent>-->
+    <!--    </queries>-->
+    <!--</manifest>-->

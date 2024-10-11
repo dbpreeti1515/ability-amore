@@ -4,6 +4,7 @@ import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class ChatController extends GetxController {
   RxList<UserModel> newConnectionList = <UserModel>[].obs;
@@ -265,12 +266,42 @@ class ChatController extends GetxController {
     }
   }
 
+  String formatMessageDateTime(String messageDateTime) {
+    DateTime now = DateTime.now();
+    DateTime messageDate = DateTime.parse(messageDateTime);
+
+    // Check if the message is today
+    if (now.day == messageDate.day &&
+        now.month == messageDate.month &&
+        now.year == messageDate.year) {
+      return DateFormat.jm().format(messageDate); // Show only time, e.g., 12:47 PM
+    }
+
+    // Check if the message is from yesterday
+    DateTime yesterday = now.subtract(Duration(days: 1));
+    if (yesterday.day == messageDate.day &&
+        yesterday.month == messageDate.month &&
+        yesterday.year == messageDate.year) {
+      return "Yesterday";
+    }
+
+    // Check if the message is within this week
+    if (now.difference(messageDate).inDays < 7 &&
+        now.weekday >= messageDate.weekday) {
+      return DateFormat.EEEE().format(messageDate); // Show day name, e.g., Monday, Tuesday
+    }
+
+    // If older than a week, show date in 'MM/dd/yyyy' format
+    return DateFormat.yMMMd().format(messageDate); // Show date, e.g., Oct 3, 2024
+  }
   @override
   void onInit() {
     // TODO: implement onInit
     super.onInit();
     getNewConnections();
     loadChatRoomsInRealTime();
+    print('}}}}}}}}}}}}}}}}}}}}}');
+
   }
 
   //final instance = Get.find<ChatController>();

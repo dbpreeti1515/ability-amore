@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyCuqHTjq6YSyrlHpMSyJE0jcEU5Mi143JU</string>
+	<string>AIzaSyBBhCL8g5B9SkACs0yx1KRRmCeFtbLaWHc</string>
 	<key>GCM_SENDER_ID</key>
-	<string>597748377378</string>
+	<string>78190814480</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.abilityAmore.abilityAmore</string>
+	<string>com.ability.abilityAmore</string>
 	<key>PROJECT_ID</key>
-	<string>abilityamore</string>
+	<string>abilityamore-c9ad6</string>
 	<key>STORAGE_BUCKET</key>
-	<string>abilityamore.appspot.com</string>
+	<string>abilityamore-c9ad6.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:597748377378:ios:7673522a467c3bb849677b</string>
+	<string>1:78190814480:ios:85a10cabff3d12bb87b195</string>
 </dict>
 </plist>
