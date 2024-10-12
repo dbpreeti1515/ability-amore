@@ -90,6 +90,7 @@ print( FirebaseAuth.instance.currentUser!.uid);
                 MaterialPageRoute(
                   builder: (context) => CallAcceptDeclinePage(
                     user: controller.currentUser!,
+                    callType: CallType.video,
                     // callStatus: DuringCallStatus.accepted,
                     // roomId: addController.text,
                     // Optional, if you want to handle it
@@ -148,6 +149,8 @@ print( FirebaseAuth.instance.currentUser!.uid);
                       user: controller.currentUser!,
                       callStatus: DuringCallStatus.accepted,
                       roomId: addController.text,
+                      callType: CallType.video,
+
                       // Optional, if you want to handle it
                     ),
                   ),

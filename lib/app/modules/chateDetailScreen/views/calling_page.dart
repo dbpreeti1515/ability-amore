@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
@@ -7,14 +8,19 @@ import 'package:ability_amore/app/widgets/count_down_dialer.dart';
 import 'package:ability_amore/app/widgets/custom_circular_image.dart';
 import 'package:ability_amore/app/commanModels/webrtc_manager.dart';
 import 'package:flutter/foundation.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class CallAcceptDeclinePage extends StatefulWidget {
   final UserModel user;
   final DuringCallStatus? callStatus;
   final String? roomId;
-
+  final CallType callType;
   const CallAcceptDeclinePage(
-      {Key? key, required this.user, this.callStatus, this.roomId})
+      {Key? key,
+      required this.user,
+      this.callStatus,
+      this.roomId,
+      required this.callType})
       : super(key: key);
 
   @override
@@ -23,6 +29,14 @@ class CallAcceptDeclinePage extends StatefulWidget {
 
 class _CallAcceptDeclinePageState extends State<CallAcceptDeclinePage> {
   late DuringCallStatus callStatus;
+
+  bool isCallRinging = false;
+  bool isOppViewBig = true;
+  bool _isMicMuted = false;  // Variable to track mic mute status
+  bool _isFrontCamera = true;
+  bool _isSpeakerEnabled = false;  // Track speakerphone state
+
+  // Variable to track which camera is in use
   List<IconData> bottomSheetIcons = [
     Icons.volume_down,
     Icons.bluetooth,
@@ -30,47 +44,173 @@ class _CallAcceptDeclinePageState extends State<CallAcceptDeclinePage> {
     Icons.mic,
     Icons.phone,
   ];
+  Offset _floatingVideoPosition =
+      Offset(20, 20); // Initial position for the floating video
+  final double _floatingVideoWidth = 120;
+  final double _floatingVideoHeight = 160;
+  final double _buttonHeight =
+      150; // Height of the buttons at the bottom including padding
+  // Future<void> listenForCallEnd() async {
+  //   if (roomId != null) {
+  //     FirebaseFirestore db = FirebaseFirestore.instance;
+  //     DocumentReference roomRef = db.collection('rooms').doc(roomId);
+  //
+  //     roomRef.snapshots().listen((snapshot) async {
+  //       if (!snapshot.exists) return;
+  //
+  //       Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+  //       if (data['callEnded'] == true) {
+  //         print('The other user has ended the call');
+  //         await webrtcService.hangUp(_localRenderer);  // End the call on this device
+  //         Navigator.pop(context);  // Navigate back when the call ends
+  //       }
+  //     });
+  //   }
+  // }
+
+  void _toggleMic() {
+    setState(() {
+      _isMicMuted = !_isMicMuted;  // Toggle the mute state
+    });
+
+    // Mute/unmute the microphone (toggle enabled state of audio tracks)
+    webrtcService.localStream?.getAudioTracks().forEach((track) {
+      track.enabled = !_isMicMuted;
+    });
+  }
+
+  // Switch between front and back camera
+  void _switchCamera() {
+    _localRenderer.srcObject?.getVideoTracks().forEach((track) {
+      Helper.switchCamera(track);
+      setState(() {
+        _isFrontCamera = !_isFrontCamera; // Update camera state
+      });
+    });
+  }
+
+  void _toggleSpeaker() {
+    setState(() {
+      _isSpeakerEnabled = !_isSpeakerEnabled;
+    });
+
+    // Use `flutter_webrtc` to enable/disable the speakerphone
+    if (_isSpeakerEnabled) {
+      Helper.setSpeakerphoneOn(true);  // Enable speakerphone
+    } else {
+      Helper.setSpeakerphoneOn(false); // Switch to earpiece
+    }
+  }
+  Future<void> checkAndRequestPermissions() async {
+    var statusCamera = await Permission.camera.status;
+    var statusMic = await Permission.microphone.status;
+
+    if (!statusCamera.isGranted) {
+      await Permission.camera.request();
+    }
+    if (!statusMic.isGranted) {
+      await Permission.microphone.request();
+    }
+    if (await Permission.camera.isGranted &&
+        await Permission.microphone.isGranted) {
+      // Proceed with WebRTC initialization
+      initializeWebRTC();
+    } else {
+      // Show a dialog or some message asking the user to grant permissions
+      print('Permissions are required to use this feature.');
+    }
+  }
+
   WebRtcManager webrtcService = WebRtcManager();
   final RTCVideoRenderer _localRenderer = RTCVideoRenderer();
   final RTCVideoRenderer _remoteRenderer = RTCVideoRenderer();
   String? roomId;
-  initializeWebRTC() async {
-    await _localRenderer.initialize();
-    await _remoteRenderer.initialize();
-    webrtcService.onAddRemoteStream = ((stream) {
-      _remoteRenderer.srcObject = stream;
+
+  Future<void> initializeWebRTC() async {
+    try {
+      // Initialize the local and remote video renderers
+      await _localRenderer.initialize();
+      await _remoteRenderer.initialize();
+
+      // Set a callback for when the remote stream is added
+      webrtcService.onAddRemoteStream = (MediaStream stream) {
+        setState(() {
+          _remoteRenderer.srcObject = stream;
+          isCallRinging = true;
+          print("Remote stream received.");
+        });
+      };
+      // Open the user media (camera and microphone)
+      await webrtcService.openUserMedia(_localRenderer, _remoteRenderer);
+
+      // Set the local renderer to display the local stream
       setState(() {
-        print("print+{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{");
+        _localRenderer.srcObject = webrtcService.localStream;
+        print("Local stream set to the local renderer.");
       });
-    });
-    webrtcService.openUserMedia(_localRenderer, _remoteRenderer);
-    if (callStatus == DuringCallStatus.calling) {
-      roomId = await webrtcService.createRoom(_remoteRenderer);
-      debugPrint("roomID: $roomId");
-      print("{{{{{{____________________________________________}}}}}}");
-      print(roomId);
+      print("User media opened.");
+      // Handle the call status and room creation/joining
+      if (callStatus == DuringCallStatus.calling) {
+        // Create a new room and set the roomId
+        roomId = await webrtcService.createRoom(_remoteRenderer, context);
+        debugPrint("Room ID: $roomId");
+        print("New room created with ID: $roomId");
+      } else {
+        // Join an existing room with the provided roomId
+        roomId = widget.roomId;
+        if (roomId != null) {
+          await webrtcService.joinRoom(roomId!, _remoteRenderer, context);
+          print("Joined room with ID: $roomId");
+        } else {
+          throw "Room ID is null. Cannot join room.";
+        }
+      }
 
-
-    } else {
-      roomId = widget.roomId;
-      webrtcService.joinRoom(
-        roomId!,
-        _remoteRenderer,
-      );
-    }
-
-    if (kDebugMode) {
-      print("connected successfully");
+      if (kDebugMode) {
+        print("WebRTC initialization completed successfully.");
+      }
+    } catch (e) {
+      // Handle any errors during WebRTC initialization
+      print("Error during WebRTC initialization: $e");
     }
   }
 
-
+  // initializeWebRTC() async {
+  //   await _localRenderer.initialize();
+  //   await _remoteRenderer.initialize();
+  //   webrtcService.onAddRemoteStream = ((stream) {
+  //     _remoteRenderer.srcObject = stream;
+  //     setState(() {
+  //       print("print+{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{");
+  //     });
+  //   });
+  //   webrtcService.openUserMedia(_localRenderer, _remoteRenderer);
+  //   if (callStatus == DuringCallStatus.calling) {
+  //     roomId = await webrtcService.createRoom(_remoteRenderer);
+  //     debugPrint("roomID: $roomId");
+  //     print("{{{{{{____________________________________________}}}}}}");
+  //     print(roomId);
+  //
+  //
+  //   } else {
+  //     roomId = widget.roomId;
+  //     webrtcService.joinRoom(
+  //       roomId!,
+  //       _remoteRenderer,
+  //     );
+  //   }
+  //
+  //   if (kDebugMode) {
+  //     print("connected successfully");
+  //   }
+  // }
 
   @override
   void initState() {
     super.initState();
     callStatus = widget.callStatus ?? DuringCallStatus.calling;
-    initializeWebRTC();
+    checkAndRequestPermissions(); // Call this instead of initializing directly
+// listenForCallEnd();
   }
 
   @override
@@ -80,6 +220,9 @@ class _CallAcceptDeclinePageState extends State<CallAcceptDeclinePage> {
     webrtcService.hangUp(_localRenderer);
     super.dispose();
   }
+
+
+  // Add this function to toggle microphone mute/unmute
 
   Widget getBody() {
     switch (callStatus) {
@@ -292,24 +435,160 @@ class _CallAcceptDeclinePageState extends State<CallAcceptDeclinePage> {
 
   @override
   Widget build(BuildContext context) {
-    print('(((((((((((((((((((((((((((((((((');
-
-    print(_remoteRenderer);
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    final Size screenSize = MediaQuery.of(context).size;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Video Call'),
-      ),
-      body: Column(
+      backgroundColor: Colors.black, // Dark background for modern UI
+      body: Stack(
         children: [
-          Expanded(child: RTCVideoView(_localRenderer)), // Local stream
-          Expanded(
-              child: RTCVideoView(
-            _remoteRenderer,
-          )), // Remote stream
+          isCallRinging
+              ? RTCVideoView(
+                  isOppViewBig ? _remoteRenderer : _localRenderer,
+                  objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                )
+              : RTCVideoView(
+                  _localRenderer,
+                  objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                ),
+          !isCallRinging
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: height * 0.15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        MySubHeadingText(
+                          text: widget.user.name,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w700,
+                          fontSize: width * 0.045,
+                        ),
+                        MySubHeadingText(
+                          text: 'calling....',
+                          color: Colors.black,
+                          fontSize: width * 0.035,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ],
+                    ),
+                  ))
+              : SizedBox(),
+
+          // Button Controls
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  FloatingActionButton(
+                    backgroundColor: _isSpeakerEnabled ? Colors.blue : Colors.grey[800],
+                    onPressed: _toggleSpeaker,
+                    child: Icon(
+                      _isSpeakerEnabled ? Icons.volume_up : Icons.volume_down,
+                      color: Colors.white,
+                    ),
+                  ),
+                  FloatingActionButton(
+                    backgroundColor: _isMicMuted ? Colors.red : Colors.grey[800],
+                    onPressed: _toggleMic,  // Toggle mic mute/unmute
+                    child: Icon(
+                      _isMicMuted ? Icons.mic_off : Icons.mic,
+                      color: Colors.white,
+                    ),
+                  ),
+                  // End call button
+                  FloatingActionButton(
+                    backgroundColor: Colors.grey[800],
+                    onPressed: _switchCamera,  // Toggle front/back camera
+                    child: Icon(
+                      Icons.switch_camera,
+                      color: Colors.white,
+                    ),
+                  ),
+                  FloatingActionButton(
+                    backgroundColor: Colors.red,
+                    onPressed: () async {
+                      await webrtcService.hangUp(_localRenderer);
+                      // Navigator.pop(context);  // Return to the previous screen after hanging up
+                      // Add end call function here
+                    },
+                    child: Icon(Icons.call_end, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Draggable Picture-in-Picture (small local video view)
+          isCallRinging
+              ? Positioned(
+                  top: _floatingVideoPosition.dy,
+                  left: _floatingVideoPosition.dx,
+                  child: GestureDetector(
+                    onPanUpdate: (details) {
+                      setState(() {
+                        // Calculate the new position with boundary check
+                        double newDx =
+                            _floatingVideoPosition.dx + details.delta.dx;
+                        double newDy =
+                            _floatingVideoPosition.dy + details.delta.dy;
+
+                        // Restricting movement within the screen width and height boundaries
+                        if (newDx < 0) {
+                          newDx = 0;
+                        } else if (newDx >
+                            screenSize.width - _floatingVideoWidth) {
+                          newDx = screenSize.width - _floatingVideoWidth;
+                        }
+                        if (newDy < 0) {
+                          newDy = 0;
+                        }
+                        // Adjust bottom boundary to leave more space above the buttons
+                        else if (newDy >
+                            screenSize.height -
+                                _floatingVideoHeight -
+                                _buttonHeight) {
+                          newDy = screenSize.height -
+                              _floatingVideoHeight -
+                              _buttonHeight;
+                        }
+
+                        _floatingVideoPosition = Offset(newDx, newDy);
+                      });
+                    },
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          isOppViewBig = !isOppViewBig;
+                        });
+                      },
+                      child: Container(
+                        width: _floatingVideoWidth,
+                        height: _floatingVideoHeight,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: RTCVideoView(
+                          isOppViewBig ? _localRenderer : _remoteRenderer,
+                          objectFit:
+                              RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : SizedBox(),
         ],
       ),
     );
   }
+
+
+
 
 // @override
 // Widget build(BuildContext context) {
@@ -436,7 +715,6 @@ class _CallAcceptDeclinePageState extends State<CallAcceptDeclinePage> {
 // }
 
 // Api.sendNotificationRequestToFriendToAcceptCall(roomId!, widget.user);
-
 
 // void sendNotificationToReceiver(String receiverFcmToken, String roomId, String callerName) async {
 //   final String serverKey = 'YOUR_SERVER_KEY_HERE'; // Replace with your FCM server key
