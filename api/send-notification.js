@@ -25,6 +25,8 @@ module.exports = async (req, res) => {
       roomId: roomId,
       userId: userId,
       callType: callType,  // "audio" or "video"
+      acceptAction: 'ACCEPT_CALL',
+      rejectAction: 'REJECT_CALL',
     },
     android: {
       priority: "high",
