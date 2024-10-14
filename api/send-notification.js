@@ -10,11 +10,11 @@ module.exports = async (req, res) => {
     return res.status(405).json({ message: 'Only POST requests are allowed' });
   }
 
-  const { token, roomId, callerName, callType } = req.body; 
-  if (!token || !roomId || !callerName || !callType) {
+  const { token, roomId, userId, callType } = req.body; 
+  if (!token || !roomId || !userId || !callType) {
     return res.status(400).send('Missing required fields');
   }
-  
+
   const message = {
     token: token,  // FCM device token of the recipient
     notification: {
