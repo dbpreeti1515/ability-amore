@@ -25,23 +25,14 @@ module.exports = async (req, res) => {
       roomId: roomId,
       userId: userId,
       callType: callType,  // "audio" or "video"
-      action: 'incoming_call', 
+      action: 'incoming_call'
     },
     android: {
       priority: "high",
       notification: {
         channelId: 'call_channel',
         sound: 'default',
-        actions: [
-          {
-            action: 'ACCEPT_CALL',
-            title: 'Accept',
-          },
-          {
-            action: 'REJECT_CALL',
-            title: 'Reject',
-          },
-        ],
+        clickAction: 'FLUTTER_NOTIFICATION_CLICK',
       },
     },
     apns: {
