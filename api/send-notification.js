@@ -32,16 +32,6 @@ module.exports = async (req, res) => {
         channelId: 'call_channel',
         sound: 'default',
         clickAction: 'FLUTTER_NOTIFICATION_CLICK',
-        actions: [
-          {
-            title: "Accept",
-            action: "ACCEPT_CALL"
-          },
-          {
-            title: "Reject",
-            action: "REJECT_CALL"
-          }
-        ]
       },
     },
     apns: {
@@ -56,11 +46,6 @@ module.exports = async (req, res) => {
       },
     },
   };
-
-  // const message = {
-  //   notification: { title, body },
-  //   token,
-  // };
 
   try {
     const response = await admin.messaging().send(message);
