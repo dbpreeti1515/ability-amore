@@ -25,8 +25,7 @@ module.exports = async (req, res) => {
       roomId: roomId,
       userId: userId,
       callType: callType,  // "audio" or "video"
-      acceptAction: 'ACCEPT_CALL',
-      rejectAction: 'REJECT_CALL',
+      click_action: 'FLUTTER_NOTIFICATION_CLICK', 
     },
     android: {
       priority: "high",
@@ -34,6 +33,16 @@ module.exports = async (req, res) => {
         channelId: 'call_channel',
         sound: 'default',
         clickAction: 'FLUTTER_NOTIFICATION_CLICK',
+        actions: [
+          {
+            title: 'Accept',
+            action: 'ACCEPT_CALL',  // Custom action for accepting the call
+          },
+          {
+            title: 'Reject',
+            action: 'REJECT_CALL',  // Custom action for rejecting the call
+          },
+        ]
       },
     },
     apns: {
