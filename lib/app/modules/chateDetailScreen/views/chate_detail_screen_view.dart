@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:ability_amore/app/modules/chateDetailScreen/views/calling_page.dart';
+import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
 import 'package:ability_amore/app/modules/chateDetailScreen/views/vediocall_Screen.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
@@ -23,39 +23,25 @@ import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 
 import 'package:open_filex/open_filex.dart';
 
-
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
-  final TextEditingController _textController = TextEditingController();
+  // final TextEditingController _textController = TextEditingController();
   final TextEditingController addController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker(); // Image picker instance
 
-
   ChateDetailScreenView({super.key});
 
-  Future<void> _initiateVideoCall(String receiverId) async {
-    final currentUserId = FirebaseAuth.instance.currentUser!.uid;
-
-    // Create the offer and initiate the call
-    String callId = await controller.createCall(currentUserId, receiverId);
-
-    // Navigate to CallScreen and pass the callId and user information
-    Get.to(() => CallScreen(
-      callId: callId,
-      currentUserId: currentUserId,
-      isCaller: true,
-    ));
-  }
   @override
   Widget build(BuildContext context) {
-    var oppositeParticipant = controller.chatRoomData.value.participants!.firstWhere(
-            (participant) => participant.userId !=  FirebaseAuth.instance.currentUser!.uid);
+    var oppositeParticipant = controller.chatRoomData.value.participants!
+        .firstWhere((participant) =>
+            participant.userId != FirebaseAuth.instance.currentUser!.uid);
     print(oppositeParticipant.userId);
-print( FirebaseAuth.instance.currentUser!.uid);
+    print(FirebaseAuth.instance.currentUser!.uid);
     print('+++++++++++++++++++++++++++++++++++++++++++++++++');
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    controller.getOppUser(oppositeParticipant.userId);
+    // controller.getOppUser(oppositeParticipant.userId);
 
     return Scaffold(
       appBar: AppBar(
@@ -74,32 +60,82 @@ print( FirebaseAuth.instance.currentUser!.uid);
             ],
           ),
         ),
-
-
-
         actions: [
           // Video call button
           IconButton(
-            icon: Icon(Icons.videocam, size: width * 0.06),
+            icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
             onPressed: () async {
-              // Initiate the call
-              controller.getOppUser(oppositeParticipant.userId);
+              // Fetch the opposite user
+              await controller.getOppUser();
 
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CallAcceptDeclinePage(
-                    user: controller.currentUser!,
-                    callType: CallType.video,
-                    // callStatus: DuringCallStatus.accepted,
-                    // roomId: addController.text,
-                    // Optional, if you want to handle it
+              // Check if oppositeUser is non-null before proceeding
+              if (controller.oppositeUser.value != null) {
+                Get.to(
+                  CallAcceptDeclinePage(
+                    user: controller.oppositeUser.value!,
+                    callType: CallType.audio,
                   ),
-                ),
-              );
-              // await _initiateVideoCall(oppositeParticipant.userId);
+                  // arguments: {
+                  //   'user': controller.oppositeUser.value!,      // Pass the user model
+                  //   'callType': CallType.audio,     // or CallType.audio based on your requirement
+                  //   'callStatus': DuringCallStatus.calling, // Set call status
+                  //   'roomId': 'your-room-id-here',  // If joining an existing room
+                  // },
+                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => CallAcceptDeclinePage(
+                //       user: controller.oppositeUser.value!,
+                //       callType: CallType.audio,
+                //     ),
+                //   ),
+                // );
+              } else {
+                // Handle the case where the user could not be fetched
+                print('Opposite user is null. Cannot initiate video call.');
+              }
             },
           ),
+
+          IconButton(
+            icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
+            onPressed: () async {
+              // Fetch the opposite user
+              await controller.getOppUser();
+
+              // Check if oppositeUser is non-null before proceeding
+              if (controller.oppositeUser.value != null) {
+                Get.to(
+                  CallAcceptDeclinePage(
+                    user: controller.oppositeUser.value!,
+                    callType: CallType.video,
+                  ),
+                  // arguments: {
+                  //   'user': controller.oppositeUser.value!,      // Pass the user model
+                  //   'callType': CallType.video,     // or CallType.audio based on your requirement
+                  //   'callStatus': DuringCallStatus.calling, // Set call status
+                  //   'roomId': 'your-room-id-here',  // If joining an existing room
+                  // },
+                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => CallAcceptDeclinePage(
+                //       user: controller.oppositeUser.value!,
+                //       callType: CallType.video,
+                //     ),
+                //   ),
+                // );
+              } else {
+                // Handle the case where the user could not be fetched
+                print('Opposite user is null. Cannot initiate video call.');
+              }
+            },
+          ),
+          SizedBox(
+            width: width * 0.03,
+          )
 
           // IconButton(onPressed: (){}, icon: Icon)
 
@@ -132,32 +168,49 @@ print( FirebaseAuth.instance.currentUser!.uid);
           //     // );
           //   },
           // ),
-
         ],
       ),
       body: Column(
         children: [
-
-          TextFormField(
-            controller: addController,
-          ),
-          ElevatedButton(onPressed: (){
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CallAcceptDeclinePage(
-                      user: controller.currentUser!,
-                      callStatus: DuringCallStatus.accepted,
-                      roomId: addController.text,
-                      callType: CallType.video,
-
-                      // Optional, if you want to handle it
-                    ),
-                  ),
-                );
-
-
-          }, child: MySubHeadingText(text: 'Add',)),
+          // TextFormField(
+          //   controller: addController,
+          // ),
+          // ElevatedButton(onPressed: ()async{
+          //       // Navigator.push(
+          //       //   context,
+          //       //   MaterialPageRoute(
+          //       //     builder: (context) => CallAcceptDeclinePage(
+          //       //       user: controller.oppositeUser.value!,
+          //       //       callStatus: DuringCallStatus.accepted,
+          //       //       roomId: addController.text,
+          //       //       callType: CallType.video,
+          //       //
+          //       //       // Optional, if you want to handle it
+          //       //     ),
+          //       //   ),
+          //       // );
+          //   // Fetch the opposite user
+          //   await controller.getOppUser();
+          //
+          //   // Check if oppositeUser is non-null before proceeding
+          //   if (controller.oppositeUser.value != null) {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(
+          //         builder: (context) => CallAcceptDeclinePage(
+          //           user: controller.oppositeUser.value!,
+          //           callType: CallType.video,
+          //                 callStatus: DuringCallStatus.accepted,
+          //               roomId: addController.text,
+          //             ),
+          //       ),
+          //     );
+          //   } else {
+          //     // Handle the case where the user could not be fetched
+          //     print('Opposite user is null. Cannot initiate video call.');
+          //   }
+          //
+          // }, child: MySubHeadingText(text: 'Add',)),
           Expanded(
             child: Obx(
               () {
@@ -564,44 +617,59 @@ print( FirebaseAuth.instance.currentUser!.uid);
                             borderRadius: BorderRadius.circular(width * 0.1),
                           ),
                           child: TextField(
-                            controller: _textController,
+                            controller: controller.textController.value,
+                            onChanged: (value) {
+                              controller.messageText.value = value;
+                            },
                             decoration: InputDecoration(
-                              suffixIcon: SizedBox(
-                                width: width * 0.3,
-                                child: Row(
-                                  children: [
-                                    IconButton(
-                                      onPressed: () {
-                                        _showAttachmentOptions(
-                                            context,
-                                            width,
-                                            controller.chatRoomData.value
-                                                .chatRoomId!);
-                                      },
-                                      icon: SvgPicture.asset(
-                                          'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
-                                    ),
-                                    IconButton(
-                                      onPressed: () {
-                                        if (_textController.text.isNotEmpty) {
-                                          controller.sendMessage(
-                                              _textController.text);
-                                          _textController.clear();
-                                          _scrollController.animateTo(
-                                            _scrollController
-                                                .position.minScrollExtent,
-                                            duration: const Duration(
-                                                milliseconds: 300),
-                                            curve: Curves.easeOut,
-                                          );
-                                        }
-                                      },
-                                      icon: SvgPicture.asset(
-                                          'assets/svg/icons/chatDetailScreen/Send.svg'),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              suffixIcon: Obx(() {
+                                return controller.messageText.value.isEmpty
+                                    ? SizedBox(
+                                        width: width * 0.16,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            IconButton(
+                                              onPressed: () {
+                                                _showAttachmentOptions(
+                                                    context,
+                                                    width,
+                                                    controller.chatRoomData
+                                                        .value.chatRoomId!);
+                                              },
+                                              icon: SvgPicture.asset(
+                                                  'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
+                                            ),
+                                            SizedBox(
+                                              width: width * 0.035,
+                                            ),
+
+                                            // IconButton(
+                                            //   onPressed: () {
+                                            //     if (controller.textController.value.text
+                                            //         .isNotEmpty) {
+                                            //       controller.sendMessage(controller
+                                            //           .textController.value.text);
+                                            //       controller.textController.value
+                                            //           .clear();
+                                            //       _scrollController.animateTo(
+                                            //         _scrollController
+                                            //             .position.minScrollExtent,
+                                            //         duration: const Duration(
+                                            //             milliseconds: 300),
+                                            //         curve: Curves.easeOut,
+                                            //       );
+                                            //     }
+                                            //   },
+                                            //   icon: SvgPicture.asset(
+                                            //       'assets/svg/icons/chatDetailScreen/Send.svg'),
+                                            // ),
+                                          ],
+                                        ),
+                                      )
+                                    : SizedBox();
+                              }),
                               fillColor: Colors.white,
                               hintText: 'Start typing...',
                               border: OutlineInputBorder(
@@ -618,7 +686,6 @@ print( FirebaseAuth.instance.currentUser!.uid);
                       ),
 
                       Obx(() => AnimatedContainer(
-                            // color: Colors.green,
                             duration: const Duration(milliseconds: 500),
                             width:
                                 controller.isRecording.value ? width * 0.2 : 0,
@@ -647,92 +714,144 @@ print( FirebaseAuth.instance.currentUser!.uid);
                               ),
                             ),
                           )),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                            vertical: height * 0.01, horizontal: width * 0.03),
-                        child: Obx(() {
-                          return GestureDetector(
-                            onTapDown: (_) async {
-                              // controller.isRecording.value = true;
-                              await controller.startRecording();
-                              print('tttttttt');
-                            },
-                            onTapUp: (_) async {
-                              // Stop recording and send the audio when button is released
-                              print('ttttyyyyyyyyyyy');
 
-                              print(controller.durationToSeconds(
-                                  controller.audioDuration.value));
+                      Obx(() {
+                        return controller.messageText.value.isNotEmpty
+                            ? Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: height * 0.01,
+                                    horizontal: width * 0.03),
+                                child: Obx(() {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      if (controller.textController.value.text
+                                          .isNotEmpty) {
+                                        controller.sendMessage(controller
+                                            .textController.value.text);
 
-                              if (!controller.isCancelled.value) {
-                                print(
-                                    '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{object}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
-                                await controller.stopAndSendAudio(
-                                    controller.chatRoomData.value.chatRoomId!);
-                              }
+                                        controller.messageText.value = '';
+                                        print(controller.messageText.value);
+                                        controller.textController.value.clear();
+                                        _scrollController.animateTo(
+                                          _scrollController
+                                              .position.minScrollExtent,
+                                          duration:
+                                              const Duration(milliseconds: 300),
+                                          curve: Curves.easeOut,
+                                        );
+                                      }
+                                    },
 
-                              // controller.isRecording.value = false;
-                            },
-                            onPanUpdate: (details) {
-                              // Detect swipe up gesture to cancel the recording
+                                    child: Container(
+                                      width: width * 0.13,
+                                      height: height * 0.1,
+                                      decoration: BoxDecoration(
+                                        color: AppColor.appColorPurple,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(width * 0.035),
+                                        child: SvgPicture.asset(
+                                          'assets/svg/icons/chatDetailScreen/sendicon_white.svg',
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              )
+                            : Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: height * 0.01,
+                                    horizontal: width * 0.03),
+                                child: Obx(() {
+                                  return GestureDetector(
+                                    onTapDown: (_) async {
+                                      // controller.isRecording.value = true;
+                                      await controller.startRecording();
+                                      print('tttttttt');
+                                    },
+                                    onTapUp: (_) async {
+                                      // Stop recording and send the audio when button is released
+                                      print('ttttyyyyyyyyyyy');
 
-                              if (details.delta.dy < -10) {
-                                controller.cancelRecording();
-                                print(
-                                    'Swipe up detected, cancelling recording');
-                                print(
-                                    '+++++++++++++++++++++++++++++++++++++++++++++++++');
-                              }
-                            },
-                            onPanEnd: (_) {
-                              if (controller.isCancelled.value) {
-                                // Handle cancel action if swipe up is confirmed
-                                print('Recording cancelled due to swipe up');
-                              }
-                            },
-                            // onLongPressUp: () {
-                            //   controller.cancelRecording();
-                            // },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 500),
-                              width: controller.isRecording.value
-                                  ? width * 0.16
-                                  : width * 0.13,
-                              height: controller.isRecording.value
-                                  ? height * 0.1
-                                  : height * 0.1,
-                              decoration: BoxDecoration(
-                                color: AppColor.appColorPurple,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: controller.isRecording.value
-                                        ? Colors.green
-                                        : Colors.grey,
-                                    blurRadius: controller.isRecording.value
-                                        ? width * 0.01
-                                        : 0,
-                                    spreadRadius: controller.isRecording.value
-                                        ? width * 0.012
-                                        : 0,
-                                  ),
-                                ],
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(width * 0.04),
-                                child: SvgPicture.asset(
-                                  'assets/svg/icons/chatDetailScreen/Voice.svg',
-                                  color: controller.isRecording.value
-                                      ? Colors.green
-                                      : Colors.white,
-                                  width: width * 0.08,
-                                  height: width * 0.08,
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
+                                      print(controller.durationToSeconds(
+                                          controller.audioDuration.value));
+
+                                      if (!controller.isCancelled.value) {
+                                        print(
+                                            '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{object}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
+                                        await controller.stopAndSendAudio(
+                                            controller.chatRoomData.value
+                                                .chatRoomId!);
+                                      }
+
+                                      // controller.isRecording.value = false;
+                                    },
+                                    onPanUpdate: (details) {
+                                      // Detect swipe up gesture to cancel the recording
+
+                                      if (details.delta.dy < -10) {
+                                        controller.cancelRecording();
+                                        print(
+                                            'Swipe up detected, cancelling recording');
+                                        print(
+                                            '+++++++++++++++++++++++++++++++++++++++++++++++++');
+                                      }
+                                    },
+                                    onPanEnd: (_) {
+                                      if (controller.isCancelled.value) {
+                                        // Handle cancel action if swipe up is confirmed
+                                        print(
+                                            'Recording cancelled due to swipe up');
+                                      }
+                                    },
+                                    // onLongPressUp: () {
+                                    //   controller.cancelRecording();
+                                    // },
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 500),
+                                      width: controller.isRecording.value
+                                          ? width * 0.16
+                                          : width * 0.13,
+                                      height: controller.isRecording.value
+                                          ? height * 0.1
+                                          : height * 0.1,
+                                      decoration: BoxDecoration(
+                                        color: AppColor.appColorPurple,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: controller.isRecording.value
+                                                ? Colors.green
+                                                : Colors.grey,
+                                            blurRadius:
+                                                controller.isRecording.value
+                                                    ? width * 0.01
+                                                    : 0,
+                                            spreadRadius:
+                                                controller.isRecording.value
+                                                    ? width * 0.012
+                                                    : 0,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(width * 0.04),
+                                        child: SvgPicture.asset(
+                                          'assets/svg/icons/chatDetailScreen/Voice.svg',
+                                          color: controller.isRecording.value
+                                              ? Colors.green
+                                              : Colors.white,
+                                          width: width * 0.08,
+                                          height: width * 0.08,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              );
+                      })
 
                       // Padding(
                       //   padding: EdgeInsets.symmetric(

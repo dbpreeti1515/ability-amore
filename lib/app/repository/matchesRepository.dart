@@ -8,7 +8,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 class MatchesRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
   Future<List<UserModel>> getLikedByUsers() async {
     return _fetchUsersByField('likedBy');
   }
@@ -185,7 +184,6 @@ class MatchesRepository {
         throw Exception('No user currently logged in.');
       }
       String currentUserId = currentUser.uid;
-
       DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
       DocumentReference superLikedUserDoc = _firestore.collection('users').doc(superLikedUserId);
 
@@ -195,9 +193,7 @@ class MatchesRepository {
       if (!currentUserSnapshot.exists || !superLikedUserSnapshot.exists) {
         throw Exception('User document not found.');
       }
-
       WriteBatch batch = _firestore.batch();
-
       batch.update(currentUserDoc, {
         'matchedUserList': FieldValue.arrayUnion([superLikedUserId]),
         'superLikeBy': FieldValue.arrayRemove([superLikedUserId]),

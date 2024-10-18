@@ -5,12 +5,13 @@ import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 class ChatController extends GetxController {
   RxList<UserModel> newConnectionList = <UserModel>[].obs;
   RxBool isLoading = false.obs;
 
-  void getNewConnections() {
+  Future getNewConnections() async{
     isLoading.value = true;
     ChatRepository().getMatchedUserListStream().listen((matchesList) async {
       try {
@@ -82,6 +83,7 @@ class ChatController extends GetxController {
       chatRepository
           .streamChatRoomsForCurrentUser()
           .listen((fetchedChats) async {
+            print(fetchedChats.length);
         UserModel? currentUser = await userRepository.getCurrentUser();
         if (currentUser == null) {
           print('Current user is null');

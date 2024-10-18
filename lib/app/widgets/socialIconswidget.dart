@@ -27,7 +27,6 @@ class SocialIconsWidget extends StatelessWidget {
                     true;
                 FirebaseAuthService().signInWithGoogle().then((value) {
                   print('Google Sign In Success${value}');
-                  MySnackBar.showToast(message: 'Google Sign In Success');
                   Get.find<LoginWithEmailScreenController>().isLoading.value =
                       false;
                 }).catchError((e) {

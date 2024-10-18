@@ -53,6 +53,7 @@ class _MyTextFeildState extends State<MyTextFeild> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
+    String inputText = widget.controller!.text;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -146,24 +147,35 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 }
                 return null;
               } else if (widget.validator == "Height") {
-                print('ddsvsdsdvdsv');
+                print('Height validation');
                 print(widget.controller?.text);
                 print(widget.heightFormat);
                 print(value);
+
                 if (value == null || value.isEmpty) {
                   return 'Please enter the Value';
                 }
-                if (widget.heightFormat == 'CM') {
+
+                // Regular expression to match numbers with up to 2 decimal places
+                final RegExp decimalRegExp = RegExp(r'^\d+(\.\d{1,2})?$');
+
+                if (!decimalRegExp.hasMatch(value)) {
+                  return 'Please enter a valid height with up to 2 decimal places';
+                }
+                if (widget.heightFormat == 'cm') {
                   if (double.parse(value) < 60 || double.parse(value) > 304) {
-                    return 'Height must be between 60 and 304 CM';
+                    return 'Height must be between 60 and 304 cm';
                   }
                 } else if (widget.heightFormat == 'Feet') {
                   if (double.parse(value) < 2 || double.parse(value) > 10) {
                     return 'Height must be between 2 and 10 Feet';
                   }
                 }
+
                 return null;
-              } else if (widget.validator == "Email") {
+              }
+
+              else if (widget.validator == "Email") {
                 final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
                 if (!emailRegExp.hasMatch(value!)) {
                   return 'Please enter a valid email address';
@@ -174,11 +186,17 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 if (!phoneRegExp.hasMatch(value!)) {
                   return 'Please enter a valid phone number';
                 }
-              }
-              else if (widget.validator == "Name") {
+              } else if (widget.validator == "Name") {
                 // Updated regex to allow letters, numbers, underscores, and spaces
                 final usernameRegExp = RegExp(r'^[a-zA-Z0-9_ ]+$');
-                if (!usernameRegExp.hasMatch(value!)) {
+                print("(((((((+++++++++++++++++)))))))");
+                print(inputText.isEmpty);
+                if (inputText.trim().isEmpty) {
+                  return 'Name can only contain letters, numbers, underscores, and spaces';
+                }
+                print(widget.controller!.text.isEmpty);
+                if (!usernameRegExp.hasMatch(value!) &&
+                    inputText.trim().isEmpty) {
                   return 'Name can only contain letters, numbers, underscores, and spaces';
                 }
                 return null;
@@ -203,6 +221,9 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 //   ));
                 // });
                 return 'Please enter the Value';
+              }
+              else  if (inputText.trim().isEmpty) {
+                return 'Filed Cannot be empty or only contain spaces ';
               }
             },
             focusNode: widget.focusNode,

@@ -5,7 +5,6 @@ import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:get/get.dart';
 
@@ -55,7 +54,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                         SizedBox(height: height * 0.07),
                         MyTextFeild(
                           controller: controller.emailController,
-                          hintText: 'Enter Email adderss',validator: 'Email',),
+                          hintText: 'Enter Email Address',validator: 'Email',),
                         SizedBox(height: height * 0.02),
                         MyTextFeild(
                           controller: controller.passwordController,
@@ -106,7 +105,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                             Flexible(
                               flex: 2,
                               child: MySubHeadingText(
-                                text: "Or continue with",
+                                text: "or continue with",
                                 fontSize: ratio * 0.000045,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w600,

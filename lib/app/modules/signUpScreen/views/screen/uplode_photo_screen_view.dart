@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/views/screen/bio_screen_view.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -75,7 +74,9 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
                             itemBuilder: (context, index) {
                               return InkWell(
                                   onTap: () {
-                                    controller.pickImage(index);
+
+                                    // controller.pickImage(index);
+                                    controller.pickMultipleImages();
                                   },
                                   child: Obx(() =>
                                       controller.imageList[index].value == null
@@ -98,7 +99,6 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
                               controller.imageList[3].value != null &&
                               controller.imageList[4].value != null &&
                               controller.imageList[5].value != null) {
-
                             controller.uploadProfilePhotos();
 
                           } else {
@@ -158,7 +158,6 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
             child: Image.file(
               File(controller.imageList[index].value!.path),
               // width: width * 0.25,
-
               fit: BoxFit.fill,
               height: height * 0.2,
               width: width * 0.3,

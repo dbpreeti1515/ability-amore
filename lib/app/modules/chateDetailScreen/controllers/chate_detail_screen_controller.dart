@@ -15,11 +15,11 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
+import 'package:get/get_rx/get_rx.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
-
 
 class ChateDetailScreenController extends GetxController {
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
@@ -30,6 +30,10 @@ class ChateDetailScreenController extends GetxController {
   var isUploading = false.obs; // Observing upload status
   final ChatRepository chatRepository = ChatRepository();
   UserModel? currentUser;
+  final textController = TextEditingController().obs;
+  RxString messageText = ''.obs;
+
+  // UserModel? oppositeUser;
   RxString audioDuration = '00:00'.obs;
   RxDouble playbackProgress = 0.0.obs;
   RxInt totalDuration = 0.obs; // Total duration of the audio in seconds
@@ -130,6 +134,7 @@ class ChateDetailScreenController extends GetxController {
   }
 
   RxBool isCancelled = false.obs;
+
   Future<void> cancelRecording() async {
     isCancelled.value = true;
     stopRecording();
@@ -192,8 +197,6 @@ class ChateDetailScreenController extends GetxController {
           );
         });
   }
-
-
 
   Future<String?> stopRecording() async {
     if (_audioRecorder.isRecording) {
@@ -280,16 +283,17 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
+  Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
 
-  Rxn<UserModel?> user = Rxn<UserModel?>();
-
-  // Fetch user from Firestore and update the observable
-  Future<void> getOppUser(String userId) async {
-    UserModel? fetchedUser = await UserRepository().getUserById(userId);
-    user.value = fetchedUser;
+  Future<void> getOppUser() async {
+    var oppositeParticipant = chatRoomData.value.participants!.firstWhere(
+        (participant) =>
+            participant.userId != FirebaseAuth.instance.currentUser!.uid);
+    print(oppositeParticipant.userId);
+    UserModel? fetchedUser =
+        await UserRepository().getUserById(oppositeParticipant.userId);
+    oppositeUser.value = fetchedUser;
   }
-
-
 
   @override
   void onInit() {
@@ -309,10 +313,11 @@ class ChateDetailScreenController extends GetxController {
     }
     _audioRecorder.openRecorder();
     _audioPlayer.setLoopMode(LoopMode.off);
+    getOppUser();
 
     // _listenForIncomingCalls();
-
   }
+
 // Function to create a call and return the callId (For the caller)
   Future<String> createCall(String callerId, String receiverId) async {
     final offer = await _createOffer();
@@ -353,7 +358,9 @@ class ChateDetailScreenController extends GetxController {
               Navigator.pop(Get.context!);
               await _acceptCall(callId);
             },
-            child: MySubHeadingText(text: 'Accepct',),
+            child: MySubHeadingText(
+              text: 'Accepct',
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -361,13 +368,14 @@ class ChateDetailScreenController extends GetxController {
               Navigator.pop(Get.context!);
               await FirebaseDataSource().rejectCall(callId: callId);
             },
-            child: MySubHeadingText(text: 'Accepct',),
+            child: MySubHeadingText(
+              text: 'Accepct',
+            ),
           ),
         ],
       ),
     );
   }
-
 
   // Function to accept the call
   Future<void> _acceptCall(String callId) async {
@@ -375,10 +383,10 @@ class ChateDetailScreenController extends GetxController {
     if (offer != null) {
       // Set up WebRTC to answer the call
       Get.to(() => CallScreen(
-        callId: callId,
-        currentUserId: FirebaseAuth.instance.currentUser!.uid,
-        isCaller: false,
-      ));
+            callId: callId,
+            currentUserId: FirebaseAuth.instance.currentUser!.uid,
+            isCaller: false,
+          ));
     }
   }
 
@@ -397,7 +405,6 @@ class ChateDetailScreenController extends GetxController {
     return offer;
   }
 
-
   @override
   void onClose() {
     if (chatRoomData.value.chatRoomId != null) {
@@ -407,13 +414,12 @@ class ChateDetailScreenController extends GetxController {
     _audioPlayer.dispose();
 
     super.onClose();
-
   }
 
-  // audui and vedio call
+// audui and vedio call
 
 //
-  }
+}
 // Future<void> startRecording() async {
 //   if (!_audioRecorder.isRecording) {
 //     var status = await Permission.microphone.request();
@@ -493,20 +499,16 @@ class ChateDetailScreenController extends GetxController {
 //     );
 //   }
 
-
-
-
 // void listenForIceCandidates() {
-  //   firestore.collection('calls').doc(callId).snapshots().listen((snapshot) {
-  //     if (snapshot.exists && snapshot.data()?['iceCandidates'] != null) {
-  //       List<dynamic> candidates = snapshot.data()?['iceCandidates'];
-  //       for (var candidate in candidates) {
-  //         peerConnection?.addCandidate(RTCIceCandidate(candidate['candidate'], candidate['sdpMid'], candidate['sdpMLineIndex']));
-  //       }
-  //     }
-  //   });
-  // }
-
+//   firestore.collection('calls').doc(callId).snapshots().listen((snapshot) {
+//     if (snapshot.exists && snapshot.data()?['iceCandidates'] != null) {
+//       List<dynamic> candidates = snapshot.data()?['iceCandidates'];
+//       for (var candidate in candidates) {
+//         peerConnection?.addCandidate(RTCIceCandidate(candidate['candidate'], candidate['sdpMid'], candidate['sdpMLineIndex']));
+//       }
+//     }
+//   });
+// }
 
 //   RTCPeerConnection? peerConnection;
 //   MediaStream? localStream;

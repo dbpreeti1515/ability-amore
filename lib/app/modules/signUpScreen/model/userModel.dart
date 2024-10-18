@@ -1,6 +1,5 @@
-
 class UserModel {
-   final String uid;
+  final String uid;
   final String email;
   final String phone;
   final String name;
@@ -19,6 +18,8 @@ class UserModel {
   final String describeDisability;
   final String whomToConnectWidth;
   final String whatAreYouSearchingFor;
+  final String fcmToken;
+  final bool isOnCall;
   final List<String> profilePhotoUrls;
   final List<String> likedUsers;
   final List<String> likedBy;
@@ -51,6 +52,7 @@ class UserModel {
     required this.profilePhotoUrls,
     required this.whomToConnectWidth,
     required this.whatAreYouSearchingFor,
+    required this.fcmToken,
     required this.profileComplete,
     required this.likedUsers,
     required this.likedBy,
@@ -59,8 +61,7 @@ class UserModel {
     required this.disLikedUsers,
     required this.chatRoomsIdList,
     required this.matchedUserList,
-
-
+    required this.isOnCall
   });
 
   // Factory constructor to create a UserModel from Firestore data
@@ -76,6 +77,7 @@ class UserModel {
       location: map['location'] ?? '',
       religion: map['religion'] ?? '',
       whoAreYou: map['whoAreYou'] ?? '',
+      isOnCall: map['isOnCall'] ?? '',
       hobbies: List<Map<String, dynamic>>.from(map['hobbies'] ?? []),
       height: map['height'] ?? '',
       doYouSmoke: map['doYouSmoke'] ?? '',
@@ -85,6 +87,7 @@ class UserModel {
       describeDisability: map['describeDisability'] ?? '',
       whomToConnectWidth: map['whomToConnectWidth'] ?? '',
       whatAreYouSearchingFor: map['whatAreYouSearchingFor'] ?? '',
+      fcmToken: map['fcmToken'],
       profilePhotoUrls: List<String>.from(map['profilePhotoUrls'] ?? []),
       profileComplete: map['profileComplete'] ?? false,
       likedUsers: List<String>.from(map['likedUsers'] ?? []),
@@ -118,6 +121,8 @@ class UserModel {
       'yourDisabilityType': yourDisabilityType,
       'describeDisability': describeDisability,
       'whomToConnectWidth': whomToConnectWidth,
+      'fcmToken': fcmToken,
+      'isOnCall': isOnCall,
       'profilePhotoUrls': profilePhotoUrls,
       'whatAreYouSearchingFor': whatAreYouSearchingFor,
       'profileComplete': profileComplete,
@@ -131,5 +136,3 @@ class UserModel {
     };
   }
 }
-
-

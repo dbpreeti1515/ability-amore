@@ -16,37 +16,40 @@ class LikesPage extends GetView<MatchController> {
     final width = MediaQuery.sizeOf(context).width;
     return Obx(() {
       if (controller.isLoading.value) {
-        return SizedBox(
-          height: height * 0.58,
-          child: GridView.builder(
-            padding: const EdgeInsets.all(8.0),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 0.71,
-            ),
-            itemCount: 1, // Simulating 4 shimmer cards while loading
-            itemBuilder: (context, index) {
-              return Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(width * 0.05),
-                ),
-                child: Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(
-                    height: height * 0.35,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(width * 0.05),
-                      color: Colors.grey[300],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+
+
+        return Center(child: CircularProgressIndicator());
+        // return SizedBox(
+        //   height: height * 0.58,
+        //   child: GridView.builder(
+        //     padding: const EdgeInsets.all(8.0),
+        //     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        //       crossAxisCount: 2,
+        //       crossAxisSpacing: 10,
+        //       mainAxisSpacing: 10,
+        //       childAspectRatio: 0.71,
+        //     ),
+        //     itemCount: 1, // Simulating 4 shimmer cards while loading
+        //     itemBuilder: (context, index) {
+        //       return Card(
+        //         shape: RoundedRectangleBorder(
+        //           borderRadius: BorderRadius.circular(width * 0.05),
+        //         ),
+        //         child: Shimmer.fromColors(
+        //           baseColor: Colors.grey[300]!,
+        //           highlightColor: Colors.grey[100]!,
+        //           child: Container(
+        //             height: height * 0.35,
+        //             decoration: BoxDecoration(
+        //               borderRadius: BorderRadius.circular(width * 0.05),
+        //               color: Colors.grey[300],
+        //             ),
+        //           ),
+        //         ),
+        //       );
+        //     },
+        //   ),
+        // );
       } else if (controller.likedByUsers.value.isEmpty) {
         // Show 'No User Found' message if no users are found
         return SizedBox(

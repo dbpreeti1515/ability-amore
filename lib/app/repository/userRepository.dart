@@ -11,6 +11,51 @@ class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+
+  Future<void> updateIsOnCall(String userId, bool isOnCall) async {
+    try {
+      // Reference to the user document in Firestore
+      DocumentReference userRef = _firestore.collection('users').doc(userId);
+
+      // Update the 'isOnCall' field
+      await userRef.update({
+        'isOnCall': isOnCall,
+      });
+
+      print("User's isOnCall status updated to: $isOnCall");
+    } catch (e) {
+      print("Failed to update isOnCall: $e");
+    }
+  }
+
+  Future<bool> getIsOnCallStatusForCurrentUser() async {
+    try {
+      // Get the current user from FirebaseAuth
+      User? currentUser = _auth.currentUser;
+
+      // Check if the user is logged in
+      if (currentUser != null) {
+        // Fetch the user's document from Firestore
+        DocumentSnapshot userDoc = await _firestore.collection('users').doc(currentUser.uid).get();
+
+        // Check if the document exists
+        if (userDoc.exists) {
+          // Get the 'isOnCall' field value
+          bool isOnCall = userDoc.get('isOnCall') ?? false;  // Default to false if the field is null
+          return isOnCall;
+        } else {
+          print('User not found');
+          return false;
+        }
+      } else {
+        print('No current user logged in');
+        return false;
+      }
+    } catch (e) {
+      print('Failed to get isOnCall status: $e');
+      return false;
+    }
+  }
   Future<UserModel?> getCurrentUser() async {
     try {
       // Get the currently authenticated user's ID
@@ -139,9 +184,10 @@ class UserRepository {
         Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
         print(userData['uid']);
         print('Document ID: ${doc.id}');
-        print('-----------------------------------------');
         if (doc.id != currentUserId) { // Filter out current user manually
           userList.add(UserModel.fromMap(userData));
+          print('-----------------------------------------');
+
         }
       }
 
@@ -154,6 +200,9 @@ class UserRepository {
       }
       return userList; // Return an empty list in case of error
     } catch (e) {
+
+
+      print(StackTrace.fromString(e.toString()));
       MySnackBar.showError(message: 'Unexpected error: $e');
       return userList; // Return an empty list in case of error
     }

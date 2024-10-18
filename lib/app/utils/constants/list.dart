@@ -77,7 +77,7 @@ class CommonList {
   ];
 
   static List<CustomDropdownModel> heightType = [
-    CustomDropdownModel(text: 'CM'),
+    CustomDropdownModel(text: 'cm'),
     CustomDropdownModel(text: 'Feet'),
   ];
   static  List<Map<String, String>> hobbies = [

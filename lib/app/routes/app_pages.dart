@@ -289,7 +289,7 @@ class AppPages {
     ),
     // GetPage(
     //   name: _Paths.VEDIO_CALL_SCREEN,
-    //   page: () => const VedioCallScreenView(),
+    //   page: () => const CallAcceptDeclinePage(),
     //   binding: VedioCallScreenBinding(),
     // ),
     GetPage(

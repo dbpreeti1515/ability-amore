@@ -1,6 +1,5 @@
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
-import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 
@@ -34,7 +33,4 @@ class CongratsScreenController extends GetxController {
     currentUser.value = data['currentUser'];
 
   }
-
-
-
 }

@@ -73,7 +73,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                     )),
                 SizedBox(height: height * 0.025),
                 Obx(() => buildSlider(
-                      'Distance Range',
+                      'Distance Range In km',
                       controller.distanceRange.value,
                       10,
                       50,

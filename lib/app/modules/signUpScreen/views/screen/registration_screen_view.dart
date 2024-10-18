@@ -81,9 +81,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                       list: CommonList.genderList,
                       hint: 'Gender',
                       onSelected: (String value, IconData? icon) {
-
                         controller.selectedGender = value;
-
                       },
                     ),
                     SizedBox(height: height * 0.02),

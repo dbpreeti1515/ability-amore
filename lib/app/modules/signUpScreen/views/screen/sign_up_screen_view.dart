@@ -52,54 +52,69 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                         ),
                         SizedBox(height: height * 0.07),
                         IntlPhoneField(
-                          controller: controller.phoneController,
-                          decoration: InputDecoration(
-                            floatingLabelBehavior: FloatingLabelBehavior.never,
-                            hintText: "Enter Phone Number",
-                            hintStyle: GoogleFonts.lato(
-                              color: Colors.grey,
-                              fontSize: width * 0.033,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            border: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppColor.appColorPink,
-                                width: 1.0,
+                            controller: controller.phoneController,
+                            decoration: InputDecoration(
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.never,
+                              hintText: "Enter Phone Number",
+                              hintStyle: GoogleFonts.lato(
+                                color: Colors.grey,
+                                fontSize: width * 0.033,
+                                height: 0.05,
+                                fontWeight: FontWeight.w400,
                               ),
-                            ),
-                            disabledBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppColor.appColorPink,
-                                width: 1.0,
+                              border: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: AppColor.appColorPink,
+                                  width: 1.0,
+                                ),
                               ),
-                            ),
-                            enabledBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppColor.appColorPink,
-                                width: 1.0,
+                              disabledBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: AppColor.appColorPink,
+                                  width: 1.0,
+                                ),
                               ),
-                            ),
-                            focusedBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppColor.appColorPink,
-                                width: 1.0,
+                              enabledBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: AppColor.appColorPink,
+                                  width: 1.0,
+                                ),
                               ),
-                            ),
-                            errorBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: Colors.red,
-                                width: 1.0,
+                              focusedBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: AppColor.appColorPink,
+                                  width: 1.0,
+                                ),
                               ),
+                              errorBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: Colors.red,
+                                  width: 1.0,
+                                ),
+                              ),
+                              fillColor: Colors.transparent,
+                              filled: true,
+                              focusColor: Colors.black,
                             ),
-                            fillColor: Colors.transparent,
-                            filled: true,
-                            focusColor: Colors.black,
-                          ),
-                          initialCountryCode: 'IN',
-                          onChanged: (phone) {
-                            print(phone.completeNumber);
-                            controller.completePhoneNumber = phone.completeNumber;
-                          }),
+                            initialCountryCode: 'IN',
+                            style: GoogleFonts.lato(
+                              fontSize: width * 0.043,
+                              // Customize input text font size here
+                              color: Colors
+                                  .black, // Customize input text color if needed
+                            ),
+                            dropdownTextStyle: GoogleFonts.lato(
+                              fontSize: width * 0.04,
+                              // Customize country code font size
+                              color: Colors
+                                  .black, // Customize country code text color
+                            ),
+                            onChanged: (phone) {
+                              print(phone.completeNumber);
+                              controller.completePhoneNumber =
+                                  phone.completeNumber;
+                            }),
                         SizedBox(height: height * 0.0),
                         MyTextFeild(
                           controller: controller.emailController,
@@ -116,9 +131,9 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                         CustomButton(
                           text: 'Sign Up',
                           onPressed: () {
-
-                            if(controller.phoneController.text.isNotEmpty && controller.completePhoneNumber.isNotEmpty){
-                              if(formKey.currentState!.validate()){
+                            if (controller.phoneController.text.isNotEmpty &&
+                                controller.completePhoneNumber.isNotEmpty) {
+                              if (formKey.currentState!.validate()) {
                                 print(controller.completePhoneNumber);
                                 print(controller.phoneController.text);
                                 print(controller.emailController.text);
@@ -127,11 +142,10 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                                 // Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,
                                 //     arguments: 'Sign Up');
                               }
-                            }else{
-                              MySnackBar.showToast(message: 'Please enter phone number');
+                            } else {
+                              MySnackBar.showToast(
+                                  message: 'Please enter phone number');
                             }
-
-
 
                             // Get.toNamed(Routes.OTP_VERIFICATION_SCEEN,
                             //     arguments: 'Sign Up');
@@ -171,7 +185,6 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                         SizedBox(height: height * 0.03),
                         const SocialIconsWidget(),
                         SizedBox(height: height * 0.12),
-
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -181,7 +194,6 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                                 color: Colors.black,
                                 fontWeight: FontWeight.w800,
                                 fontSize: width * 0.035),
-
                             InkWell(
                               onTap: () {
                                 Get.toNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
@@ -203,18 +215,17 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
             )),
         Obx(() => controller.isLoading.value
             ? Container(
-          width: width,
-          height: height,
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: AppColor.appColorDartPink,
-              strokeWidth: width * 0.0025,
-            ),
-          ),
-        )
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.appColorDartPink,
+                    strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
             : const SizedBox()),
-
       ],
     );
   }

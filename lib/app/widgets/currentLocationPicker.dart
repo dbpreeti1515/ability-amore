@@ -97,60 +97,70 @@ class CurrentLocationPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-      width: width,
-      height: 50,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          bottom: BorderSide(
-            color: AppColor.appColorPink,
-            width: 1.1,
+    return InkWell(
+      onTap: ()async{
+        await _getCurrentLocation(); // Call the function to get the location and address
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+        width: width,
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: const Border(
+            bottom: BorderSide(
+              color: AppColor.appColorPink,
+              width: 1.1,
+            ),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              spreadRadius: 0,
+              blurRadius: 1,
+              offset: const Offset(0, 3), // changes position of shadow
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            spreadRadius: 0,
-            blurRadius: 1,
-            offset: const Offset(0, 3), // changes position of shadow
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Obx(() => isLoading.value
-              ? Center(
-            child: SizedBox(
-              width: width * 0.05,
-              height: width * 0.05,
-              child: const CircularProgressIndicator(
-                strokeWidth: 1.8,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Obx(() => isLoading.value
+                ? Center(
+              child: SizedBox(
+                width: width * 0.05,
+                height: width * 0.05,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 1.8,
+                ),
               ),
-            ),
-          )
-              : SizedBox(
-            width: width * 0.7,
-            child: MySubHeadingText(
-              text: hintText,
-              color: hintText == "Location" ? Colors.grey : Colors.black,
-              fontSize: width * 0.035,
-              fontWeight: FontWeight.w500,
-              textAlign: TextAlign.start,
-            ),
-          )),
-          IconButton(
-            onPressed: () async {
-              await _getCurrentLocation(); // Call the function to get the location and address
-            },
-            icon: Icon(
+            )
+                : SizedBox(
+              width: width * 0.7,
+              child: MySubHeadingText(
+                text: hintText,
+                color: hintText == "Location" ? Colors.grey : Colors.black,
+                fontSize: width * 0.035,
+                fontWeight: FontWeight.w500,
+                textAlign: TextAlign.start,
+              ),
+            )),
+
+            Icon(
               Icons.my_location,
               size: iconSize,
             ),
-          ),
-        ],
+            // IconButton(
+            //   onPressed: () async {
+            //     await _getCurrentLocation(); // Call the function to get the location and address
+            //   },
+            //   icon: Icon(
+            //     Icons.my_location,
+            //     size: iconSize,
+            //   ),
+            // ),
+          ],
+        ),
       ),
     );
   }

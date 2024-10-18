@@ -5,8 +5,7 @@ import 'package:ability_amore/app/widgets/user_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:shimmer/shimmer.dart'; // Add shimmer package for loading effect
-import 'package:cached_network_image/cached_network_image.dart';
+
 
 class SuperLikes extends GetView<MatchController> {
   const SuperLikes({super.key});
@@ -19,37 +18,39 @@ class SuperLikes extends GetView<MatchController> {
     return Obx(() {
       if (controller.isLoading.value) {
         // Show shimmer effect while data is loading
-        return SizedBox(
-          height: height * 0.58,
-          child: GridView.builder(
-            padding: const EdgeInsets.all(8.0),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 0.71,
-            ),
-            itemCount: 1, // Simulating 4 shimmer cards while loading
-            itemBuilder: (context, index) {
-              return Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(
-                    height: height * 0.35,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(width * 0.05),
-                      color: Colors.grey[300],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+        return Center(child: CircularProgressIndicator());
+
+        // return SizedBox(
+        //   height: height * 0.58,
+        //   child: GridView.builder(
+        //     padding: const EdgeInsets.all(8.0),
+        //     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        //       crossAxisCount: 2,
+        //       crossAxisSpacing: 10,
+        //       mainAxisSpacing: 10,
+        //       childAspectRatio: 0.71,
+        //     ),
+        //     itemCount: 1, // Simulating 4 shimmer cards while loading
+        //     itemBuilder: (context, index) {
+        //       return Card(
+        //         shape: RoundedRectangleBorder(
+        //           borderRadius: BorderRadius.circular(25),
+        //         ),
+        //         child: Shimmer.fromColors(
+        //           baseColor: Colors.grey[300]!,
+        //           highlightColor: Colors.grey[100]!,
+        //           child: Container(
+        //             height: height * 0.35,
+        //             decoration: BoxDecoration(
+        //               borderRadius: BorderRadius.circular(width * 0.05),
+        //               color: Colors.grey[300],
+        //             ),
+        //           ),
+        //         ),
+        //       );
+        //     },
+        //   ),
+        // );
       } else if (controller.superLikeByUsers.isEmpty) {
         // Show 'No User Found' message if no users are found
         return SizedBox(

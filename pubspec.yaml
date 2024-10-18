@@ -2,10 +2,10 @@ name: ability_amore
 version: 1.0.0+1
 publish_to: none
 description: A new Flutter project.
-environment: 
-#  sdk: '>=3.3.4 <4.0.0'
+environment:
+  #  sdk: '>=3.3.4 <4.0.0'
   sdk: ">=3.4.0 <4.0.0"
-dependencies: 
+dependencies:
   cupertino_icons: ^1.0.6
   google_fonts: ^6.2.1
   get: 4.6.6
@@ -44,14 +44,18 @@ dependencies:
   http:
   firebase_messaging: ^15.1.2
   app_settings: ^5.1.1
-
+  flutter_local_notifications: ^17.2.3
+  vibration: ^1.7.3
+  awesome_notifications: ^0.9.3+1
+  firebase_analytics:  # Check for the latest version
+  sound_mode: ^3.0.0
 
   flutter:
     sdk: flutter
 
-dev_dependencies: 
+dev_dependencies:
   flutter_lints: ^3.0.0
-  flutter_test: 
+  flutter_test:
     sdk: flutter
 
 flutter_icons:
@@ -60,7 +64,7 @@ flutter_icons:
   remove_alpha_ios: true
   image_path: "assets/icon/icon.png"
 
-flutter: 
+flutter:
   uses-material-design: true
 
   assets:
@@ -77,7 +81,8 @@ flutter:
     - assets/svg/icons/chatDetailScreen/
     - assets/icons/socialIcons/
     - assets/lottieFiles/
-#    - assets/svg/images
+    - assets/rington/
+  #    - assets/svg/images
 
   #--------------- LOCAL FONTS ------------------#
   fonts:

@@ -30,7 +30,7 @@ class CustomButton extends StatelessWidget {
           ),
           padding: EdgeInsets.symmetric(
               horizontal: horizontalPadding ?? width * 0.1,
-              vertical:verticalPadding?? heights * 0.04), // Padding inside the button
+              vertical:verticalPadding?? heights * 0.036), // Padding inside the button
         ),
         // child: Text(
         //   text,

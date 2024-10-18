@@ -89,20 +89,38 @@ class WebRtcManager {
       // Check if the call has ended
 
       // Check if call ended
-      if (data['callEnded'] == true) {
-        print('The other user has ended the call');
-        // await hangUp(remoteRenderer);
-        Navigator.pop(context);  // Navigate back when the call ends
-        // End the call on the current device
-      }
+      // if (data['callEnded'] == true) {
+      //   print('The other user has ended the call');
+      //   // await hangUp(remoteRenderer);
+      //   Navigator.pop(context);  // Navigate back when the call ends
+      //   // End the call on the current device
+      // }
       // Set remote description from answer if available
-      if (data['answer'] != null) {
-        RTCSessionDescription answer = RTCSessionDescription(
-          data['answer']['sdp'],
-          data['answer']['type'],
-        );
-        await peerConnection?.setRemoteDescription(answer);
+      if (peerConnection != null &&
+          peerConnection!.signalingState != RTCSignalingState.RTCSignalingStateClosed) {
+        if (data['answer'] != null) {
+          RTCSessionDescription answer = RTCSessionDescription(
+            data['answer']['sdp'],
+            data['answer']['type'],
+          );
+          try {
+            await peerConnection?.setRemoteDescription(answer);
+            print('Remote description set successfully');
+          } catch (e) {
+            print('Error setting remote description: $e');
+          }
+        }
+      } else {
+        print('Peer connection is closed or invalid, skipping remote description');
       }
+
+      // if (data['answer'] != null) {
+      //   RTCSessionDescription answer = RTCSessionDescription(
+      //     data['answer']['sdp'],
+      //     data['answer']['type'],
+      //   );
+      //   await peerConnection?.setRemoteDescription(answer);
+      // }
     });
 
     // Listen for callee ICE candidates
@@ -124,8 +142,6 @@ class WebRtcManager {
 
     return roomId!;
   }
-
-
 
   /// Join an existing room
   Future<void> joinRoom(String roomId, RTCVideoRenderer remoteRenderer,BuildContext context) async {
@@ -209,15 +225,15 @@ class WebRtcManager {
         // Check if the call has ended
 
         // Check if call ended
-        if (data['callEnded'] == true) {
-          print('The other user has ended the call');
-          // await hangUp(remoteRenderer);
-          Navigator.pop(context);  // Navigate back when the call ends
-
-
-
-          // End the call on the current device
-        }
+        // if (data['callEnded'] == true) {
+        //   print('The other user has ended the call');
+        //   // await hangUp(remoteRenderer);
+        //   Navigator.pop(context);  // Navigate back when the call ends
+        //
+        //
+        //
+        //   // End the call on the current device
+        // }
 
       });
 
@@ -231,6 +247,45 @@ class WebRtcManager {
   }
 
   /// Handle media opening for local and remote video streams
+  ///
+  ///
+  ///
+  // Future<void> openMicrophoneOnly(RTCVideoRenderer localRenderer) async {
+  //   // Get only the audio stream (microphone)
+  //   localStream = await navigator.mediaDevices.getUserMedia({
+  //     'audio': true,  // Enable only audio
+  //     'video': false, // Disable video
+  //   });
+  //
+  //   // Assign the local stream to the renderer
+  //   localRenderer.srcObject = localStream;
+  // }
+
+  Future<void> openMicrophoneOnly(
+      RTCVideoRenderer localVideo,
+      RTCVideoRenderer remoteVideo,
+      ) async {
+    try {
+      // Get user media (camera and microphone)
+
+      print("***************************************************************");
+      var stream = await navigator.mediaDevices.getUserMedia({
+        'video': false,
+        'audio': true,
+      });
+
+      // Set the local stream to local video renderer
+      localVideo.srcObject = stream;
+      localStream = stream;
+
+      remoteVideo.srcObject = null;
+      print("User media opened successfully.");
+    } catch (e) {
+      print("Error opening user media: $e");
+    }
+  }
+
+
   Future<void> openUserMedia(
       RTCVideoRenderer localVideo,
       RTCVideoRenderer remoteVideo,
@@ -253,6 +308,7 @@ class WebRtcManager {
       print("Error opening user media: $e");
     }
   }
+
   Future<void> hangUp(RTCVideoRenderer localVideo) async {
     // Stop local stream tracks
     List<MediaStreamTrack> tracks = localVideo.srcObject!.getTracks();

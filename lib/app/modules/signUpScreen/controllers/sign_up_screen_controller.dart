@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ability_amore/app/data/pushNotification.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/bio_screen_view.dart';
@@ -90,7 +91,6 @@ class SignUpScreenController extends GetxController {
           }
         }
       }
-
       hobbies.forEach((hobby) {
         print('Hobby Name: ${hobby['HobbiesName']}');
         print('Icon Link: ${hobby['url']}');
@@ -101,7 +101,6 @@ class SignUpScreenController extends GetxController {
       print('Error fetching hobbies data: $e');
     }
   }
-
   TextEditingController heightController = TextEditingController();
   var heightType = 'Feet'.obs;
   String doYouSmoke = '';
@@ -151,22 +150,32 @@ class SignUpScreenController extends GetxController {
 
   List<String> photoUrls = [];
   RxBool isPhotoUploading = false.obs;
-
   Future<List<String>> uploadProfilePhotos() async {
     isPhotoUploading.value = true;
     User? user = FirebaseAuth.instance.currentUser;
+
     try {
+      List<Future<String>> uploadTasks = [];
+
       for (var i = 0; i < imageList.length; i++) {
         XFile? imageFile = imageList[i].value;
         if (imageFile != null) {
           String fileName = "userProfilePhotos/${user!.uid}/profilePhoto_$i";
           Reference ref = FirebaseStorage.instance.ref().child(fileName);
+
+          // Create an upload task and add it to the list
           UploadTask uploadTask = ref.putFile(File(imageFile.path));
-          TaskSnapshot taskSnapshot = await uploadTask;
-          String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-          photoUrls.add(downloadUrl);
+
+          // Use then() to capture the download URL once the upload completes
+          uploadTasks.add(uploadTask.then((taskSnapshot) async {
+            return await taskSnapshot.ref.getDownloadURL();
+          }));
         }
       }
+
+      // Wait for all uploads to complete
+      photoUrls = await Future.wait(uploadTasks);
+
       isPhotoUploading.value = false;
       Get.to(BioScreenView());
     } catch (e) {
@@ -174,10 +183,40 @@ class SignUpScreenController extends GetxController {
       print("Error uploading photos: $e");
     }
 
+
     return photoUrls;
   }
 
+  // Future<List<String>> uploadProfilePhotos() async {
+  //   isPhotoUploading.value = true;
+  //   User? user = FirebaseAuth.instance.currentUser;
+  //   try {
+  //     for (var i = 0; i < imageList.length; i++) {
+  //       XFile? imageFile = imageList[i].value;
+  //       if (imageFile != null) {
+  //         String fileName = "userProfilePhotos/${user!.uid}/profilePhoto_$i";
+  //         Reference ref = FirebaseStorage.instance.ref().child(fileName);
+  //         UploadTask uploadTask = ref.putFile(File(imageFile.path));
+  //         TaskSnapshot taskSnapshot = await uploadTask;
+  //         String downloadUrl = await taskSnapshot.ref.getDownloadURL();
+  //         photoUrls.add(downloadUrl);
+  //       }
+  //     }
+  //     isPhotoUploading.value = false;
+  //     Get.to(BioScreenView());
+  //   } catch (e) {
+  //     isPhotoUploading.value = false;
+  //     print("Error uploading photos: $e");
+  //   }
+  //
+  //   return photoUrls;
+  // }
+
   Future<void> saveToFirestore() async {
+
+    String deviceToken = await NotificationServices().getDeviceToken();
+    print("________________________________________________________________________");
+    print(deviceToken);
     isLoading.value = true;
     try {
       User? user = FirebaseAuth.instance.currentUser;
@@ -228,6 +267,8 @@ class SignUpScreenController extends GetxController {
           profileComplete: isProfileComplete,
           whatAreYouSearchingFor: whatAreYouSearchingFor.value,
           whomToConnectWidth: whomToConnectWidth.value,
+          isOnCall: false,
+          fcmToken: deviceToken,
           disLikedUsers: [],
           likedBy: [],
           likedUsers: [],
@@ -262,17 +303,14 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
-
   @override
   void onInit() {
     super.onInit();
     print(fetchHobbies());
-
     for (int i = 0; i <= 5; i++) {
       imageList.add(Rx<XFile?>(null));
     }
   }
-
   //remove image
   void removeImage(int index) {
     imageList[index].value = null;
@@ -280,13 +318,98 @@ class SignUpScreenController extends GetxController {
 
   ImagePicker picker = ImagePicker();
   RxList<Rx<XFile?>> imageList = <Rx<XFile?>>[].obs;
+  bool _isImagePickerActive = false;
+  Future<void> pickMultipleImages() async {
+    // Check if image picker is already active
+    if (_isImagePickerActive) {
+      print("Image picker is already active.");
+      return; // Exit if already picking images
+    }
+    try {
+      _isImagePickerActive = true; // Set the flag to true
+      // Count how many images have already been selected (i.e., are not null)
+      int selectedImagesCount = imageList.where((element) => element.value != null).length;
 
-  Future<void> pickImage(int index) async {
-    final pickedImage = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedImage != null) {
-      imageList[index].value = XFile(pickedImage.path);
+      // Calculate how many more images can be selected
+      int remainingSlots = 6 - selectedImagesCount;
+
+      if (remainingSlots <= 0) {
+        print("You can only select a maximum of 6 images.");
+        return;
+      }
+
+      // Pick multiple images
+      final List<XFile>? pickedImages = await picker.pickMultiImage();
+      if (pickedImages != null && pickedImages.isNotEmpty) {
+        // Trim the selected images to the available remaining slots
+        List<XFile> imagesToAdd = pickedImages.take(remainingSlots).toList();
+
+        int index = 0;
+        // Fill the empty slots in imageList with the selected images
+        for (int i = 0; i < imageList.length; i++) {
+          if (imageList[i].value == null && index < imagesToAdd.length) {
+            imageList[i].value = imagesToAdd[index];
+            index++;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error picking images: $e");
+    } finally {
+      _isImagePickerActive = false; // Reset the flag after image picking is done
     }
   }
+
+  // Future<void> pickMultipleImages() async {
+  //   // Check if image picker is already active
+  //   if (_isImagePickerActive) {
+  //     print("Image picker is already active.");
+  //     return; // Exit if already picking images
+  //   }
+  //
+  //   try {
+  //     _isImagePickerActive = true; // Set the flag to true
+  //
+  //     // Count how many images have already been selected (i.e., are not null)
+  //     int selectedImagesCount = imageList.where((element) => element.value != null).length;
+  //
+  //     // Calculate how many more images can be selected
+  //     int remainingSlots = 6 - selectedImagesCount;
+  //
+  //     if (remainingSlots <= 0) {
+  //       print("You can only select a maximum of 6 images.");
+  //       MySnackBar.showToast(message: "You can only select a maximum of 6 images");
+  //       return;
+  //     }
+  //
+  //     // Pick multiple images with the limit of remaining slots
+  //     final List<XFile>? pickedImages = await picker.pickMultiImage();
+  //
+  //     if (pickedImages != null && pickedImages.isNotEmpty) {
+  //       // If the user picks more than the allowed number of remaining slots, restrict it
+  //       if (pickedImages.length > remainingSlots) {
+  //         print("You can only select $remainingSlots more images.");
+  //         MySnackBar.showToast(message: "You can only select $remainingSlots more images");
+  //         return;
+  //       }
+  //
+  //       // Add the selected images to the list
+  //       int index = 0;
+  //       for (int i = 0; i < imageList.length; i++) {
+  //         if (imageList[i].value == null && index < pickedImages.length) {
+  //           imageList[i].value = pickedImages[index];
+  //           index++;
+  //         }
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error picking images: $e");
+  //   } finally {
+  //     _isImagePickerActive = false; // Reset the flag after image picking is done
+  //   }
+  // }
+
+
 
   void changeSelectedItems(
     var selectedItems,
