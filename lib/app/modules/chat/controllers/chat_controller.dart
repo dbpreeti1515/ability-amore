@@ -17,8 +17,7 @@ class ChatController extends GetxController {
       try {
         newConnectionList.clear();
         for (String matchedUserId in matchesList) {
-          UserModel? matchedUser =
-              await UserRepository().getUserById(matchedUserId);
+          UserModel? matchedUser = await UserRepository().getUserById(matchedUserId);
           if (matchedUser != null) {
             newConnectionList.value.add(matchedUser);
           }

@@ -1,5 +1,6 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 
 class CustomDropdownModel {
@@ -17,12 +18,14 @@ class CustomeDropDownWidget extends StatefulWidget {
   final Function(String, IconData?) onSelected;
   final String hint;
   final IconData? downIcon;
+  bool isGrey;
 
-  const CustomeDropDownWidget(
+  CustomeDropDownWidget(
       {super.key,
       this.downIcon,
       required this.list,
       required this.onSelected,
+      this.isGrey = false,
       required this.hint});
 
   @override
@@ -39,6 +42,15 @@ class _CustomeDropDownWidgetState extends State<CustomeDropDownWidget> {
   void initState() {
     super.initState();
     selectedOption = widget.hint;
+    isGrey = widget.isGrey;
+    if (selectedOption == 'Gender' ||
+        selectedOption == 'Pronouns' ||
+        selectedOption == 'Religion' ||
+        selectedOption == 'Smoking...' ||
+        selectedOption == 'Alcohol...' ||
+        selectedOption == 'Exercise...' || selectedOption == 'Select your disability type') {
+      isGrey = false;
+    }
   }
 
   @override
@@ -224,7 +236,10 @@ class _CustomeDropDownForHeightWidgetState
                             size: width * 0.055,
                           ),
                         ),
-                      MySubHeadingText(text: e.text,color: Colors.black,),
+                      MySubHeadingText(
+                        text: e.text,
+                        color: Colors.black,
+                      ),
                       // Text(e.text),
                     ],
                   ),
@@ -238,27 +253,34 @@ class _CustomeDropDownForHeightWidgetState
             // Add additional decoration or styling as needed
             ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Row(
-              children: [
-                if (selectedIcon != null)
+            Container(
+              // color: Colors.green,
+              child: Row(
+                children: [
+                  if (selectedIcon != null)
+                    Padding(
+                      padding: EdgeInsets.only(right: width * 0.025),
+                      child: Icon(
+                        selectedIcon,
+                        size: width * 0.055,
+                      ),
+                    ),
                   Padding(
-                    padding: EdgeInsets.only(right: width * 0.025),
-                    child: Icon(
-                      selectedIcon,
-                      size: width * 0.055,
+                    padding: EdgeInsets.only(bottom: height * 0.005),
+                    child: MySubHeadingText(
+                      text: selectedOption,
+                      color: isGrey ? Colors.black : Colors.black,
+                      fontSize: width * 0.038,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                MySubHeadingText(text: selectedOption,color: isGrey ? Colors.black : Colors.black,),
-                // Text(
-                //   selectedOption,
-                //   style: TextStyle(
-                //     color: isGrey ? Colors.black : Colors.black,
-                //     fontSize: width * 0.04,
-                //   ),
-                // ),
-              ],
+                ],
+              ),
+            ),
+            SizedBox(
+              width: width * 0.01,
             ),
             Icon(
               widget.downIcon == null

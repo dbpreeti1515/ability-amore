@@ -125,10 +125,6 @@ class SignUpScreenController extends GetxController {
     minAgeRange.value = min;
     maxAgeRange.value = max;
   }
-
-
-
-
   var minAgeRange = 25.0.obs;
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
@@ -150,13 +146,15 @@ class SignUpScreenController extends GetxController {
 
   List<String> photoUrls = [];
   RxBool isPhotoUploading = false.obs;
+
+
+
   Future<List<String>> uploadProfilePhotos() async {
     isPhotoUploading.value = true;
     User? user = FirebaseAuth.instance.currentUser;
 
     try {
       List<Future<String>> uploadTasks = [];
-
       for (var i = 0; i < imageList.length; i++) {
         XFile? imageFile = imageList[i].value;
         if (imageFile != null) {

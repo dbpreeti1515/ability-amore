@@ -2,7 +2,6 @@ import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_scree
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
-import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'personality_tags_screen_view.dart';

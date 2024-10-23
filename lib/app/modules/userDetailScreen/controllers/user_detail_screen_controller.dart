@@ -11,6 +11,7 @@ class UserDetailScreenController extends GetxController {
   void setCurrentPage(int index) {
     imagePage.value = index;
   }
+  RxBool isLoading = false.obs;
   Rx<UserModel?> currentUserData = Rx<UserModel?>(null);
   RxString from = ''.obs;
 

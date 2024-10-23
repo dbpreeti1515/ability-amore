@@ -10,52 +10,151 @@ class ChatRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-
+  // Future<ChatRoomModel?> createChatRoom(String secondUserId) async {
+  //   try {
+  //     User? currentUser = FirebaseAuth.instance.currentUser;
+  //     if (currentUser == null) {
+  //       throw Exception('No current user found.');
+  //     }
+  //     String currentUserId = currentUser.uid;
+  //     print('_________________***************** Current User: $currentUserId');
+  //     print('_________________***************** Second User: $secondUserId');
+  //
+  //     // Query for chat rooms containing either currentUserId or secondUserId
+  //     QuerySnapshot chatRoomSnapshot = await FirebaseFirestore.instance
+  //         .collection('chatRooms')
+  //         .where('participants', arrayContains: {'userId': currentUserId})
+  //         .get();
+  //
+  //     print('_________________***************** Chat Room Query Complete');
+  //
+  //     // Loop through the chat rooms and check if second user exists in the participants
+  //     for (var doc in chatRoomSnapshot.docs) {
+  //       var participants = doc['participants'] as List<dynamic>;
+  //
+  //       print('_________________***************** Checking participants...');
+  //
+  //       // Check if both currentUserId and secondUserId exist in the participants list
+  //       bool currentUserExists = participants.any((participant) => participant['userId'] == currentUserId);
+  //       bool secondUserExists = participants.any((participant) => participant['userId'] == secondUserId);
+  //
+  //       print('Current user exists: $currentUserExists');
+  //       print('Second user exists: $secondUserExists');
+  //
+  //       if (currentUserExists && secondUserExists) {
+  //         print('_________________***************** Existing Chat Room Found');
+  //         ChatRoomModel existingChatRoom = ChatRoomModel.fromMap(doc.data() as Map<String, dynamic>);
+  //         return existingChatRoom;
+  //       }
+  //     }
+  //
+  //     print('_________________***************** No Chat Room Found, Creating New One');
+  //
+  //     // If no chat room exists, create a new one
+  //     DocumentReference docRef = FirebaseFirestore.instance.collection('chatRooms').doc();
+  //     String chatRoomId = docRef.id;
+  //
+  //     ChatRoomModel chatRoom = ChatRoomModel(
+  //       chatRoomId: chatRoomId,
+  //       lastMessage: LastMessage(
+  //         createdAt: DateTime.now().toIso8601String(),
+  //         message: 'No Messages yet',
+  //         senderID: '',
+  //       ),
+  //       participants: [
+  //         Participant(isUserBlock: false, userId: currentUserId),
+  //         Participant(isUserBlock: false, userId: secondUserId),
+  //       ],
+  //     );
+  //
+  //     print('_________________***************** Saving New Chat Room to Firestore');
+  //
+  //     // Save the new chat room to Firestore
+  //     await docRef.set(chatRoom.toMap());
+  //
+  //     // Update users with new chat room
+  //     await FirebaseFirestore.instance.collection('users').doc(currentUserId).update({
+  //       'chatRoomsIdList': FieldValue.arrayUnion([chatRoomId])
+  //     });
+  //
+  //     await FirebaseFirestore.instance.collection('users').doc(secondUserId).update({
+  //       'chatRoomsIdList': FieldValue.arrayUnion([chatRoomId])
+  //     });
+  //
+  //     print('_________________***************** Chat Room Added to Users');
+  //
+  //     return chatRoom;
+  //   } catch (e) {
+  //     print('Error creating chat room: $e');
+  //     return null;
+  //   }
+  // }
   Future<ChatRoomModel?> createChatRoom(String secondUserId) async {
     try {
       User? currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser == null) {
         throw Exception('No current user found.');
       }
-      String currentUserId = currentUser.uid;
-      print('_________________***************** Current User: $currentUserId');
-      print('_________________***************** Second User: $secondUserId');
 
-      // Query for chat rooms containing either currentUserId or secondUserId
-      QuerySnapshot chatRoomSnapshot = await FirebaseFirestore.instance
-          .collection('chatRooms')
-          .where('participants', arrayContains: {'userId': currentUserId})
+      String currentUserId = currentUser.uid;
+
+      // Step 1: Fetch current user's chatRoomsIdList
+      DocumentSnapshot currentUserDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUserId)
           .get();
 
-      print('_________________***************** Chat Room Query Complete');
+      List<String> currentUserChatRooms =
+          List<String>.from(currentUserDoc['chatRoomsIdList'] ?? []);
 
-      // Loop through the chat rooms and check if second user exists in the participants
-      for (var doc in chatRoomSnapshot.docs) {
-        var participants = doc['participants'] as List<dynamic>;
+      // Step 2: Check each chat room to see if both users are participants
+      for (String chatRoomId in currentUserChatRooms) {
+        DocumentSnapshot chatRoomDoc = await FirebaseFirestore.instance
+            .collection('chatRooms')
+            .doc(chatRoomId)
+            .get();
 
-        print('_________________***************** Checking participants...');
+        if (chatRoomDoc.exists) {
+          Map<String, dynamic> chatRoomData =
+              chatRoomDoc.data() as Map<String, dynamic>;
+          List<Map<String, dynamic>> participants =
+              List<Map<String, dynamic>>.from(chatRoomData['participants']);
 
-        // Check if both currentUserId and secondUserId exist in the participants list
-        bool currentUserExists = participants.any((participant) => participant['userId'] == currentUserId);
-        bool secondUserExists = participants.any((participant) => participant['userId'] == secondUserId);
+          bool isSecondUserInRoom = participants
+              .any((participant) => participant['userId'] == secondUserId);
+          bool isCurrentUserInRoom = participants
+              .any((participant) => participant['userId'] == currentUserId);
 
-        print('Current user exists: $currentUserExists');
-        print('Second user exists: $secondUserExists');
+          // If both users are in the room, return the existing chat room
+          if (isSecondUserInRoom && isCurrentUserInRoom) {
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(currentUserId)
+                .update({
+              'matchedUserList': FieldValue.arrayRemove([secondUserId])
+            });
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(secondUserId)
+                .update({
+              'matchedUserList': FieldValue.arrayRemove([currentUserId])
+            });
 
-        if (currentUserExists && secondUserExists) {
-          print('_________________***************** Existing Chat Room Found');
-          ChatRoomModel existingChatRoom = ChatRoomModel.fromMap(doc.data() as Map<String, dynamic>);
-          return existingChatRoom;
+            return ChatRoomModel.fromMap(chatRoomData);
+          }
         }
       }
 
-      print('_________________***************** No Chat Room Found, Creating New One');
 
-      // If no chat room exists, create a new one
-      DocumentReference docRef = FirebaseFirestore.instance.collection('chatRooms').doc();
+
+      print("+++++++++++++++++++++++++++++++++Chat room created");
+
+      // Step 3: If no chat room exists, create a new chat room
+      DocumentReference docRef =
+          FirebaseFirestore.instance.collection('chatRooms').doc();
       String chatRoomId = docRef.id;
 
-      ChatRoomModel chatRoom = ChatRoomModel(
+      ChatRoomModel newChatRoom = ChatRoomModel(
         chatRoomId: chatRoomId,
         lastMessage: LastMessage(
           createdAt: DateTime.now().toIso8601String(),
@@ -68,32 +167,44 @@ class ChatRepository {
         ],
       );
 
-      print('_________________***************** Saving New Chat Room to Firestore');
+      await docRef.set(newChatRoom.toMap());
 
-      // Save the new chat room to Firestore
-      await docRef.set(chatRoom.toMap());
-
-      // Update users with new chat room
-      await FirebaseFirestore.instance.collection('users').doc(currentUserId).update({
+      // Step 4: Update both users' chatRoomsIdList
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUserId)
+          .update({
         'chatRoomsIdList': FieldValue.arrayUnion([chatRoomId])
       });
 
-      await FirebaseFirestore.instance.collection('users').doc(secondUserId).update({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(secondUserId)
+          .update({
         'chatRoomsIdList': FieldValue.arrayUnion([chatRoomId])
       });
 
-      print('_________________***************** Chat Room Added to Users');
+      // Step 5: Remove the users from each other's matchedUserList
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUserId)
+          .update({
+        'matchedUserList': FieldValue.arrayRemove([secondUserId])
+      });
 
-      return chatRoom;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(secondUserId)
+          .update({
+        'matchedUserList': FieldValue.arrayRemove([currentUserId])
+      });
+
+      return newChatRoom;
     } catch (e) {
       print('Error creating chat room: $e');
       return null;
     }
   }
-
-
-
-
 
   // Future<ChatRoomModel?> createChatRoom(String secondUserId) async {
   //   try {
@@ -102,7 +213,8 @@ class ChatRepository {
   //       throw Exception('No current user found.');
   //     }
   //     String currentUserId = currentUser.uid;
-  //     print('(((((((((((((((((((((((((((((((((((((object)))))))))))))))))))))))))))))))))))))');
+  //     print(
+  //         '(((((((((((((((((((((((((((((((((((((object)))))))))))))))))))))))))))))))))))))');
   //
   //     // Check if a chat room already exists between these two users
   //     QuerySnapshot chatRoomSnapshot = await FirebaseFirestore.instance
@@ -110,19 +222,16 @@ class ChatRepository {
   //         .where('participants', arrayContainsAny: [
   //       {'userId': currentUserId},
   //       {'userId': secondUserId},
-  //     ])
-  //         .get();
+  //     ]).get();
   //
   //     // If a chat room exists, return the existing chat room
   //     if (chatRoomSnapshot.docs.isNotEmpty) {
   //       // Assuming the first result is the chat room between the two users
   //       DocumentSnapshot existingChatRoomDoc = chatRoomSnapshot.docs.first;
-  //       ChatRoomModel existingChatRoom =
-  //       ChatRoomModel.fromMap(existingChatRoomDoc.data() as Map<String, dynamic>);
+  //       ChatRoomModel existingChatRoom = ChatRoomModel.fromMap(
+  //           existingChatRoomDoc.data() as Map<String, dynamic>);
   //       return existingChatRoom;
   //     }
-  //
-  //
   //
   //     // Create a new chat room if no chat room exists
   //     DocumentReference docRef =
@@ -158,11 +267,17 @@ class ChatRepository {
   //         .update({
   //       'chatRoomsIdList': FieldValue.arrayUnion([chatRoomId])
   //     });
-  //     await FirebaseFirestore.instance.collection('users').doc(currentUserId).update({
+  //     await FirebaseFirestore.instance
+  //         .collection('users')
+  //         .doc(currentUserId)
+  //         .update({
   //       'matchedUserList': FieldValue.arrayRemove([secondUserId])
   //     });
   //
-  //     await FirebaseFirestore.instance.collection('users').doc(secondUserId).update({
+  //     await FirebaseFirestore.instance
+  //         .collection('users')
+  //         .doc(secondUserId)
+  //         .update({
   //       'matchedUserList': FieldValue.arrayRemove([currentUserId])
   //     });
   //
@@ -216,7 +331,7 @@ class ChatRepository {
   Future<void> sendMessage({
     required String chatRoomId,
     required String textMessage,
-    File? imageFilePath,  // Optional file attachment
+    File? imageFilePath, // Optional file attachment
     String? audioFilePath,
     String? audioDuration,
     required MessageType messageType,
@@ -236,7 +351,7 @@ class ChatRepository {
           .get();
       List<dynamic> participants = chatRoomSnapshot['participants'];
       List<String> participantIds =
-      participants.map((p) => p['userId'].toString()).toList();
+          participants.map((p) => p['userId'].toString()).toList();
 
       Map<String, bool> isSeenBy = {
         for (String id in participantIds) id: false
@@ -249,7 +364,7 @@ class ChatRepository {
           .doc(); // Auto-generate message ID
 
       // Create the messagep
-      print( audioDuration);
+      print(audioDuration);
       print('{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{');
       MessageModel message = MessageModel(
         messageId: messageRef.id,
@@ -257,9 +372,10 @@ class ChatRepository {
         message: textMessage,
         senderID: currentUserId,
         isSeenBy: isSeenBy,
-        attachmentUrl: '',  // Set if there's a file
+        attachmentUrl: '',
+        // Set if there's a file
         audioUrl: '',
-        audioDuration: audioDuration??'',
+        audioDuration: audioDuration ?? '',
         messageType: messageType,
       );
 
@@ -270,8 +386,8 @@ class ChatRepository {
         String lastMessage = textMessage.isNotEmpty
             ? textMessage
             : (imageFilePath != null
-            ? 'Sent a file'
-            : (audioFilePath != null ? 'Sent a voice message' : ''));
+                ? 'Sent a file'
+                : (audioFilePath != null ? 'Sent a voice message' : ''));
 
         transaction.update(
             FirebaseFirestore.instance.collection('chatRooms').doc(chatRoomId),
@@ -286,10 +402,8 @@ class ChatRepository {
             });
       });
 
-
       if (messageType == MessageType.audio && audioFilePath != null) {
         // Upload the audio file
-
 
         File audioFile = File(audioFilePath);
         String fileName = audioFile.path.split('/').last;
@@ -340,12 +454,12 @@ class ChatRepository {
         print('File uploaded and message updated successfully.');
       }
 
-
       print('Message sent successfully.');
     } catch (e) {
       print('Error sending message: $e');
     }
   }
+
   // Future<void> sendMessage(String chatRoomId, String messageText) async {
   //   try {
   //     User? currentUser = FirebaseAuth.instance.currentUser;
@@ -474,11 +588,10 @@ class ChatRepository {
       print('Error updating last message: $e');
     }
   }
+
   Stream<List<String>> getMatchedUserListStream() {
     String? currentUserId = _auth.currentUser?.uid;
     List<String> previousList = [];
-
-
     return FirebaseFirestore.instance
         .collection('users')
         .doc(currentUserId)
@@ -488,9 +601,8 @@ class ChatRepository {
       if (snapshot.exists && snapshot.data() != null) {
         final data = snapshot.data() as Map<String, dynamic>;
         if (data.containsKey('matchedUserList')) {
-          final currentList = List<String>.from(data['matchedUserList'] as List<dynamic>);
-
-          // Return the current list only if it's different from the previous list
+          final currentList =
+              List<String>.from(data['matchedUserList'] as List<dynamic>);
           if (currentList.toString() != previousList.toString()) {
             previousList = currentList;
             return currentList;
@@ -618,6 +730,7 @@ class ChatRepository {
             .map((doc) => MessageModel.fromMap(doc.data()))
             .toList());
   }
+
   // Stream<List<ChatRoomModel>> streamChatRoomsForCurrentUser() {
   //   try {
   //     User? currentUser = _auth.currentUser;
@@ -658,7 +771,6 @@ class ChatRepository {
   //     return Stream.value([]);
   //   }
   // }
-
 
   Stream<List<ChatRoomModel>> streamChatRoomsForCurrentUser() {
     try {

@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/modules/profile/views/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,7 +19,7 @@ class NavigationContoller extends GetxController {
   late PageController pageController;
 
   @override
-  void onInit() {
+  void onInit() async{
     selectedIndex.value = preferredIndex ?? 0;
     pageController = PageController(initialPage: selectedIndex.value);
     super.onInit();

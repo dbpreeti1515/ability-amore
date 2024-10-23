@@ -7,7 +7,7 @@ import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:shimmer/shimmer.dart'; // Import shimmer package
+import 'package:shimmer/shimmer.dart';
 
 class ProfileImage extends GetView<UserDetailScreenController> {
   const ProfileImage({super.key, required this.imagePath,required this.index});
@@ -49,6 +49,7 @@ class ProfileImage extends GetView<UserDetailScreenController> {
             ),
           ),
         ),
+
 
         // Align the chat icon to the bottom-right
         Positioned(

@@ -1,8 +1,11 @@
+import 'package:ability_amore/app/commanModels/commanMethods.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
+import 'package:ability_amore/app/modules/userDetailScreen/widget/otherImage.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
+import 'package:ability_amore/app/widgets/commanProfileView/common_Profile_view.dart';
 import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +17,12 @@ import '../../../utils/constants/app_text.dart';
 import '../../../utils/constants/application_colors.dart';
 import '../../../utils/size/size_utils.dart';
 import '../controllers/profile_controller.dart';
+
 class ProfileScreen extends StatelessWidget {
   final ProfileController controller = Get.put(ProfileController());
-   ProfileScreen({super.key});
+
+  ProfileScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -31,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         leadingWidth: width * 0.3,
         leading: InkWell(
-          onTap: (){
+          onTap: () {
             Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
           },
           child: Container(
@@ -43,7 +49,8 @@ class ProfileScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(
                 horizontal: width * 0.035, vertical: height * 0.001),
             decoration: BoxDecoration(
-                color: AppColor.yellow, borderRadius: BorderRadius.circular(15)),
+                color: AppColor.yellow,
+                borderRadius: BorderRadius.circular(15)),
             child: Center(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -75,9 +82,11 @@ class ProfileScreen extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
         actions: [
-          IconButton(onPressed: (){
-            Get.toNamed(Routes.SETTING_SCRREN);
-          }, icon: SvgPicture.asset(AppSvg.setting)),
+          IconButton(
+              onPressed: () {
+                Get.toNamed(Routes.SETTING_SCRREN);
+              },
+              icon: SvgPicture.asset(AppSvg.setting)),
 
           // CustomImageView(
           //   imagePath: AppSvg.setting,
@@ -85,29 +94,29 @@ class ProfileScreen extends StatelessWidget {
           // ),
         ],
       ),
-      body: Obx(()=>SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: width * 0.04, vertical: height * 0.01),
-          child: Column(
-            children: [
-              if(controller.isProfileCard.value)
-                InkWell(
-                  onTap: (){  Get.toNamed(Routes.EDIT_PROFILE_SCREEN);},
-                    child: _buildProfileCompletion()),
-              _buildProfileCard(),
-            ],
-          ),
-        ),
-      )),
+      body: Obx(() => SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.04, vertical: height * 0.01),
+              child: Column(
+                children: [
+                  CommanProfileView(
+                    currentUserData: controller.currentUserData.value!,
+                    isAllowComment: false,
+                  )
+                  // _buildProfileCard(),
+                ],
+              ),
+            ),
+          )),
       floatingActionButton: Container(
         margin: EdgeInsets.only(right: width * 0.02),
         width: width * 0.11, // Specify the desired width
         height: height * 0.07, // Specify the desired height
         child: FloatingActionButton(
           shape: const CircleBorder(),
-          onPressed: (){
-            Get.toNamed(Routes.EDIT_PROFILE_SCREEN);
+          onPressed: () {
+            Get.toNamed(Routes.EDIT_PROFILE_SCREEN, arguments: controller.currentUserData.value);
           },
           backgroundColor: AppColor.darkblue,
           child: CustomImageView(
@@ -118,6 +127,7 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildProfileCompletion() {
     final height = MediaQuery.sizeOf(Get.context!).height;
     final width = MediaQuery.sizeOf(Get.context!).width;
@@ -222,11 +232,11 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       Text(
                         '${controller.profilePercentage.value}%',
-                        style: theme.textTheme.headlineSmall!.copyWith(color: Colors.white),
+                        style: theme.textTheme.headlineSmall!
+                            .copyWith(color: Colors.white),
                       )
                     ],
                   ),
-
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -235,17 +245,19 @@ class ProfileScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Text(
                           'Complete your profile',
-                          style: theme.textTheme.titleLarge!
-                              .copyWith(color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                         // height: height* 0.0021
+                          style: theme.textTheme.titleLarge!.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            // height: height* 0.0021
                           ),
-
                         ),
                       ),
                       SizedBox(
                           width: width * 0.6,
-                           child: Text('Complete your profile to experience the best dating experience and better matches!', style: theme.textTheme.labelSmall!.copyWith(color: Colors.white),
+                          child: Text(
+                            'Complete your profile to experience the best dating experience and better matches!',
+                            style: theme.textTheme.labelSmall!
+                                .copyWith(color: Colors.white),
                             maxLines: 2,
                           ))
                     ],
@@ -257,8 +269,11 @@ class ProfileScreen extends StatelessWidget {
               // top: height * 0.0,
               right: width * 0.0015,
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white,size: 22,),
-
+                icon: const Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 22,
+                ),
                 onPressed: () {
                   controller.isProfileCard.value = false;
                 },
@@ -274,70 +289,141 @@ class ProfileScreen extends StatelessWidget {
     final height = MediaQuery.sizeOf(Get.context!).height;
     final width = MediaQuery.sizeOf(Get.context!).width;
     return Container(
-      margin: EdgeInsets.only(top: height* 0.02 ),
-      child:  Column(
+      margin: EdgeInsets.only(top: height * 0.02),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  'assets/images/commentUser.png',
-                  height: height* 0.6,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+        children: [
+          Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                controller.currentUserData.value!.profilePhotoUrls[0],
+                height: height * 0.6,
+                width: double.infinity,
+                fit: BoxFit.cover,
               ),
             ),
-            SizedBox(height: height*0.01,),
+          ),
+          SizedBox(
+            height: height * 0.01,
+          ),
 
+          SizedBox(height: height * 0.02),
+          VolumeText(
+            text: controller.currentUserData.value!.name,
+            holeText:
+                '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height}, ${controller.currentUserData.value!.location}',
+          ),
+          SizedBox(height: height * 0.012),
+          // const InfoRow(
+          //   imagePath: AppSvg.male,
+          //   info: 'Man (he/him)',
+          // ),
+          InfoRow(
+            imagePath: getGenderIcon(controller.currentUserData.value!.gender),
 
-            SizedBox(height: height * 0.02),
-             VolumeText(
-              text: 'Brett Schiller, 28',
-              holeText: '',
-            ),
-            SizedBox(height: height * 0.012),
-            const InfoRow(
-              imagePath: AppSvg.male,
-              info: 'Man (he/him)',
-            ),
-            SizedBox(height: height * 0.01),
-            const InfoRow(
-              imagePath: AppSvg.scale,
-              info: '153 cm',
-            ),
-            SizedBox(height: height * 0.01),
-            const InfoRow(
-              imagePath: AppSvg.house,
-              info: 'Lives in London',
-            ),
-            SizedBox(height: height * 0.02),
-            const DIviderWidget(),
-            SizedBox(height: height * 0.015),
-             VolumeText(
-              text: 'About Bio',
-              holeText: '',
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              'Living life one pose at a time. As a model, I\'ve traveled the world and met incredible people. Excited to connect with more like-minded souls.',
-              style: theme.textTheme.titleLarge!
-                  .copyWith(fontWeight: FontWeight.w400),
-            ),
-            SizedBox(height: height * 0.02),
-            const DIviderWidget(),
-            SizedBox(height: height * 0.02),
-             VolumeText(
-              text: 'Relationship Goals',
-              holeText: '',
-            ),
-            SizedBox(height: height * 0.02),
-            const CommonTagWidget(text: 'Long-term Relationship',image: 'assets/svg/icons/long_term.svg',),
-            SizedBox(height: height * 0.02),
-          ],
-        ),
+            info:
+                '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
+            //info: 'Woman (she/her)',
+          ),
+          SizedBox(height: height * 0.01),
+          InfoRow(
+            imagePath: AppSvg.scale,
+            info: controller.currentUserData.value!.height.toString(),
+          ),
+          SizedBox(height: height * 0.01),
+          InfoRow(
+            imagePath: AppSvg.house,
+            info: controller.currentUserData.value!.location!,
+          ),
+          SizedBox(height: height * 0.02),
+          const DIviderWidget(),
+          SizedBox(height: height * 0.015),
+          VolumeText(
+            text: 'About Bio',
+            holeText: controller.currentUserData.value!.whoAreYou,
+          ),
+          const SizedBox(height: 8.0),
+          Text(
+            controller.currentUserData.value!.whoAreYou,
+            style: theme.textTheme.titleLarge!
+                .copyWith(fontWeight: FontWeight.w400),
+          ),
+          SizedBox(height: height * 0.02),
+          const DIviderWidget(),
+          SizedBox(height: height * 0.02),
+          VolumeText(
+            text: 'Relationship Goals',
+            holeText: controller.currentUserData.value!.whatAreYouSearchingFor,
+          ),
+
+          SizedBox(height: height * 0.02),
+          CommonTagWidget(
+              text: controller.currentUserData.value!.whatAreYouSearchingFor),
+          SizedBox(height: height * 0.02),
+          VolumeText(
+            text: 'Religion',
+            holeText: controller.currentUserData.value!.religion,
+          ),
+          SizedBox(height: height * 0.02),
+          CommonTagWidget(text: controller.currentUserData.value!.religion),
+          const DIviderWidget(),
+          SizedBox(height: height * 0.03),
+          // OtherImage(
+          //     height: height, controller: controller, width: width),
+          SizedBox(height: height * 0.02),
+          const DIviderWidget(),
+          SizedBox(height: height * 0.03),
+          VolumeText(
+            text: 'Hobbies & Interests',
+            holeText: controller.currentUserData.value!.hobbies!
+                .map((hobby) => hobby['HobbiesName']) // Extract the hobby name
+                .join(', '),
+          ),
+          SizedBox(height: height * 0.02),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.start,
+            runSpacing: height * 0.005,
+            children: [
+              for (var item in controller.currentUserData.value!.hobbies!)
+                CommonTagWidget(
+                  text: item['HobbiesName']!,
+                  image: item['url'],
+                ),
+            ],
+          ),
+          SizedBox(height: height * 0.02),
+          const DIviderWidget(),
+          SizedBox(height: height * 0.02),
+          VolumeText(
+            text: 'Lifestyle',
+            holeText:
+                '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
+          ),
+          SizedBox(height: height * 0.02),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.start,
+            runSpacing: height * 0.005,
+            children: [
+              // for (var item in CommonList.lifeStyle)
+              CommonTagWidget(
+                text: controller.currentUserData.value!.doYouDrinkAlcohol!,
+              ),
+              CommonTagWidget(
+                text: controller.currentUserData.value!.doYouSmoke!,
+              ),
+              CommonTagWidget(
+                text: controller.currentUserData.value!.doYouExercise!,
+              ),
+            ],
+          ),
+          SizedBox(height: height * 0.02),
+        ],
+      ),
     );
   }
 
@@ -445,7 +531,8 @@ class ProfileContent extends StatelessWidget {
           Center(
             child: Text(
               name,
-              style: const TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+              style:
+                  const TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 16.0),

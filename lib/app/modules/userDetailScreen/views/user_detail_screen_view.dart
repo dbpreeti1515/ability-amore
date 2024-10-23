@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/commanModels/commanMethods.dart';
 import 'package:ability_amore/app/modules/NewconnectionScreen/controllers/newconnection_screen_controller.dart';
 import 'package:ability_amore/app/modules/chat/controllers/chat_controller.dart';
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
@@ -14,6 +15,7 @@ import 'package:ability_amore/app/utils/common/divider.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/widgets/commanProfileView/common_Profile_view.dart';
 import 'package:ability_amore/app/widgets/commonTagWidget.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/otherImage.dart';
 import 'package:ability_amore/theme/theme.dart';
@@ -42,295 +44,310 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
     final homeController = Get.put(HomeController());
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(height * 0.08),
-        child: AppBar(
+    return Stack(
+      children: [
+        Scaffold(
           backgroundColor: Colors.white,
-          elevation: 10,
-          centerTitle: true,
-          title: const MySubHeadingText(
-            text: 'Profile',
-            color: Colors.black,
-            fontWeight: FontWeight.w600,
-          ),
-          leading: Padding(
-            padding: EdgeInsets.only(
-              left: width * 0.05,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.clear_rounded),
-              onPressed: () {
-                if (from == 'fromHome') {
-                  homeController.goToFirstPage();
-                } else {
-                  Get.back();
-                }
-              },
-            ),
-          ),
-          actions: [
-            PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
-              onSelected: (String result) {},
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'Text',
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.flag_outlined,
-                        size: width * 0.05,
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(height * 0.08),
+            child: AppBar(
+              backgroundColor: Colors.white,
+              elevation: 10,
+              centerTitle: true,
+              title: const MySubHeadingText(
+                text: 'Profile',
+                color: Colors.black,
+                fontWeight: FontWeight.w600,
+              ),
+              leading: Padding(
+                padding: EdgeInsets.only(
+                  left: width * 0.05,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.clear_rounded),
+                  onPressed: () {
+                    if (from == 'fromHome') {
+                      homeController.goToFirstPage();
+                    } else {
+                      Get.back();
+                    }
+                  },
+                ),
+              ),
+              actions: [
+                PopupMenuButton<String>(
+                  icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
+                  onSelected: (String result) {},
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: 'Text',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.flag_outlined,
+                            size: width * 0.05,
+                          ),
+                          SizedBox(width: width * 0.01),
+                          MySubHeadingText(
+                            text: 'Report',
+                            color: Colors.black,
+                            fontWeight: FontWeight.w600,
+                            fontSize: width * 0.03,
+                          ),
+                        ],
                       ),
-                      SizedBox(width: width * 0.01),
-                      MySubHeadingText(
-                        text: 'Report',
-                        color: Colors.black,
-                        fontWeight: FontWeight.w600,
-                        fontSize: width * 0.03,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.only(
-            left: width * 0.05, right: width * 0.045, top: height * 0.025),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProfileImage(
-                imagePath:
-                    controller.currentUserData.value!.profilePhotoUrls![0],
-                index: 0.toString(),
-              ),
-              SizedBox(height: height * 0.02),
-              VolumeText(
-                text: controller.currentUserData.value!.name!,
-                holeText:
-                    '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height} cm, ${controller.currentUserData.value!.location}',
-              ),
-              SizedBox(height: height * 0.012),
-              InfoRow(
-                imagePath:
-                    _getGenderIcon(controller.currentUserData.value!.gender),
+          ),
+          body: Padding(
+            padding: EdgeInsets.only(
+                left: width * 0.05, right: width * 0.045, top: height * 0.025),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
 
-                // imagePath: controller.currentUserData.value!.gender == 'Male'
-                //     ? AppSvg.male
-                //     : controller.currentUserData.value!.gender == 'Female'
-                //         ? AppSvg.female
-                //         : controller.currentUserData.value!.gender ==
-                //                 'Non-Binary'
-                //             ? AppSvg.nonBinary
-                //             : AppSvg.male,
-                info:
-                    '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
-                //info: 'Woman (she/her)',
-              ),
-              SizedBox(height: height * 0.01),
-              InfoRow(
-                imagePath: AppSvg.scale,
-                info: controller.currentUserData.value!.height.toString(),
-              ),
-              SizedBox(height: height * 0.01),
-              InfoRow(
-                imagePath: AppSvg.house,
-                info: controller.currentUserData.value!.location!,
-              ),
-              SizedBox(height: height * 0.02),
-              const DIviderWidget(),
-              SizedBox(height: height * 0.015),
-              VolumeText(
-                text: 'About Bio',
-                holeText: controller.currentUserData.value!.whoAreYou,
-              ),
-              const SizedBox(height: 8.0),
-              Text(
-                controller.currentUserData.value!.whoAreYou,
-                style: theme.textTheme.titleLarge!
-                    .copyWith(fontWeight: FontWeight.w400),
-              ),
-              SizedBox(height: height * 0.02),
-              const DIviderWidget(),
-              SizedBox(height: height * 0.02),
-              VolumeText(
-                text: 'Relationship Goals',
-                holeText:
-                    controller.currentUserData.value!.whatAreYouSearchingFor,
-              ),
-              SizedBox(height: height * 0.02),
-              CommonTagWidget(
-                  text:
-                      controller.currentUserData.value!.whatAreYouSearchingFor),
-              SizedBox(height: height * 0.02),
-              const DIviderWidget(),
-              VolumeText(
-                text: 'Religion',
-                holeText: controller.currentUserData.value!.religion,
-              ),
-              SizedBox(height: height * 0.02),
-              CommonTagWidget(text: controller.currentUserData.value!.religion),
-              const DIviderWidget(),
-              SizedBox(height: height * 0.03),
-              OtherImage(height: height, controller: controller, width: width),
-              SizedBox(height: height * 0.02),
-              const DIviderWidget(),
-              SizedBox(height: height * 0.03),
-              VolumeText(
-                text: 'Hobbies & Interests',
-                holeText: controller.currentUserData.value!.hobbies!
-                    .map((hobby) =>
-                        hobby['HobbiesName']) // Extract the hobby name
-                    .join(', '),
-              ),
-              SizedBox(height: height * 0.02),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.start,
-                runSpacing: height * 0.005,
-                children: [
-                  for (var item in controller.currentUserData.value!.hobbies!)
-                    CommonTagWidget(
-                      text: item['HobbiesName']!,
-                      image: item['url'],
-                    ),
-                ],
-              ),
-              SizedBox(height: height * 0.02),
-              const DIviderWidget(),
-              SizedBox(height: height * 0.02),
-              VolumeText(
-                text: 'Lifestyle',
-                holeText:
-                    '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
-              ),
-              SizedBox(height: height * 0.02),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.start,
-                runSpacing: height * 0.005,
-                children: [
-                  // for (var item in CommonList.lifeStyle)
-                  CommonTagWidget(
-                    text: controller.currentUserData.value!.doYouDrinkAlcohol!,
-                  ),
-                  CommonTagWidget(
-                    text: controller.currentUserData.value!.doYouSmoke!,
-                  ),
-                  CommonTagWidget(
-                    text: controller.currentUserData.value!.doYouExercise!,
-                  ),
-                ],
-              ),
-              SizedBox(height: height * 0.02),
-              Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                      padding: EdgeInsets.only(
-                          bottom: height * 0.01,
-                          left: width * 0.05,
-                          right: width * 0.05),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          CircleIcon(
-                            onPressed: () {
-                              if (from == 'fromHome') {
-                                homeController.goToFirstPage(
-                                    from: 'dislike',
-                                    userId:
+                  CommanProfileView(currentUserData: controller.currentUserData.value!, isAllowComment: true),
+                  // ProfileImage(
+                  //   imagePath:
+                  //       controller.currentUserData.value!.profilePhotoUrls![0],
+                  //   index: 0.toString(),
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // VolumeText(
+                  //   text: controller.currentUserData.value!.name!,
+                  //   holeText:
+                  //       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height}, ${controller.currentUserData.value!.location}',
+                  // ),
+                  // SizedBox(height: height * 0.012),
+                  // InfoRow(
+                  //   imagePath:
+                  //       getGenderIcon(controller.currentUserData.value!.gender),
+                  //
+                  //   info:
+                  //       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
+                  //   //info: 'Woman (she/her)',
+                  // ),
+                  // SizedBox(height: height * 0.01),
+                  // InfoRow(
+                  //   imagePath: AppSvg.scale,
+                  //   info: controller.currentUserData.value!.height.toString(),
+                  // ),
+                  // SizedBox(height: height * 0.01),
+                  // InfoRow(
+                  //   imagePath: AppSvg.house,
+                  //   info: controller.currentUserData.value!.location!,
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // const DIviderWidget(),
+                  // SizedBox(height: height * 0.015),
+                  // VolumeText(
+                  //   text: 'About Bio',
+                  //   holeText: controller.currentUserData.value!.whoAreYou,
+                  // ),
+                  // const SizedBox(height: 8.0),
+                  // Text(
+                  //   controller.currentUserData.value!.whoAreYou,
+                  //   style: theme.textTheme.titleLarge!
+                  //       .copyWith(fontWeight: FontWeight.w400),
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // const DIviderWidget(),
+                  // SizedBox(height: height * 0.02),
+                  // VolumeText(
+                  //   text: 'Relationship Goals',
+                  //   holeText: controller
+                  //       .currentUserData.value!.whatAreYouSearchingFor,
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // CommonTagWidget(
+                  //     text: controller
+                  //         .currentUserData.value!.whatAreYouSearchingFor),
+                  // SizedBox(height: height * 0.02),
+                  // const DIviderWidget(),
+                  // VolumeText(
+                  //   text: 'Religion',
+                  //   holeText: controller.currentUserData.value!.religion,
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // CommonTagWidget(
+                  //     text: controller.currentUserData.value!.religion),
+                  // const DIviderWidget(),
+                  // SizedBox(height: height * 0.03),
+                  // OtherImage(
+                  //     height: height, controller: controller, width: width),
+                  // SizedBox(height: height * 0.02),
+                  // const DIviderWidget(),
+                  // SizedBox(height: height * 0.03),
+                  // VolumeText(
+                  //   text: 'Hobbies & Interests',
+                  //   holeText: controller.currentUserData.value!.hobbies!
+                  //       .map((hobby) =>
+                  //           hobby['HobbiesName']) // Extract the hobby name
+                  //       .join(', '),
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // Wrap(
+                  //   crossAxisAlignment: WrapCrossAlignment.center,
+                  //   alignment: WrapAlignment.start,
+                  //   runSpacing: height * 0.005,
+                  //   children: [
+                  //     for (var item
+                  //         in controller.currentUserData.value!.hobbies!)
+                  //       CommonTagWidget(
+                  //         text: item['HobbiesName']!,
+                  //         image: item['url'],
+                  //       ),
+                  //   ],
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // const DIviderWidget(),
+                  // SizedBox(height: height * 0.02),
+                  // VolumeText(
+                  //   text: 'Lifestyle',
+                  //   holeText:
+                  //       '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  // Wrap(
+                  //   crossAxisAlignment: WrapCrossAlignment.center,
+                  //   alignment: WrapAlignment.start,
+                  //   runSpacing: height * 0.005,
+                  //   children: [
+                  //     // for (var item in CommonList.lifeStyle)
+                  //     CommonTagWidget(
+                  //       text: controller
+                  //           .currentUserData.value!.doYouDrinkAlcohol!,
+                  //     ),
+                  //     CommonTagWidget(
+                  //       text: controller.currentUserData.value!.doYouSmoke!,
+                  //     ),
+                  //     CommonTagWidget(
+                  //       text: controller.currentUserData.value!.doYouExercise!,
+                  //     ),
+                  //   ],
+                  // ),
+                  // SizedBox(height: height * 0.02),
+                  Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                          padding: EdgeInsets.only(
+                              bottom: height * 0.01,
+                              left: width * 0.05,
+                              right: width * 0.05),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              CircleIcon(
+                                onPressed: () {
+                                  if (from == 'fromHome') {
+                                    homeController.goToFirstPage(
+                                        from: 'dislike',
+                                        userId: controller
+                                            .currentUserData.value!.uid);
+                                  } else {
+                                    UserRepository().dislikeUser(
                                         controller.currentUserData.value!.uid);
-                              } else {
-                                UserRepository().dislikeUser(
-                                    controller.currentUserData.value!.uid);
-                                Get.back();
-                              }
-                            },
-                            imagePath: AppSvg.cross,
-                          ),
-                          if (from == 'fromHome' || from == 'SuperLike')
-                            CircleIcon(
-                              onPressed: () {
-                                if (from == 'fromHome') {
-                                  homeController.goToFirstPage(
-                                      from: 'superLike',
-                                      userId: controller
-                                          .currentUserData.value!.uid);
-                                } else {
-                                  MatchesRepository()
-                                      .superLikeUser(
-                                          controller.currentUserData.value!.uid)
-                                      .then((value) {
-                                    Get.offNamed(Routes.CONGRATS_SCREEN,
-                                        arguments: {
-                                          'userData':
-                                              controller.currentUserData.value,
-                                          'currentUser': controller
-                                              .currentUserProfileImage.value,
-                                        });
-                                    Get.find<MatchController>()
-                                        .getSuperLikeByUser();
-                                  });
-                                }
-                              },
-                              imagePath: AppSvg.star,
-                              color: Colors.yellowAccent.shade700,
-                            ),
-                          if (from == 'fromHome' || from == 'Like')
-                            CircleIcon(
-                              onPressed: () {
-                                if (from == 'fromHome') {
-                                  homeController.goToFirstPage(
-                                      from: 'like',
-                                      userId: controller
-                                          .currentUserData.value!.uid);
-                                } else {
-                                  MatchesRepository()
-                                      .likeUser(
-                                          controller.currentUserData.value!.uid)
-                                      .then((value) {
-                                    Get.offNamed(Routes.CONGRATS_SCREEN,
-                                        arguments: {
-                                          'userData':
-                                              controller.currentUserData.value,
-                                          'currentUser': controller
-                                              .currentUserProfileImage.value,
-                                        });
-                                    Get.find<MatchController>()
-                                        .getLikedUsersList();
-                                    Get.find<ChatController>()
-                                        .getNewConnections();
-                                  });
-                                }
-                              },
-                              imagePath: AppSvg.heart,
-                              color: AppColor.appColorPink,
-                            ),
-                        ],
-                      ))),
-            ],
+                                    Get.back();
+                                  }
+                                },
+                                imagePath: AppSvg.cross,
+                              ),
+                              if (from == 'fromHome' || from == 'SuperLike')
+                                CircleIcon(
+                                  onPressed: () {
+                                    if (from == 'fromHome') {
+                                      homeController.goToFirstPage(
+                                          from: 'superLike',
+                                          userId: controller
+                                              .currentUserData.value!.uid);
+                                    } else {
+                                      controller.isLoading.value = true;
+                                      MatchesRepository()
+                                          .superLikeUser(controller
+                                              .currentUserData.value!.uid)
+                                          .then((value) {
+                                        controller.isLoading.value = false;
+                                        Get.offNamed(Routes.CONGRATS_SCREEN,
+                                            arguments: {
+                                              'userData': controller
+                                                  .currentUserData.value,
+                                              'currentUser': controller
+                                                  .currentUserProfileImage
+                                                  .value,
+                                            });
+                                        Get.find<MatchController>()
+                                            .getSuperLikeByUser();
+                                      });
+                                    }
+                                  },
+                                  imagePath: AppSvg.star,
+                                  color: Colors.yellowAccent.shade700,
+                                ),
+                              if (from == 'fromHome' || from == 'Like')
+                                CircleIcon(
+                                  onPressed: () {
+                                    if (from == 'fromHome') {
+                                      homeController.goToFirstPage(
+                                          from: 'like',
+                                          userId: controller
+                                              .currentUserData.value!.uid);
+                                    } else {
+                                      controller.isLoading.value = true;
+
+                                      MatchesRepository()
+                                          .likeUser(controller
+                                              .currentUserData.value!.uid)
+                                          .then((value) {
+                                        controller.isLoading.value = false;
+
+                                        Get.offNamed(Routes.CONGRATS_SCREEN,
+                                            arguments: {
+                                              'userData': controller
+                                                  .currentUserData.value,
+                                              'currentUser': controller
+                                                  .currentUserProfileImage
+                                                  .value,
+                                            });
+                                        Get.find<MatchController>()
+                                            .getLikedUsersList();
+                                        Get.find<ChatController>()
+                                            .getNewConnections();
+                                      });
+                                    }
+                                  },
+                                  imagePath: AppSvg.heart,
+                                  color: AppColor.appColorPink,
+                                ),
+                            ],
+                          ))),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+        Obx(() => controller.isLoading.value
+            ? Container(
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.appColorDartPink,
+                    strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
+            : const SizedBox()),
+      ],
     );
   }
-
-  String _getGenderIcon(String gender) {
-    const genderIconMap = {
-      'Male': AppSvg.male,
-      'Female': AppSvg.female,
-      'Non-Binary': AppSvg.nonBinary,
-    };
-
-    return genderIconMap[gender] ?? AppSvg.male; // Default to male if no match
-  }
 }
+
 // @override
 // Widget build(BuildContext context) {
 //   final mediaQuery = MediaQuery.of(context);

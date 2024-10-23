@@ -6,8 +6,6 @@ import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:shimmer/shimmer.dart';
 import '../../../../utils/constants/application_colors.dart';
 
 class NewConnectionsSection extends GetView<ChatController> {

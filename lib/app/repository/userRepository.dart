@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -56,16 +57,14 @@ class UserRepository {
       return false;
     }
   }
+
   Future<UserModel?> getCurrentUser() async {
     try {
-      // Get the currently authenticated user's ID
       String? currentUserId = _auth.currentUser?.uid;
-
       if (currentUserId == null) {
         MySnackBar.showError(message: 'No user is currently logged in.');
         return null;
       }
-
       // Fetch the user data by userId using the existing getUserById function
       return await getUserById(currentUserId);
     } catch (e) {
@@ -74,6 +73,34 @@ class UserRepository {
     }
   }
 
+
+
+  Future<List<Hobby>> fetchHobbiesFromFirestore() async {
+    List<Hobby> hobbiesList = [];
+
+    try {
+      // Fetching hobbies from the "hobbies" collection and "user_hobbies" document
+      DocumentSnapshot hobbiesDocument = await FirebaseFirestore.instance
+          .collection('hobbies')
+          .doc('user_hobbies')
+          .get();
+
+      if (hobbiesDocument.exists) {
+        print("______________________***********///////");
+        Map<String, dynamic> data = hobbiesDocument.data() as Map<String, dynamic>;
+        if (data.containsKey('Hobbies')) {
+          List<dynamic> hobbiesArray = data['Hobbies'];
+          for (var hobbyMap in hobbiesArray) {
+            hobbiesList.add(Hobby.fromFirestore(hobbyMap));
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching hobbies: $e");
+    }
+print(hobbiesList);
+    return hobbiesList;
+  }
 
   // Function to fetch user data by userId and map it to UserModel
   Future<UserModel?> getUserById(String userId) async {

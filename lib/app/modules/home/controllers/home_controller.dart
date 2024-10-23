@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/modules/home/views/widgets/home_content.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
@@ -17,36 +18,45 @@ class HomeController extends GetxController {
   final UserRepository _userRepository =
       UserRepository(); // Initialize UserRepository
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
-  Rx<UserModel?> currentUserData = Rx<UserModel?>(null); // Observable UserModel
+  // Rx<UserModel?> currentUserData = Rx<UserModel?>(null); // Observable UserModel
   RxList<UserModel> usersList =
       RxList<UserModel>([]); // Observable list of users
   List<String> targetedUserForUndo = [];
+  GlobalUserController userController = Get.find<GlobalUserController>();
 
   @override
-  void onInit() {
+  void onInit() async {
+
     super.onInit();
     fetchUserData();
     fetchAllUsers();
 // Fetch the user data on initialization
   }
-
-  // Function to fetch user data by userId
+  void bindCurrentUser() {
+    // Bind to the userController's currentUser so that it updates automatically
+    ever(userController.currentUser, (user) {
+      userData.value = user;
+      userData.refresh();  // This refresh ensures any listeners or UI tied to currentUserData will update
+    });
+  }
   Future<void> fetchUserData() async {
-    String userIdd = FirebaseAuth.instance.currentUser?.uid ?? '';
-    try {
-      String userId =
-          userIdd; // Replace this with actual userId (you can get it from auth)
-      UserModel? fetchedUser = await _userRepository.getUserById(userId);
-      if (fetchedUser != null) {
-        userData.value = fetchedUser;
-        print("User data fetched: ${userData.value?.name}");
-
-        // Update observable user data
-      }
-    } catch (e) {
-      // Handle errors if needed
-      print("Error fetching user data: $e");
-    }
+    userData.value = userController.currentUser.value;
+    bindCurrentUser();
+    // String userIdd = FirebaseAuth.instance.currentUser?.uid ?? '';
+    // try {
+    //   String userId =
+    //       userIdd; // Replace this with actual userId (you can get it from auth)
+    //   UserModel? fetchedUser = await _userRepository.getUserById(userId);
+    //   if (fetchedUser != null) {
+    //     userData.value = fetchedUser;
+    //     print("User data fetched: ${userData.value?.name}");
+    //
+    //     // Update observable user data
+    //   }
+    // } catch (e) {
+    //   // Handle errors if needed
+    //   print("Error fetching user data: $e");
+    // }
   }
 
   Future<void> fetchAllUsers() async {
@@ -101,6 +111,7 @@ class HomeController extends GetxController {
       MySnackBar.showToast(message: e.toString());
     }
   }
+
   // Reactive variables for UI binding
 
   var minAgeRange = 24.0.obs;
@@ -115,8 +126,10 @@ class HomeController extends GetxController {
   var exercise = ''.obs;
   var disability = ''.obs;
   bool isProfileComplete = true;
+
   void getUserMatchPreferences(var controller) async {
-    MatchPreferenceModel? preferences = await _userRepository.fetchMatchPreferences().then((value) {
+    MatchPreferenceModel? preferences =
+        await _userRepository.fetchMatchPreferences().then((value) {
       return value;
     }).catchError((e) {
       MySnackBar.showToast(message: e.toString());
@@ -147,9 +160,9 @@ class HomeController extends GetxController {
       print('No match preferences found.');
     }
   }
-  void saveToFirestore() async {
 
-isLoading.value = true;
+  void saveToFirestore() async {
+    isLoading.value = true;
     try {
       String heightString = '${height.text} ${heightFormat.value}';
       MatchPreferenceModel preferences = MatchPreferenceModel(
@@ -168,7 +181,6 @@ isLoading.value = true;
         MySnackBar.showSuccess(message: 'Preferences updated successfully');
         Get.back();
         isLoading.value = false;
-
       }).catchError((e) {
         MySnackBar.showError(message: 'Failed to update preferences: $e');
         isLoading.value = false;

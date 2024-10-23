@@ -22,7 +22,6 @@ class CongratsScreenView extends GetView<CongratsScreenController> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background image
           Image.asset(
             'assets/images/itsMatch.png',
             width: width,
@@ -144,6 +143,19 @@ class CongratsScreenView extends GetView<CongratsScreenController> {
               ],
             ),
           ),
+          Obx(() => controller.isLoading.value
+              ? Container(
+            width: width,
+            height: height,
+            color: Colors.black.withOpacity(0.5),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: AppColor.appColorDartPink,
+                strokeWidth: width * 0.0025,
+              ),
+            ),
+          )
+              : const SizedBox()),
         ],
       ),
     );

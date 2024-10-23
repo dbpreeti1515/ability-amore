@@ -49,6 +49,7 @@ class _MyTextFeildState extends State<MyTextFeild> {
 
   bool observeTextField = true;
 
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
@@ -67,6 +68,7 @@ class _MyTextFeildState extends State<MyTextFeild> {
             onTapOutside: (event) => FocusScope.of(context).unfocus(),
             controller: widget.controller,
             cursorColor: AppColor.appColorPink,
+
             maxLines: widget.maxLines ?? 1,
             obscureText:
                 widget.validator == 'Password' ? observeTextField : false,

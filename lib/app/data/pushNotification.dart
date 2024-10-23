@@ -169,17 +169,14 @@ class NotificationServices {
       },
     );
   }
-
   // Open App Settings (Android/iOS)
   void _openAppSettings() {
     AppSettings.openAppSettings();
   }
-
   Future<void> rejectCall(String roomId) async {
     FirebaseFirestore db = FirebaseFirestore.instance;
     DocumentReference roomRef = db.collection('rooms').doc(roomId);
     try {
-      // Update the room to set callEnded to true
       await roomRef.update({
         'callEnded': true,
       });
@@ -188,7 +185,6 @@ class NotificationServices {
       print('Error updating room to end call: $e');
     }
   }
-
   void listenToCallStatus(String roomId) {
     print('______________________________________________');
     FirebaseFirestore db = FirebaseFirestore.instance;
