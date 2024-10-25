@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'package:ability_amore/app/data/pushNotification.dart';
+import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/app/exception/exception.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/registration_screen_view.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
@@ -372,6 +372,7 @@ class FirebaseAuthService {
         alcohol: '',
         exercise: '',
         disability: '',
+        isGlobalSearch: true
       );
       UserModel userModel = UserModel(
         uid: user.uid,
@@ -396,6 +397,11 @@ class FirebaseAuthService {
         whatAreYouSearchingFor: '',
         fcmToken: deviceToken,
         isOnCall: false,
+        messageNotification: true,
+        newMatchNotification: true,
+        pushNotification: true,
+        profileVerification: false,
+        profileVisibility: true,
         likedUsers: [],
         likedBy: [],
         superLike: [],
@@ -403,6 +409,7 @@ class FirebaseAuthService {
         disLikedUsers: [],
         chatRoomsIdList: [],
         matchedUserList: [],
+        blockedUsers: [],
         profileComplete: false,
       );
       await FirebaseFirestore.instance

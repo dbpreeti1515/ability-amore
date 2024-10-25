@@ -1,20 +1,32 @@
+import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:get/get.dart';
 
 class BlockedUserScreenController extends GetxController {
-  //TODO: Implement BlockedUserScreenController
+  Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
+  RxList<UserModel> blockedUsersList = <UserModel>[].obs;
+  RxBool isLoading = false.obs;
 
-  final count = 0.obs;
   @override
   void onInit() {
+    // TODO: implement onInit
     super.onInit();
+    userData.value = Get.arguments;
+    getBlockedUserDataList();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
+  Future getBlockedUserDataList() async {
+    isLoading.value = true;
+    try {
+      for (int i = 0; i < userData.value!.blockedUsers.length; i++) {
+        UserModel? user =
+            await UserRepository().getUserById(userData.value!.blockedUsers[i]);
+        blockedUsersList.add(user!);
+      }
+      isLoading.value = false;
+    } catch (e) {
 
-  @override
-  void onClose() {}
-  void increment() => count.value++;
+      isLoading.value = false;
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/commanModels/commanMethods.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/utils/common/divider.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/widgets/commanProfileView/info_row.dart';
@@ -88,7 +88,7 @@ class CommanProfileView extends StatelessWidget {
         VolumeText(
           text: 'Hobbies & Interests',
           holeText: currentUserData.hobbies!
-              .map((hobby) => hobby['HobbiesName']) // Extract the hobby name
+              .map((hobby) => hobby.hobbiesName) // Extract the hobby name
               .join(', '),
         ),
         SizedBox(height: height * 0.02),
@@ -99,8 +99,8 @@ class CommanProfileView extends StatelessWidget {
           children: [
             for (var item in currentUserData.hobbies!)
               CommonTagWidget(
-                text: item['HobbiesName']!,
-                image: item['url'],
+                text: item.hobbiesName!,
+                image: item.url,
               ),
           ],
         ),

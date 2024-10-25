@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:ability_amore/app/modules/editProfile/controllers/edit_profile_controller.dart';
 import 'package:ability_amore/app/modules/editProfile/views/screen/widgets/edit_bio.dart';
-import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
@@ -65,7 +64,7 @@ class EditProfileScreen extends GetView<EditProfileController> {
                   SizedBox(height: height * 0.02),
                   HobbiesInterestsTags(),
                   SizedBox(height: height * 0.02),
-                  AboutBio(),
+                  const AboutBio(),
                   SizedBox(height: height * 0.02),
                   LifestyleSection(),
                   SizedBox(height: height * 0.04),
@@ -75,27 +74,13 @@ class EditProfileScreen extends GetView<EditProfileController> {
                     child: CustomButton(
                       text: 'Update',
                       onPressed: () {
-
-                        bool allImagesSelected = !controller.currentUserData.value!.profilePhotoUrls
+                        bool allImagesSelected = !controller
+                            .currentUserData.value!.profilePhotoUrls
                             .asMap()
                             .entries
                             .any((entry) =>
-                        entry.value.isEmpty && controller.imageList[entry.key].value == null);
-                        // bool x = true;
-                        // for (int i = 0; i < controller.imageList.length; i++) {
-                        //   if (controller.currentUserData.value!.profilePhotoUrls[i]
-                        //           .isEmpty &&
-                        //       controller.imageList[i].value == null) {
-                        //     print('%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%');
-                        //     x = false;
-                        //     break;
-                        //   } else {
-                        //     x = true;
-                        //
-                        //     print("____________________________");
-                        //   }
-                        // }
-
+                                entry.value.isEmpty &&
+                                controller.imageList[entry.key].value == null);
                         if (allImagesSelected) {
                           if (_formKey.currentState!.validate()) {
                             controller.currentUserData.value =
@@ -105,7 +90,8 @@ class EditProfileScreen extends GetView<EditProfileController> {
                             controller.uploadProfilePhotos();
                           }
                         } else {
-                          MySnackBar.showToast(message: 'Please Select All Images');
+                          MySnackBar.showToast(
+                              message: 'Please Select All Images');
                         }
                       },
                     ),
@@ -118,18 +104,17 @@ class EditProfileScreen extends GetView<EditProfileController> {
         ),
         Obx(() => controller.isLoading.value
             ? Container(
-          width: width,
-          height: height,
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: AppColor.appColorDartPink,
-              strokeWidth: width * 0.0025,
-            ),
-          ),
-        )
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.appColorDartPink,
+                    strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
             : const SizedBox()),
-
       ],
     );
   }
@@ -169,9 +154,8 @@ class ProfilePictureGrid extends StatelessWidget {
                         height, width, index)
                     : controller.imageList[index].value == null
                         ? CustomePhotoContainer(height, width)
-                        : CustomePhotoContainerWithImage(height, width, index))
-                // CustomePhotoContainer(height, width)
-                );
+                        : CustomePhotoContainerWithImage(
+                            height, width, index)));
           },
         ),
       ),
@@ -260,12 +244,12 @@ class ProfilePictureGrid extends StatelessWidget {
                   ),
                 ),
               ),
-              placeholder: (context, url) => Center(
+              placeholder: (context, url) => const Center(
                   child: CircularProgressIndicator(
                 strokeWidth: 1.5,
               )),
               errorWidget: (context, url, error) =>
-                  Center(child: Icon(Icons.error)),
+                  const Center(child: Icon(Icons.error)),
             ),
           ),
           Align(
@@ -331,8 +315,6 @@ class ProfileEssentialsForm extends StatelessWidget {
                       ? 'Location'
                       : controller.currentUserData.value!.location,
               onAddressChanged: (address) {
-                print('***************************');
-                print(address);
                 controller.currentUserData.value = controller
                     .currentUserData.value!
                     .copyWith(location: address);
@@ -349,34 +331,18 @@ class ProfileEssentialsForm extends StatelessWidget {
             heightFormat: controller.heightType.value,
             keyboardType: TextInputType.number,
             suffix: SizedBox(
-                // margin: EdgeInsets.only(top: height * 0.025),
                 width: width * 0.23,
                 child: CustomeDropDownForHeightWidget(
                   hint: controller.heightType.value,
                   list: CommonList.heightType,
                   onSelected: (p0, p1) {
-                    print(p1);
-                    print(p0);
                     controller.heightType.value = p0;
-                    // controller.heightType.value = p0;
-                    // print('oooooooooo');
-                    // print(controller.heightType.value);
                   },
                 )),
             validator: 'Height',
           ),
         ),
         SizedBox(height: height * 0.02),
-        Row(
-          children: [
-            SizedBox(
-              width: width * 0.07,
-            ),
-          ],
-        ),
-        SizedBox(
-          height: height * 0.02,
-        ),
         Row(
           children: [
             Expanded(
@@ -444,7 +410,6 @@ class ProfileEssentialsForm extends StatelessWidget {
                     ? 'Religion'
                     : controller.currentUserData.value!.religion,
                 isGrey: true,
-                // hint: 'Religion',
                 list: CommonList.religionList,
                 onSelected: (String value, IconData? icon) {
                   controller.currentUserData.value = controller
@@ -474,6 +439,7 @@ class HobbiesInterestsTags extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -484,33 +450,32 @@ class HobbiesInterestsTags extends StatelessWidget {
               fontWeight: FontWeight.w600,
               fontSize: width * 0.052,
             ),
-
             SvgPicture.asset('assets/svg/icons/Edit.svg'),
             InkWell(
                 onTap: () {
-                  Get.to(PersonalityTagsWidgetView());
+                  Get.to(const PersonalityTagsWidgetView());
                 },
                 child: SvgPicture.asset(
                   'assets/svg/icons/Edit.svg',
                   color: AppColor.appColorPurple,
                   width: width * 0.06,
                 )),
-
-            // CustomImageView(imagePath: AppSvg.profile,)
           ],
         ),
         SizedBox(height: height * 0.025),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.start,
-          runSpacing: height * 0.005,
-          children: [
-            for (var item in controller.hobbiesList)
-              CommonTagWidget(
-                text: item.hobbiesName,
-                image: item.url,
-              ),
-          ],
+        Obx(
+          () => Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.start,
+            runSpacing: height * 0.005,
+            children: [
+              for (var item in controller.currentUserData.value!.hobbies)
+                CommonTagWidget(
+                  text: item.hobbiesName,
+                  image: item.url,
+                ),
+            ],
+          ),
         ),
         SizedBox(height: height * 0.005),
       ],
@@ -539,7 +504,6 @@ class AboutBio extends GetView<EditProfileController> {
               fontWeight: FontWeight.w600,
               fontSize: width * 0.052,
             ),
-
             SvgPicture.asset('assets/svg/icons/Edit.svg'),
             InkWell(
                 onTap: () {
@@ -550,8 +514,6 @@ class AboutBio extends GetView<EditProfileController> {
                   color: AppColor.appColorPurple,
                   width: width * 0.06,
                 )),
-
-            // CustomImageView(imagePath: AppSvg.profile,)
           ],
         ),
         SizedBox(height: height * 0.01),
@@ -586,16 +548,12 @@ class LifestyleSection extends StatelessWidget {
           fontWeight: FontWeight.w600,
           fontSize: width * 0.052,
         ),
-
         CustomeDropDownWidget(
           downIcon: Icons.keyboard_arrow_down,
           hint: (controller.currentUserData.value?.doYouSmoke?.isEmpty ?? true)
               ? 'Smoking...'
               : controller.currentUserData.value!.doYouSmoke,
-
           isGrey: true,
-          // hint: 'Smoking...',
-
           list: CommonList.smokeTypeList,
           onSelected: (String value, IconData? icon) {
             controller.currentUserData.value =
@@ -612,7 +570,6 @@ class LifestyleSection extends StatelessWidget {
               ? 'Alcohol...'
               : controller.currentUserData.value!.doYouDrinkAlcohol,
           isGrey: true,
-          // hint: 'Alcohol...',
           list: CommonList.alcoholTypeList,
           onSelected: (String value, IconData? icon) {
             controller.currentUserData.value = controller.currentUserData.value!
@@ -622,7 +579,6 @@ class LifestyleSection extends StatelessWidget {
         SizedBox(
           height: height * 0.02,
         ),
-
         CustomeDropDownWidget(
           downIcon: Icons.keyboard_arrow_down,
           isGrey: true,
@@ -637,85 +593,10 @@ class LifestyleSection extends StatelessWidget {
                 .copyWith(doYouExercise: value);
           },
         ),
-
-        // Obx(() => LifestyleItem(
-        //       title: 'Smoking Habits',
-        //       imagePath: AppSvg.smoke, // Replace with your icon path
-        //       value: controller.smokingHabits.value,
-        //       onTap: () {
-        //         Get.to(SmokeWidget());
-        //         // Handle update logic here
-        //       },
-        //     )),
-        // Obx(() => LifestyleItem(
-        //       title: 'Drinking Habits',
-        //       imagePath: AppSvg.drink, // Replace with your icon path
-        //       value: controller.drinkingHabits.value,
-        //       onTap: () {
-        //         // Handle update logic here
-        //         Get.to(AlcoholWidget());
-        //       },
-        //     )),
-        // Obx(() => LifestyleItem(
-        //       title: 'Workout',
-        //       imagePath: AppSvg.smoke, // Replace with your icon path
-        //       value: controller.workout.value,
-        //       onTap: () {
-        //         // Handle update logic here
-        //         Get.to(ExerciseWidget());
-        //       },
-        //     )),
       ],
     );
   }
 }
-
-// class LifestyleItem extends StatelessWidget {
-//   final String title;
-//   final String imagePath;
-//   final String value;
-//   final VoidCallback onTap;
-//
-//   LifestyleItem({
-//     super.key,
-//     required this.title,
-//     required this.imagePath,
-//     required this.value,
-//     required this.onTap,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final height = MediaQuery.sizeOf(context).height;
-//     final width = MediaQuery.sizeOf(context).width;
-//     return InkWell(
-//       onTap: onTap,
-//       child: ListTile(
-//         leading: CustomImageView(
-//           imagePath: imagePath,
-//         ),
-//         title: Text(title),
-//         trailing: Row(
-//           mainAxisSize: MainAxisSize.min,
-//           children: [
-//             Text(
-//               value.isEmpty ? 'Select' : value,
-//               style:
-//                   TextStyle(color: value.isEmpty ? Colors.grey : Colors.black),
-//             ),
-//             SizedBox(
-//               width: width * 0.025,
-//             ),
-//             Icon(
-//               Icons.arrow_forward_ios,
-//               size: width * 0.04,
-//             )
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
 
 class DisablityWidget extends GetView<EditProfileController> {
   DisablityWidget({super.key});
@@ -766,7 +647,6 @@ class DisablityWidget extends GetView<EditProfileController> {
                     ? 'Select your disability type'
                     : controller.currentUserData.value!.yourDisabilityType,
                 isGrey: true,
-                // hint: 'Select your disability type',
                 list: CommonList.disabilityTypeList,
                 onSelected: (String value, IconData? icon) {
                   controller.currentUserData.value = controller
@@ -793,3 +673,18 @@ class DisablityWidget extends GetView<EditProfileController> {
     );
   }
 }
+
+// bool x = true;
+// for (int i = 0; i < controller.imageList.length; i++) {
+//   if (controller.currentUserData.value!.profilePhotoUrls[i]
+//           .isEmpty &&
+//       controller.imageList[i].value == null) {
+//     print('%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%');
+//     x = false;
+//     break;
+//   } else {
+//     x = true;
+//
+//     print("____________________________");
+//   }
+// }

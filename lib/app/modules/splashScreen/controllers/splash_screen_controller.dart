@@ -1,7 +1,6 @@
 
-import 'package:ability_amore/app/data/pushNotification.dart';
-import 'package:ability_amore/app/data/userPrefrences.dart';
-import 'package:ability_amore/app/global_controllers/globalUserController.dart';
+import 'package:ability_amore/app/data/services/pushNotification.dart';
+import 'package:ability_amore/app/data/services/userPrefrences.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -10,10 +9,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+
 class SplashScreenController extends GetxController {
   RxDouble opacity = 0.0.obs;
   FirebaseAuth _auth = FirebaseAuth.instance;
-  GlobalUserController userController = Get.put(GlobalUserController(),permanent: true);
+  // GlobalUserController userController = Get.put(GlobalUserController(),permanent: true);
 
   String deviceToken = '';
   void startFadeAnimation() {
@@ -36,7 +36,7 @@ class SplashScreenController extends GetxController {
            print('_______________________________******************************');
            if (isProfileComplete) {
              // If profile is complete, navigate to the main app
-             await userController.loadCurrentUser();
+             // await userController.loadCurrentUser();
              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
              //  Get.offAllNamed(Routes.CONGRATS_SCREEN);
              // Get.to(()=>HeightScreen());

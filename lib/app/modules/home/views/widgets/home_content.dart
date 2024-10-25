@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_preference_screen.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -237,11 +237,16 @@ class SwipeCardWidget extends GetView<HomeController> {
             children: [
               SizedBox(height: height * 0.006),
               Text("Hello", style: Get.textTheme.bodyLarge),
-              MySubHeadingText(
-                text: controller.userData.value?.name ?? '',
-                color: AppColor.appColorDartPink,
-                fontSize: width * 0.053,
-                fontWeight: FontWeight.w600,
+              SizedBox(
+                width: width*0.5,
+                child: MySubHeadingText(
+                  text: controller.userData.value?.name ?? '',
+                  color: AppColor.appColorDartPink,
+                  fontSize: width * 0.053,
+                  fontWeight: FontWeight.w600,
+                  maxLines: 1,
+                  textAlign: TextAlign.start,
+                ),
               ),
             ],
           ),

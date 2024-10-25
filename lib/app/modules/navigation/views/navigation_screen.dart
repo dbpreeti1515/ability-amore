@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/modules/chat/views/screen/chat_screen.dart';
 import 'package:ability_amore/app/modules/home/views/screen/home_view.dart';
 import 'package:ability_amore/app/modules/navigation/controllers/navigation_controller.dart';
@@ -8,38 +9,28 @@ import 'package:get/get.dart';
 
 import '../../match_screen/view/screen/match_screen.dart';
 import '../controllers/nav_controller.dart';
+
 class NavigationScreen extends GetView<NavigationContoller> {
-   NavigationScreen({super.key});
+  NavigationScreen({super.key});
+
+  @override
   NavigationContoller controller = Get.put(NavigationContoller());
+
   @override
   Widget build(BuildContext context) {
 
-
-
-
     List<Widget> _widgetOptions = <Widget>[
-       HomePage(),
-       MatchScreen(),
-       ChatScreen(),
-       ProfileScreen(),
+      HomePage(),
+      MatchScreen(),
+      ChatScreen(),
+      ProfileScreen(),
     ];
     return Scaffold(
-
-
       body: Obx(() {
-        return _widgetOptions.elementAt(Get.find<NavController>().selectedIndex.value);
+        return _widgetOptions
+            .elementAt(Get.find<NavController>().selectedIndex.value);
       }),
-    // return Scaffold(
-    //   body: PageView(
-    //     physics: const NeverScrollableScrollPhysics(), // Disable swiping
-    //     controller: controller.pageController,
-    //     onPageChanged: controller.onPageChanged,
-    //
-    //     children: controller.pages,
-    //   ),
- bottomNavigationBar: CustomBottomNavigationBar(),
-
-
+      bottomNavigationBar: CustomBottomNavigationBar(),
     );
   }
 }

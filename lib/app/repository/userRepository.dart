@@ -1,9 +1,9 @@
 import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
+import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../commanModels/commentModel.dart';

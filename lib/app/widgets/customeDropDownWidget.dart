@@ -48,7 +48,9 @@ class _CustomeDropDownWidgetState extends State<CustomeDropDownWidget> {
         selectedOption == 'Religion' ||
         selectedOption == 'Smoking...' ||
         selectedOption == 'Alcohol...' ||
-        selectedOption == 'Exercise...' || selectedOption == 'Select your disability type') {
+        selectedOption == 'Exercise...' ||
+        selectedOption == 'Select your disability type' ||
+        selectedOption == 'Connect with...' || selectedOption == 'Disability...') {
       isGrey = false;
     }
   }

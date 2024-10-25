@@ -69,11 +69,11 @@ class NotificationScreenView extends GetView<NotificationScreenController> {
             //   controller.smsNotifications,
             //   width,
             // ),
-            buildSwitchTile(
-              'In-App Notifications',
-              controller.inAppNotifications,
-              width,
-            ),
+            // buildSwitchTile(
+            //   'In-App Notifications',
+            //   controller.inAppNotifications,
+            //   width,
+            // ),
           ],
         ),
       ),

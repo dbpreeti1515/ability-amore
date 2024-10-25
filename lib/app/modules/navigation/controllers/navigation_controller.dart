@@ -17,9 +17,12 @@ class NavigationContoller extends GetxController {
   // Variables
   Rx<int> selectedIndex = 0.obs;
   late PageController pageController;
+  GlobalUserController userController = Get.put(GlobalUserController(),permanent: true);
 
   @override
   void onInit() async{
+    await userController.loadCurrentUser();
+    await userController.loadUserMatchPreferences();
     selectedIndex.value = preferredIndex ?? 0;
     pageController = PageController(initialPage: selectedIndex.value);
     super.onInit();

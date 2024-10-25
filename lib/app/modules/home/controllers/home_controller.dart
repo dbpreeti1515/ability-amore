@@ -1,12 +1,11 @@
 import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/modules/home/views/widgets/home_content.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_preference_screen.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/views/user_detail_screen_view.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:swipe_cards/draggable_card.dart';
@@ -32,15 +31,23 @@ class HomeController extends GetxController {
     fetchAllUsers();
 // Fetch the user data on initialization
   }
+  Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
+
   void bindCurrentUser() {
     // Bind to the userController's currentUser so that it updates automatically
     ever(userController.currentUser, (user) {
       userData.value = user;
       userData.refresh();  // This refresh ensures any listeners or UI tied to currentUserData will update
     });
+    ever(userController.matchPreferences, (user) {
+      matchPreferences.value = user;
+      matchPreferences.refresh();
+    });
   }
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
+    matchPreferences.value = userController.matchPreferences.value;
+
     bindCurrentUser();
     // String userIdd = FirebaseAuth.instance.currentUser?.uid ?? '';
     // try {
@@ -127,34 +134,44 @@ class HomeController extends GetxController {
   var disability = ''.obs;
   bool isProfileComplete = true;
 
+
+
+
   void getUserMatchPreferences(var controller) async {
-    MatchPreferenceModel? preferences =
-        await _userRepository.fetchMatchPreferences().then((value) {
-      return value;
-    }).catchError((e) {
-      MySnackBar.showToast(message: e.toString());
-      return null;
-    });
-    if (preferences != null) {
-      String heightString = preferences.heightFormat;
-      RegExp regExp = RegExp(r'^(\d+)\s*(\w+)$');
-      Match? match = regExp.firstMatch(heightString);
+
+    if (matchPreferences != null) {
+      String heightString = matchPreferences.value!.heightFormat;
+      RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
+      var match = regExp.firstMatch(heightString);
       if (match != null) {
-        String heightValue = match.group(1) ?? '';
-        String heightUnit = match.group(2) ?? '';
-        height.text = heightValue;
-        heightFormat.value = heightUnit;
+        String number = match.group(1)!; // The number part
+        String unit = match.group(2)!.trim(); // The string part (unit)
+        height.text = number;
+        heightFormat.value = unit;
+      } else {
+        print("Invalid input");
+        MySnackBar.showToast(message: 'Invalid input');
       }
-      print(preferences.heightFormat);
-      minAgeRange.value = double.parse(preferences.minAgeRange);
-      maxAgeRange.value = double.parse(preferences.maxAgeRange);
-      distanceRange.value = double.parse(preferences.distanceRange);
-      whomToConnectWidth.value = preferences.gender;
-      whatAreYouSearchingFor.value = preferences.searchingFor;
-      smoking.value = preferences.smoking;
-      alcohol.value = preferences.alcohol;
-      exercise.value = preferences.exercise;
-      disability.value = preferences.disability;
+      // String heightString = matchPreferences.value!.heightFormat;
+      // RegExp regExp = RegExp(r'^(\d+)\s*(\w+)$');
+      // Match? match = regExp.firstMatch(heightString);
+      // if (match != null) {
+      //   String heightValue = match.group(1) ?? '';
+      //   String heightUnit = match.group(2) ?? '';
+      //   height.text = heightValue;
+      //   heightFormat.value = heightUnit;
+      // }
+      print(matchPreferences.value!.heightFormat);
+      minAgeRange.value = double.parse(matchPreferences.value!.minAgeRange);
+      maxAgeRange.value = double.parse(matchPreferences.value!.maxAgeRange);
+      distanceRange.value = double.parse(matchPreferences.value!.distanceRange);
+      whomToConnectWidth.value = matchPreferences.value!.gender;
+      whatAreYouSearchingFor.value = matchPreferences.value!.searchingFor;
+      smoking.value = matchPreferences.value!.smoking;
+      alcohol.value = matchPreferences.value!.alcohol;
+      exercise.value = matchPreferences.value!.exercise;
+      disability.value = matchPreferences.value!.disability;
+
       Get.to(MatchPreferencesScreen(controller: controller));
     } else {
       print('No match preferences found.');
@@ -176,9 +193,11 @@ class HomeController extends GetxController {
         alcohol: alcohol.value,
         exercise: exercise.value,
         disability: disability.value,
+        isGlobalSearch: true
       );
-      await _userRepository.updateMatchPreferences(preferences).then((value) {
+      await _userRepository.updateMatchPreferences(preferences).then((value) async{
         MySnackBar.showSuccess(message: 'Preferences updated successfully');
+     await   userController.loadUserMatchPreferences();
         Get.back();
         isLoading.value = false;
       }).catchError((e) {

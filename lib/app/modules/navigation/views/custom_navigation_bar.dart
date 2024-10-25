@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-
 import '../../../../theme/theme.dart';
 import '../../../utils/constants/app_svg.dart';
 import '../../../utils/constants/app_text.dart';
@@ -30,7 +27,6 @@ class CustomBottomNavigationBar extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-
             _buildNavItem(AppSvg.home,AppSvg.homeOutline, AppText.home, 0, controller),
             _buildNavItem(AppSvg.heart,AppSvg.heartOutline, AppText.matches, 1, controller),
             _buildNavItem(AppSvg.message,AppSvg.messageOutline, AppText.chats, 2, controller),
@@ -78,7 +74,6 @@ class CustomBottomNavigationBar extends StatelessWidget {
         ):  SvgPicture.asset(
           icon,
           color: AppColor.appColorDartPink,
-
         ),
       ),
     );

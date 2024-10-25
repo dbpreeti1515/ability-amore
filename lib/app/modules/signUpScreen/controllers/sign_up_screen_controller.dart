@@ -1,9 +1,11 @@
 import 'dart:io';
-import 'package:ability_amore/app/data/pushNotification.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/matchPreferencesModel.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
+import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/bio_screen_view.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
+import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,7 +25,6 @@ class SignUpScreenController extends GetxController {
   RxBool isLoading = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
-
   Future<void> registerUser() {
     String phoneNumber = completePhoneNumber.trim();
     isLoading.value = true;
@@ -67,40 +68,40 @@ class SignUpScreenController extends GetxController {
   }
 
   TextEditingController whoAreYouController = TextEditingController();
-  RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
-  RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
+  // RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
+  // RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
 
-  Future<void> fetchHobbies() async {
-    try {
-      QuerySnapshot<Map<String, dynamic>> snapshot =
-          await FirebaseFirestore.instance.collection('hobbies').get();
-      hobbies.clear();
-      for (var doc in snapshot.docs) {
-        if (doc.data().containsKey('Hobbies') &&
-            doc.data()['Hobbies'] is List) {
-          List<dynamic> hobbiesArray = doc.data()['Hobbies'];
-
-          for (var hobby in hobbiesArray) {
-            if (hobby is Map<String, dynamic>) {
-              hobbies.add({
-                'id': doc.id,
-                'HobbiesName': hobby['HobbiesName'] ?? '',
-                'url': hobby['url'] ?? '',
-              });
-            }
-          }
-        }
-      }
-      hobbies.forEach((hobby) {
-        print('Hobby Name: ${hobby['HobbiesName']}');
-        print('Icon Link: ${hobby['url']}');
-      });
-
-      print('Hobbies length: ${hobbies.length}');
-    } catch (e) {
-      print('Error fetching hobbies data: $e');
-    }
-  }
+  // Future<void> fetchHobbies() async {
+  //   try {
+  //     QuerySnapshot<Map<String, dynamic>> snapshot =
+  //         await FirebaseFirestore.instance.collection('hobbies').get();
+  //     hobbies.clear();
+  //     for (var doc in snapshot.docs) {
+  //       if (doc.data().containsKey('Hobbies') &&
+  //           doc.data()['Hobbies'] is List) {
+  //         List<dynamic> hobbiesArray = doc.data()['Hobbies'];
+  //
+  //         for (var hobby in hobbiesArray) {
+  //           if (hobby is Map<String, dynamic>) {
+  //             hobbies.add({
+  //               'id': doc.id,
+  //               'HobbiesName': hobby['HobbiesName'] ?? '',
+  //               'url': hobby['url'] ?? '',
+  //             });
+  //           }
+  //         }
+  //       }
+  //     }
+  //     hobbies.forEach((hobby) {
+  //       print('Hobby Name: ${hobby['HobbiesName']}');
+  //       print('Icon Link: ${hobby['url']}');
+  //     });
+  //
+  //     print('Hobbies length: ${hobbies.length}');
+  //   } catch (e) {
+  //     print('Error fetching hobbies data: $e');
+  //   }
+  // }
   TextEditingController heightController = TextEditingController();
   var heightType = 'Feet'.obs;
   String doYouSmoke = '';
@@ -231,6 +232,7 @@ class SignUpScreenController extends GetxController {
           alcohol: alcohol.value,
           exercise: exercise.value,
           disability: disability.value,
+          isGlobalSearch: true
         );
         DocumentSnapshot userSnapshot = await FirebaseFirestore.instance
             .collection('users')
@@ -254,7 +256,7 @@ class SignUpScreenController extends GetxController {
           location: selectLocation.value,
           religion: selectReligion,
           whoAreYou: whoAreYouController.text.trim(),
-          hobbies: selectedHobbies.toList(),
+          hobbies: selectedHobbies.value,
           height: "${heightController.text.trim()} ${heightType.value}",
           doYouSmoke: doYouSmoke,
           doYouDrinkAlcohol: doYouDrinkAlcohol,
@@ -265,6 +267,11 @@ class SignUpScreenController extends GetxController {
           profileComplete: isProfileComplete,
           whatAreYouSearchingFor: whatAreYouSearchingFor.value,
           whomToConnectWidth: whomToConnectWidth.value,
+          messageNotification: true,
+          newMatchNotification: true,
+          pushNotification: true,
+          profileVerification: false,
+          profileVisibility: true,
           isOnCall: false,
           fcmToken: deviceToken,
           disLikedUsers: [],
@@ -274,6 +281,7 @@ class SignUpScreenController extends GetxController {
           superLikeBy: [],
           chatRoomsIdList: [],
           matchedUserList: [],
+          blockedUsers: []
         );
         await FirebaseFirestore.instance
             .collection('users')
@@ -301,10 +309,14 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+  RxList<Hobby> hobbiesList = <Hobby>[].obs;
+  RxList<Hobby> selectedHobbies = <Hobby>[].obs;
   @override
-  void onInit() {
+  void onInit() async{
     super.onInit();
-    print(fetchHobbies());
+    // print(fetchHobbies());
+    hobbiesList.value = await UserRepository().fetchHobbiesFromFirestore();
+
     for (int i = 0; i <= 5; i++) {
       imageList.add(Rx<XFile?>(null));
     }

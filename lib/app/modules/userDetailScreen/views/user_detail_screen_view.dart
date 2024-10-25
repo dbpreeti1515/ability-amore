@@ -1,24 +1,17 @@
-import 'package:ability_amore/app/commanModels/commanMethods.dart';
-import 'package:ability_amore/app/modules/NewconnectionScreen/controllers/newconnection_screen_controller.dart';
 import 'package:ability_amore/app/modules/chat/controllers/chat_controller.dart';
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
 import 'package:ability_amore/app/modules/match_screen/controller/match_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/matchesRepository.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/widgets/circle_icon.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/profileImage.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
-import 'package:ability_amore/app/utils/common/divider.dart';
+
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/widgets/commanProfileView/common_Profile_view.dart';
-import 'package:ability_amore/app/widgets/commonTagWidget.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/otherImage.dart';
-import 'package:ability_amore/theme/theme.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/user_detail_screen_controller.dart';
@@ -77,7 +70,14 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
               actions: [
                 PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
-                  onSelected: (String result) {},
+                  onSelected: (String result) {
+                    //
+                    // if (result == 'Unblock') {
+                    //   // Toggle block status using the current value of `isBlocked`
+                    //   controller.blockUser(controller.oppositeUser.value!.uid,
+                    //       !controller.isBlocked.value);
+                    // }
+                  },
                   itemBuilder: (BuildContext context) =>
                       <PopupMenuEntry<String>>[
                     PopupMenuItem<String>(
@@ -98,6 +98,24 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                         ],
                       ),
                     ),
+                    // PopupMenuItem<String>(
+                    //   value: 'Unblock',
+                    //   child: Row(
+                    //     children: [
+                    //       Icon(
+                    //         Icons.undo,
+                    //         size: width * 0.05,
+                    //       ),
+                    //       SizedBox(width: width * 0.01),
+                    //       MySubHeadingText(
+                    //         text: 'Unblock',
+                    //         color: Colors.black,
+                    //         fontWeight: FontWeight.w600,
+                    //         fontSize: width * 0.03,
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                   ],
                 ),
               ],
@@ -110,8 +128,9 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  CommanProfileView(currentUserData: controller.currentUserData.value!, isAllowComment: true),
+                  CommanProfileView(
+                      currentUserData: controller.currentUserData.value!,
+                      isAllowComment: true),
                   // ProfileImage(
                   //   imagePath:
                   //       controller.currentUserData.value!.profilePhotoUrls![0],
@@ -242,21 +261,22 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              CircleIcon(
-                                onPressed: () {
-                                  if (from == 'fromHome') {
-                                    homeController.goToFirstPage(
-                                        from: 'dislike',
-                                        userId: controller
-                                            .currentUserData.value!.uid);
-                                  } else {
-                                    UserRepository().dislikeUser(
-                                        controller.currentUserData.value!.uid);
-                                    Get.back();
-                                  }
-                                },
-                                imagePath: AppSvg.cross,
-                              ),
+                              if (from != 'Block')
+                                CircleIcon(
+                                  onPressed: () {
+                                    if (from == 'fromHome') {
+                                      homeController.goToFirstPage(
+                                          from: 'dislike',
+                                          userId: controller
+                                              .currentUserData.value!.uid);
+                                    } else {
+                                      UserRepository().dislikeUser(controller
+                                          .currentUserData.value!.uid);
+                                      Get.back();
+                                    }
+                                  },
+                                  imagePath: AppSvg.cross,
+                                ),
                               if (from == 'fromHome' || from == 'SuperLike')
                                 CircleIcon(
                                   onPressed: () {

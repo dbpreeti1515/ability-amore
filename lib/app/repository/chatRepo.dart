@@ -381,7 +381,6 @@ class ChatRepository {
 
       await FirebaseFirestore.instance.runTransaction((transaction) async {
         transaction.set(messageRef, message.toMap());
-
         // Update last message in the chat room
         String lastMessage = textMessage.isNotEmpty
             ? textMessage

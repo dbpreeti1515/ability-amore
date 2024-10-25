@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/modules/VedioCallScreen/controllers/vedio_call_screen_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';

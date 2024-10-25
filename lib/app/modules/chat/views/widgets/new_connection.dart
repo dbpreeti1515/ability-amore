@@ -1,6 +1,6 @@
 import 'package:ability_amore/app/modules/chat/controllers/chat_controller.dart';
 import 'package:ability_amore/app/widgets/customeImageView.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/theme/theme.dart';

@@ -450,18 +450,25 @@ class DividerRange extends StatelessWidget {
   }
 }
 
+
+
 Widget buildDropdown(String label, List<CustomDropdownModel> items,
     String? value, Function(String, IconData?) onSelected) {
+  print( "${label}...");
+
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        label,
-        style: TextStyle(color: Colors.pink, fontSize: 16),
-      ),
+
+      MySubHeadingText(text: label,color: AppColor.appColorDartPink,fontWeight: FontWeight.w600,),
+      // Text(
+      //   label,
+      //   style: TextStyle(color: Colors.pink, fontSize: 16),
+      // ),
       CustomeDropDownWidget(
           downIcon: Icons.keyboard_arrow_down,
-          hint: value!.isNotEmpty ? value! : "${label}......",
+          hint: value!.isNotEmpty ? value! : "${label}...",
+          isGrey: true,
           list: items,
           onSelected: onSelected),
       SizedBox(height: Get.height * 0.02),

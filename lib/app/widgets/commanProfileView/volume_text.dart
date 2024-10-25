@@ -19,16 +19,23 @@ class VolumeText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+
     TTSController ttsController = Get.put(TTSController());
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          text,
-          style: theme.textTheme.headlineSmall!
-              .copyWith(color: color,
-              fontSize: textSize??Get.width*.061,
-              fontWeight: fontWeight),
+        SizedBox(
+          width: width*0.75,
+          child: Text(
+            text,
+            style: theme.textTheme.headlineSmall!
+                .copyWith(color: color,
+                fontSize: textSize??Get.width*.061,
+                fontWeight: fontWeight),
+          ),
         ),
         IconButton(onPressed: (){
           if(isPlaying.value) {

@@ -1,6 +1,6 @@
 import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
 import 'package:ability_amore/app/modules/chateDetailScreen/views/calling_page.dart';
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';

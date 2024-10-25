@@ -1,4 +1,4 @@
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/cupertino.dart';

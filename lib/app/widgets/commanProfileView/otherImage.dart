@@ -1,4 +1,4 @@
-import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/widgets/commanProfileView/profileImage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_rx/get_rx.dart';

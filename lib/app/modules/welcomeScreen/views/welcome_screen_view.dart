@@ -1,4 +1,4 @@
-import 'package:ability_amore/app/data/userPrefrences.dart';
+import 'package:ability_amore/app/data/services/userPrefrences.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';

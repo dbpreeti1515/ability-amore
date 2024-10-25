@@ -1,34 +1,24 @@
-import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
 import 'package:ability_amore/app/modules/editProfile/controllers/edit_profile_controller.dart';
-import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
-import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/Hobbies_hag_widget.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-
 class PersonalityTagsWidgetView extends GetView<EditProfileController> {
-
+  const PersonalityTagsWidgetView({super.key});
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.sizeOf(context).height;
-    var width = MediaQuery.sizeOf(context).width;
     return HobbiesTagsWidget(
-      heading: 'Hobbies & Interests',
-      subHeading: "Let's connect over shared interests – tell us what you're passionate about.",
-      hobbies: controller.hobbiesList,  // Hobbies list from the controller
-      selectedHobbies: controller.selectedHobbies,  // Selected hobbies list from the controller
+      hobbies: controller.hobbiesList,
+      selectedHobbies: controller.selectedHobbies,
       onNextPressed: () {
         if (controller.selectedHobbies.length >= 5) {
-          // You can access the selected hobbies here
-          List<Hobby> selected = controller.selectedHobbies;
-          print('Selected Hobbies: $selected');  // For debugging, prints selected hobbies
 
-          // Perform the next action, like navigating to another screen
-          // Get.to(NextScreen());
+          controller.currentUserData.value!.hobbies.assignAll(controller.selectedHobbies);
+          controller.currentUserData.refresh();
+          Get.back();
+
         } else {
-          Get.snackbar('Error', 'Please select at least 5 hobbies');
+          MySnackBar.showToast(message: 'Please select at least 5 hobbies to proceed.');
         }
       },
     );
