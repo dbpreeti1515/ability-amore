@@ -705,9 +705,10 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                                       icon: SvgPicture.asset(
                                                           'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
                                                     ),
-                                                    SizedBox(
-                                                      width: width * 0.035,
-                                                    ),
+
+                                                    // SizedBox(
+                                                    //   width: width * 0.035,
+                                                    // ),
 
                                                     // IconButton(
                                                     //   onPressed: () {

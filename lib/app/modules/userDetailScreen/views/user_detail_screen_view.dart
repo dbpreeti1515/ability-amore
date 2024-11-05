@@ -300,6 +300,13 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                                   .currentUserProfileImage
                                                   .value,
                                             });
+                                        controller.sendNotification(
+                                            fcmToken: controller.currentUserData
+                                                .value!.fcmToken,
+                                            userId:
+                                                controller.logInUser.value!.uid,
+                                            messageContent:
+                                                "New Match Found with ${controller.logInUser.value!.name}");
                                         Get.find<MatchController>()
                                             .getSuperLikeByUser();
                                       });
@@ -318,13 +325,11 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                               .currentUserData.value!.uid);
                                     } else {
                                       controller.isLoading.value = true;
-
                                       MatchesRepository()
                                           .likeUser(controller
                                               .currentUserData.value!.uid)
                                           .then((value) {
                                         controller.isLoading.value = false;
-
                                         Get.offNamed(Routes.CONGRATS_SCREEN,
                                             arguments: {
                                               'userData': controller
@@ -333,6 +338,16 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                                   .currentUserProfileImage
                                                   .value,
                                             });
+
+
+                                        controller.sendNotification(
+                                            fcmToken: controller.currentUserData
+                                                .value!.fcmToken,
+                                            userId:
+                                                controller.logInUser.value!.uid,
+                                            messageContent:
+                                                "New Match Found with ${controller.logInUser.value!.name}");
+
                                         Get.find<MatchController>()
                                             .getLikedUsersList();
                                         Get.find<ChatController>()

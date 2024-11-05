@@ -4,8 +4,11 @@ import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_preference_screen.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/views/user_detail_screen_view.dart';
+import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:swipe_cards/draggable_card.dart';
@@ -16,42 +19,29 @@ class HomeController extends GetxController {
   RxBool isLoading = false.obs;
   RxBool isRefresh = false.obs;
   RxBool isStackFinish = false.obs;
-  final UserRepository _userRepository =
-      UserRepository(); // Initialize UserRepository
+  final UserRepository _userRepository = UserRepository(); // Initialize UserRepository
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
-  // Rx<UserModel?> currentUserData = Rx<UserModel?>(null); // Observable UserModel
-  RxList<UserModel> usersList =
-      RxList<UserModel>([]); // Observable list of users
+  RxList<UserModel> usersList = RxList<UserModel>([]); // Observable list of users
   List<String> targetedUserForUndo = [];
   GlobalUserController userController = Get.find<GlobalUserController>();
+  Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   void onInit() async {
     super.onInit();
     fetchUserData();
     fetchAllUsers();
-// Fetch the user data on initialization
     pageController.addListener(() {
       if (isStackFinish.value) {
-        // Prevent switching by setting the page back to its current page
         pageController.jumpToPage(pageController.page!.round());
       }
     });
   }
-
-  void setCanSwitchPage(bool value) {
-    isStackFinish.value = value;
-    update();
-  }
-
-  Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
-
   void bindCurrentUser() {
-    // Bind to the userController's currentUser so that it updates automatically
     ever(userController.currentUser, (user) {
       userData.value = user;
-      userData
-          .refresh(); // This refresh ensures any listeners or UI tied to currentUserData will update
+      userData.refresh();
     });
     ever(userController.matchPreferences, (user) {
       matchPreferences.value = user;
@@ -59,27 +49,20 @@ class HomeController extends GetxController {
     });
   }
 
+
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
     matchPreferences.value = userController.matchPreferences.value;
-
     bindCurrentUser();
-    // String userIdd = FirebaseAuth.instance.currentUser?.uid ?? '';
-    // try {
-    //   String userId =
-    //       userIdd; // Replace this with actual userId (you can get it from auth)
-    //   UserModel? fetchedUser = await _userRepository.getUserById(userId);
-    //   if (fetchedUser != null) {
-    //     userData.value = fetchedUser;
-    //     print("User data fetched: ${userData.value?.name}");
-    //
-    //     // Update observable user data
-    //   }
-    // } catch (e) {
-    //   // Handle errors if needed
-    //   print("Error fetching user data: $e");
-    // }
+
   }
+
+
+  void setCanSwitchPage(bool value) {
+    isStackFinish.value = value;
+    update();
+  }
+
 
   Future<void> fetchAllUsers() async {
     isLoading.value = true;
@@ -87,7 +70,7 @@ class HomeController extends GetxController {
       List<UserModel> fetchedUsers =
           await _userRepository.getAllUsersWithCompletedProfiles();
       usersList.assignAll(fetchedUsers); // Update observable user list
-      if(usersList.isEmpty){
+      if (usersList.isEmpty) {
         isStackFinish.value = true;
       }
       _initializeSwipeItems();
@@ -98,20 +81,35 @@ class HomeController extends GetxController {
   }
 
 
+  Future updateIsGlobalSearch() async {
+    User? user = await FirebaseAuthService().getCurrentUser();
+    matchPreferences.value = matchPreferences.value!
+        .copyWith(isGlobalSearch: !matchPreferences.value!.isGlobalSearch);
+    // matchPreferences.refresh();
+    try {
+      await _firestore
+          .collection('match_preferences')
+          .doc(user!.uid)
+          .set(matchPreferences.value!.toMap());
+      userController.loadUserMatchPreferences();
+    } catch (e) {
+      MySnackBar.showToast();
+    }
+  }
+
   Future<void> refreshUsers() async {
     isRefresh.value = true;
     isStackFinish.value = false;
     try {
-      // Fetch new users from the repository
       List<UserModel> fetchedUsers =
           await _userRepository.getAllUsersWithCompletedProfiles();
       usersList.assignAll(fetchedUsers); // Update observable user list
 
-      // Clear and reinitialize swipe items
+      if (fetchedUsers.isEmpty) {
+        isStackFinish.value = true;
+      }
       swipeItems.clear();
-      _initializeSwipeItems(); // Reinitialize swipe items
-
-      // Reset index to avoid range errors
+      _initializeSwipeItems();
       index.value = 0;
 
       isRefresh.value = false;
@@ -159,7 +157,7 @@ class HomeController extends GetxController {
     }
   }
 
-  // Reactive variables for UI binding
+
 
   var minAgeRange = 24.0.obs;
   var maxAgeRange = 28.0.obs;
@@ -300,9 +298,9 @@ class HomeController extends GetxController {
     ];
   }
 
-  void nextCard() {
-    index.value++;
-  }
+  // void nextCard() {
+  //   index.value++;
+  // }
 
   @override
   void onClose() {
@@ -389,3 +387,18 @@ class HomeController extends GetxController {
     });
   }
 }
+// String userIdd = FirebaseAuth.instance.currentUser?.uid ?? '';
+// try {
+//   String userId =
+//       userIdd; // Replace this with actual userId (you can get it from auth)
+//   UserModel? fetchedUser = await _userRepository.getUserById(userId);
+//   if (fetchedUser != null) {
+//     userData.value = fetchedUser;
+//     print("User data fetched: ${userData.value?.name}");
+//
+//     // Update observable user data
+//   }
+// } catch (e) {
+//   // Handle errors if needed
+//   print("Error fetching user data: $e");
+// }

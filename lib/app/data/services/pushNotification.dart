@@ -1,10 +1,7 @@
 import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
-import 'package:ability_amore/app/modules/chateDetailScreen/views/calling_page.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
-import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
-import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +17,6 @@ class NotificationServices {
   final AudioPlayer player = AudioPlayer();
   Rxn<UserModel?> user = Rxn<UserModel?>();
 
-  // Initialize Awesome Notifications and Firebase Messaging
   Future<void> initNotifications(BuildContext context) async {
     if (_isInitialized) return;
 
@@ -43,7 +39,7 @@ class NotificationServices {
     // If permission is not granted, request it
     if (!isAllowed) {
       bool granted =
-          await AwesomeNotifications().requestPermissionToSendNotifications();
+      await AwesomeNotifications().requestPermissionToSendNotifications();
 
       // If the user still denies permission, show a dialog to guide them to app settings
       if (!granted) {
@@ -71,6 +67,16 @@ class NotificationServices {
           channelShowBadge: true,
           playSound: false,
         ),
+        NotificationChannel(
+          channelKey: 'message_channel',
+          channelName: 'Message Notifications',
+          channelDescription: 'Notification channel for messages',
+          defaultColor: const Color(0xFF1E88E5),
+          ledColor: Colors.blue,
+          importance: NotificationImportance.High,
+          channelShowBadge: true,
+          playSound: true,
+        ),
       ],
     );
 
@@ -96,21 +102,37 @@ class NotificationServices {
         if (receivedAction.buttonKeyPressed == 'ACCEPT_CALL') {
           print('+++++++++++++++++++++++ ACCEPT_CALL Button Pressed');
           if (user.value != null) {
+            // Get.to(
+            //   CallAcceptDeclinePage(
+            //     user: user.value!,
+            //     callType: callType == 'video' ? CallType.video : CallType.audio,
+            //     callStatus: DuringCallStatus.accepted,
+            //     roomId: roomId!,
+            //   ),
+            //   // arguments: {
+            //   //   'user': user.value!,      // Pass the user model
+            //   //   'callType': callType == 'video'?CallType.video:CallType.audio,     // or CallType.audio based on your requirement
+            //   //   'callStatus': DuringCallStatus.accepted, // Set call status
+            //   //   'roomId': roomId!,  // If joining an existing room
+            //   // },
+            // );
+
+
+
+
+
+
+
+
+
             Get.to(
               CallAcceptDeclinePage(
                 user: user.value!,
                 callType: callType == 'video' ? CallType.video : CallType.audio,
                 callStatus: DuringCallStatus.accepted,
-                roomId: roomId!,
+                roomId: roomId,
               ),
-              // arguments: {
-              //   'user': user.value!,      // Pass the user model
-              //   'callType': callType == 'video'?CallType.video:CallType.audio,     // or CallType.audio based on your requirement
-              //   'callStatus': DuringCallStatus.accepted, // Set call status
-              //   'roomId': roomId!,  // If joining an existing room
-              // },
             );
-
             // Navigator.push(
             //   Get.context!,
             //   MaterialPageRoute(
@@ -169,10 +191,12 @@ class NotificationServices {
       },
     );
   }
+
   // Open App Settings (Android/iOS)
   void _openAppSettings() {
     AppSettings.openAppSettings();
   }
+
   Future<void> rejectCall(String roomId) async {
     FirebaseFirestore db = FirebaseFirestore.instance;
     DocumentReference roomRef = db.collection('rooms').doc(roomId);
@@ -185,6 +209,7 @@ class NotificationServices {
       print('Error updating room to end call: $e');
     }
   }
+
   void listenToCallStatus(String roomId) {
     print('______________________________________________');
     FirebaseFirestore db = FirebaseFirestore.instance;
@@ -212,6 +237,7 @@ class NotificationServices {
       }
     });
   }
+
   // Fetch opponent user data from Firestore
   Future<void> getOppUser(String userId) async {
     try {
@@ -221,7 +247,8 @@ class NotificationServices {
       user.value = fetchedUser;
       if (user.value != null) {
         print(
-            "+++++++++++++++++++++++ Opponent User Data Fetched Successfully: ${user.value}");
+            "+++++++++++++++++++++++ Opponent User Data Fetched Successfully: ${user
+                .value}");
       } else {
         print(
             "+++++++++++++++++++++++ Failed to Fetch Opponent User Data: User is Null");
@@ -239,77 +266,205 @@ class NotificationServices {
     return token;
   }
 
-  // Show incoming call notification
+  Future<void> showNotification(Map<String, dynamic> message,{String? from}) async {
+    print("+++++++++++++++++++++++ Showing Notification");
 
-  Future<void> showCallNotification(
-      BuildContext context, Map<String, dynamic> message) async {
-    print("+++++++++++++++++++++++ Showing Call Notification");
-    String roomId = message['roomId'] ?? 'No Room ID';
-    String callerId = message['userId'] ?? 'Unknown Caller';
+    // Check notification type
+    String notificationType = message['notificationType'] ?? 'unknown';
+    String userId = message['userId'] ?? 'Unknown User';
 
-    // Fetch the opponent user's details (such as name and profile picture)
-    await getOppUser(callerId);
+    // Fetch the user's details
+    await getOppUser(userId);
 
-    String callType = message['callType'] ?? 'audio';
-    String callTitle = user.value?.name ?? 'Unknown Caller';
-    String callBody =
-        callType == 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
-
-    // Customization: Profile picture and caller's details
     String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
         'https://your-default-image-url.com/default_avatar.png';
 
+    if (notificationType == 'message') {
+      String messageContent = message['messageContent'] ?? 'No Content';
+      String messageTitle = user.value?.name ?? 'Unknown User';
 
-  bool isOnCall =   await UserRepository().getIsOnCallStatusForCurrentUser();
+      // Use Awesome Notifications to show the notification
+      await _createMessageNotification(
+        messageTitle,
+        messageContent,
+        profileImageUrl,
+      );
+    } else if (notificationType == 'call') {
+      String roomId = message['roomId'] ?? 'No Room ID';
+      String callType = message['callType'] ?? 'audio';
+      String callTitle = user.value?.name ?? 'Unknown Caller';
+      String callBody = callType == 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
 
-    // Play ringtone and vibrate for the call notification
-    // _playRingtoneAndVibrate();
-    //
-    // // Listen to call status for updates
-    // listenToCallStatus(roomId);
-
-    // bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
-    //
-    // // If permission is not granted, request it
-    // if (!isAllowed) {
-    //   bool granted =
-    //       await AwesomeNotifications().requestPermissionToSendNotifications();
-    //   // If the user still denies permission, show a dialog to guide them to app settings
-    //   if (!granted) {
-    //     _showPermissionDeniedDialog(Get.context!);
-    //   } else {
-    //     print("Notifications Permission Granted");
-    //   }
-    // }
+      bool isOnCall = await UserRepository().getIsOnCallStatusForCurrentUser();
 
 
 
-if(!isOnCall) {
-  Get.to(
-      CallAcceptDeclinePage(
-        user: user.value!,
-        callType: callType == 'video' ? CallType.video : CallType.audio,
-        callStatus: DuringCallStatus.ringing,
-        roomId: roomId!,
-      )
-    // arguments: {
-    //   'user': user.value!,      // Pass the user model
-    //   'callType': callType == 'video'?CallType.video:CallType.audio,     // or CallType.audio based on your requirement
-    //   'callStatus': DuringCallStatus.accepted, // Set call status
-    //   'roomId': roomId!,  // If joining an existing room
-    // },
-  );
-  await UserRepository().updateIsOnCall(user.value!.uid, true);
-}
-else{
-  await _createCallNotification(
-      roomId,
-      callerId,
-      callType,
-      callTitle,
-      callBody,
-      profileImageUrl
-  );}
+
+
+
+      print('))))))))))))))))))');
+      print(from);
+      if (!isOnCall && from == null) {
+        // Only show call notification if user is not already on a call
+        Get.to(
+          CallAcceptDeclinePage(
+            user: user.value!,
+            callType: callType == 'video' ? CallType.video : CallType.audio,
+            callStatus: DuringCallStatus.ringing,
+            roomId: roomId,
+          ),
+        );
+        await UserRepository().updateIsOnCall(user.value!.uid, true);
+      }
+      else if(isOnCall  || from == 'back'){
+        await _createCallNotification(
+          roomId,
+          userId,
+          callType,
+          callTitle,
+          callBody,
+          profileImageUrl,
+        );
+
+      }
+    }
+  }
+
+  // Future<void> showNotification( Map<String, dynamic> message) async {
+  //   print("+++++++++++++++++++++++ Showing Notification");
+  //
+  //   String notificationType = message['notificationType'] ?? 'unknown';
+  //   String userId = message['userId'] ?? 'Unknown User';
+  //
+  //   // Fetch the opponent user's details (such as name and profile picture)
+  //   await getOppUser(userId);
+  //
+  //   String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
+  //       'https://your-default-image-url.com/default_avatar.png';
+  //
+  //   if (notificationType == 'message') {
+  //     String messageContent = message['messageContent'] ?? 'No Content';
+  //     String messageTitle = user.value?.name ?? 'Unknown User';
+  //
+  //     // Create a message notification
+  //     await _createMessageNotification(
+  //       messageTitle,
+  //       messageContent,
+  //       profileImageUrl,
+  //     );
+  //   } else if (notificationType == 'call') {
+  //     String roomId = message['roomId'] ?? 'No Room ID';
+  //     String callType = message['callType'] ?? 'audio';
+  //     String callTitle = user.value?.name ?? 'Unknown Caller';
+  //     String callBody =
+  //     callType == 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
+  //
+  //     bool isOnCall = await UserRepository().getIsOnCallStatusForCurrentUser();
+  //
+  //     if (!isOnCall) {
+  //       // Navigate to CallAcceptDeclinePage if not already on call
+  //       Get.to(
+  //         CallAcceptDeclinePage(
+  //           user: user.value!,
+  //           callType: callType == 'video' ? CallType.video : CallType.audio,
+  //           callStatus: DuringCallStatus.ringing,
+  //           roomId: roomId,
+  //         ),
+  //       );
+  //       await UserRepository().updateIsOnCall(user.value!.uid, true);
+  //     } else {
+  //       // If already on a call, just show a call notification
+  //       await _createCallNotification(
+  //         roomId,
+  //         userId,
+  //         callType,
+  //         callTitle,
+  //         callBody,
+  //         profileImageUrl,
+  //       );
+  //     }
+  //   } else {
+  //     print("Unknown notification type");
+  //   }
+  // }
+
+  // Show incoming call notification
+//
+//   Future<void> showCallNotification(
+//       BuildContext context, Map<String, dynamic> message) async {
+//
+//
+//
+//
+//
+//
+//     print("+++++++++++++++++++++++ Showing Call Notification");
+//     String roomId = message['roomId'] ?? 'No Room ID';
+//     String callerId = message['userId'] ?? 'Unknown Caller';
+//
+//     // Fetch the opponent user's details (such as name and profile picture)
+//     await getOppUser(callerId);
+//
+//     String callType = message['callType'] ?? 'audio';
+//     String callTitle = user.value?.name ?? 'Unknown Caller';
+//     String callBody =
+//         callType == 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
+//
+//     // Customization: Profile picture and caller's details
+//     String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
+//         'https://your-default-image-url.com/default_avatar.png';
+//
+//
+//   bool isOnCall =   await UserRepository().getIsOnCallStatusForCurrentUser();
+//
+//     // Play ringtone and vibrate for the call notification
+//     // _playRingtoneAndVibrate();
+//     //
+//     // // Listen to call status for updates
+//     // listenToCallStatus(roomId);
+//
+//     // bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
+//     //
+//     // // If permission is not granted, request it
+//     // if (!isAllowed) {
+//     //   bool granted =
+//     //       await AwesomeNotifications().requestPermissionToSendNotifications();
+//     //   // If the user still denies permission, show a dialog to guide them to app settings
+//     //   if (!granted) {
+//     //     _showPermissionDeniedDialog(Get.context!);
+//     //   } else {
+//     //     print("Notifications Permission Granted");
+//     //   }
+//     // }
+//
+//
+//
+// if(!isOnCall) {
+//   Get.to(
+//       CallAcceptDeclinePage(
+//         user: user.value!,
+//         callType: callType == 'video' ? CallType.video : CallType.audio,
+//         callStatus: DuringCallStatus.ringing,
+//         roomId: roomId!,
+//       )
+//     // arguments: {
+//     //   'user': user.value!,      // Pass the user model
+//     //   'callType': callType == 'video'?CallType.video:CallType.audio,     // or CallType.audio based on your requirement
+//     //   'callStatus': DuringCallStatus.accepted, // Set call status
+//     //   'roomId': roomId!,  // If joining an existing room
+//     // },
+//   );
+//   await UserRepository().updateIsOnCall(user.value!.uid, true);
+// }
+// else{
+//   await _createCallNotification(
+//       roomId,
+//       callerId,
+//       callType,
+//       callTitle,
+//       callBody,
+//       profileImageUrl
+//   );}
 
     // Show customized call notification
     // Get.toNamed(Routes.AUDIO_CALL_SCREEN);
@@ -322,9 +477,35 @@ else{
     //     callBody,
     //     profileImageUrl
     // );
+ // }
+  Future<void> _createMessageNotification(
+      String title, String body, String? imageUrl) async {
+    print("Showing message notification with title: $title and body: $body");
+
+    bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
+    if (!isAllowed) {
+      bool granted = await AwesomeNotifications().requestPermissionToSendNotifications();
+      if (!granted) {
+        print("Notification permission not granted");
+        return;
+      }
+    }
+
+    // Use a unique ID to avoid duplicate notifications
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+        channelKey: 'message_channel',
+        title: title,
+        body: body,
+        largeIcon: imageUrl,
+        notificationLayout: NotificationLayout.BigPicture,
+        displayOnForeground: true,
+      ),
+    );
   }
 
-// Custom Call Notification with Profile Picture
+
   Future<void> _createCallNotification(
       String roomId,
       String callerId,
@@ -332,63 +513,138 @@ else{
       String callTitle,
       String callBody,
       String profileImageUrl) async {
-    print("+++++++++++++++++++++++ Creating Custom Call Notification");
-    AwesomeNotifications().createNotification(
+    print("Creating Custom Call Notification");
+
+    // Ensure unique ID for the call notification
+    await AwesomeNotifications().createNotification(
       content: NotificationContent(
-        id: 1,
-        // Unique notification ID
+        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
         channelKey: 'call_channel',
         title: callTitle,
-        // User's name
         body: callBody,
-        // Call type: audio or video
         category: NotificationCategory.Call,
-        // Important for call notifications
         payload: {
           'roomId': roomId,
           'callerId': callerId,
           'callType': callType,
         },
         notificationLayout: NotificationLayout.BigPicture,
-        // Custom layout with image
-        // bigPicture: profileImageUrl,
-        // Profile picture of the caller
         autoDismissible: false,
-        // Cannot be dismissed manually
         locked: true,
-        // Prevent swiping away the notification
         color: Colors.deepPurple,
-        // Custom color for the notification
         backgroundColor: Colors.white,
-        // Background color for contrast
-        // largeIcon: profileImageUrl, // Profile image as large icon
-        // soundSource: 'resource://raw/custom_ringtone', // Custom ringtone file
       ),
       actionButtons: [
         NotificationActionButton(
           key: 'ACCEPT_CALL',
           label: 'Accept',
           autoDismissible: false,
-          // Keeps notification even after action
           showInCompactView: true,
-          // Displays in compact view (like in a call)
-          // buttonType: ActionButtonType.InputField, // You can customize button types if needed
-          // icon: 'resource://drawable/ic_accept_call',
-          // Custom accept icon
         ),
-
         NotificationActionButton(
           key: 'REJECT_CALL',
           label: 'Reject',
           autoDismissible: true,
-          // Dismiss after reject action
           showInCompactView: true,
-          // Compact view support
-          // icon: 'resource://drawable/ic_reject_call', // Custom reject icon
         ),
       ],
     );
   }
+
+//   Future<void> _createMessageNotification(
+//       String title, String body, String? imageUrl) async {
+//     print("Showing message notification with title: $title and body: $body");
+//
+//     // Check if notification permission is granted
+//     bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
+//     if (!isAllowed) {
+//       // Request permission to send notifications
+//       bool granted = await AwesomeNotifications().requestPermissionToSendNotifications();
+//       if (!granted) {
+//         print("Notification permission not granted");
+//         return;
+//       }
+//     }
+//
+//     // Create and display the message notification
+//     await AwesomeNotifications().createNotification(
+//       content: NotificationContent(
+//         id: 20,  // A unique ID for this notification
+//         channelKey: 'message_channel',  // Use the message channel key
+//         title: title,
+//         body: body,
+//         largeIcon: imageUrl,  // Set the user's profile picture, if available
+//         notificationLayout: NotificationLayout.BigPicture,  // Use BigPicture style for larger icons
+//         displayOnForeground: true,  // Display notification even when the app is in the foreground
+//       ),
+//     );
+//   }
+//
+// // Custom Call Notification with Profile Picture
+//   Future<void> _createCallNotification(
+//       String roomId,
+//       String callerId,
+//       String callType,
+//       String callTitle,
+//       String callBody,
+//       String profileImageUrl) async {
+//     print("+++++++++++++++++++++++ Creating Custom Call Notification");
+//     AwesomeNotifications().createNotification(
+//       content: NotificationContent(
+//         id: 1,
+//         // Unique notification ID
+//         channelKey: 'call_channel',
+//         title: callTitle,
+//         // User's name
+//         body: callBody,
+//         // Call type: audio or video
+//         category: NotificationCategory.Call,
+//         // Important for call notifications
+//         payload: {
+//           'roomId': roomId,
+//           'callerId': callerId,
+//           'callType': callType,
+//         },
+//         notificationLayout: NotificationLayout.BigPicture,
+//         // Custom layout with image
+//         // bigPicture: profileImageUrl,
+//         // Profile picture of the caller
+//         autoDismissible: false,
+//         // Cannot be dismissed manually
+//         locked: true,
+//         // Prevent swiping away the notification
+//         color: Colors.deepPurple,
+//         // Custom color for the notification
+//         backgroundColor: Colors.white,
+//         // Background color for contrast
+//         // largeIcon: profileImageUrl, // Profile image as large icon
+//         // soundSource: 'resource://raw/custom_ringtone', // Custom ringtone file
+//       ),
+//       actionButtons: [
+//         NotificationActionButton(
+//           key: 'ACCEPT_CALL',
+//           label: 'Accept',
+//           autoDismissible: false,
+//           // Keeps notification even after action
+//           showInCompactView: true,
+//           // Displays in compact view (like in a call)
+//           // buttonType: ActionButtonType.InputField, // You can customize button types if needed
+//           // icon: 'resource://drawable/ic_accept_call',
+//           // Custom accept icon
+//         ),
+//
+//         NotificationActionButton(
+//           key: 'REJECT_CALL',
+//           label: 'Reject',
+//           autoDismissible: true,
+//           // Dismiss after reject action
+//           showInCompactView: true,
+//           // Compact view support
+//           // icon: 'resource://drawable/ic_reject_call', // Custom reject icon
+//         ),
+//       ],
+//     );
+//   }
 
   // Future<void> showCallNotification(
   //     BuildContext context, Map<String, dynamic> message) async {
@@ -534,13 +790,15 @@ else{
   void setUpFirebaseNotifications(BuildContext context) {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("+++++++++++++++++++++++ Firebase OnMessage Triggered");
-      showCallNotification(context, message.data);
+      showNotification(message.data);
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       print("+++++++++++++++++++++++ Firebase OnMessageOpenedApp Triggered");
       handleMessage(context, message.data);
     });
+
+
 
 
 
@@ -557,10 +815,8 @@ else{
   }
 }
 
-// Background message handler
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: ${message.messageId}");
-}
+
+
 
 // class NotificationServices {
 //   FirebaseMessaging messaging = FirebaseMessaging.instance;

@@ -1,31 +1,29 @@
 
-import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
+import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/theme/theme.dart';
-import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'app/routes/app_pages.dart';
 
 @pragma('vm:entry-point')
+
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-
-
-  Get.toNamed(Routes.AUDIO_CALL_SCREEN);
-  // Get.to(
-  //     CallAcceptDeclinePage(
-  //       user: user.value!,
-  //       callType: callType == 'video' ? CallType.video : CallType.audio,
-  //       callStatus: DuringCallStatus.ringing,
-  //       roomId: roomId!,
-  //     ),
+  // Initialize Firebase if it's not already initialized
   await Firebase.initializeApp();
-}
 
+  print("Handling a background message: ${message.messageId}");
+
+  // Check if there is data to process (indicating a data-only message)
+  if (message.data.isNotEmpty) {
+    // Initialize NotificationServices and call showNotification
+    final NotificationServices notificationServices = NotificationServices();
+    await notificationServices.showNotification(message.data,from: 'back');
+  }
+}
 
 
 
@@ -38,6 +36,7 @@ FirebaseAnalytics analytics = FirebaseAnalytics.instance;
     await Firebase.initializeApp();
     // final NotificationServices notificationServices = NotificationServices();
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
 
 
 

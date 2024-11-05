@@ -67,6 +67,9 @@ class CallController extends GetxController {
     super.onInit();
     getCurrentUser();
     callStatus = initialCallStatus ?? DuringCallStatus.calling;
+    print(callStatus);
+    print('#######################################');
+
     checkAndRequestPermissions();
 
   }
@@ -210,7 +213,8 @@ class CallController extends GetxController {
         await webrtcService.openMicrophoneOnly(localRenderer, remoteRenderer);
         isSpeakerEnabled.value = true;
         toggleSpeaker();
-      } else if (callType == CallType.video) {
+      }
+      else if (callType == CallType.video) {
         // Open both the camera and microphone for video calls
         await webrtcService.openUserMedia(localRenderer, remoteRenderer);
         isSpeakerEnabled.value = false;
@@ -240,6 +244,17 @@ class CallController extends GetxController {
         _playRingtoneAndVibrate();
 
       }
+
+
+      else if(callStatus == DuringCallStatus.accepted){
+        roomId = initialRoomId;
+
+        await webrtcService.joinRoom(roomId!, remoteRenderer, Get.context!);
+
+
+      }
+
+
 
       listenToCallStatus(roomId!);
 
@@ -322,15 +337,30 @@ class CallController extends GetxController {
       var headers = {'Content-Type': 'application/json'};
       var request = http.Request(
           'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
+      // request.body = json.encode({
+      //   "token": fcmToken,
+      //   "roomId": roomId,
+      //   "userId": userId,
+      //   "callType": callType
+      // });
+      print('__________/////////////////////////***************');
+
       request.body = json.encode({
         "token": fcmToken,
         "roomId": roomId,
         "userId": userId,
-        "callType": callType
+        "callType": callType,
+        "notificationType": "call",
+        // "messageContent": "hi"
       });
 
+
+
       request.headers.addAll(headers);
+      print("22222222222222222");
+
       http.StreamedResponse response = await request.send();
+      print("-----------------------------++++++++++++++++++");
 
       if (response.statusCode == 200) {
         print(await response.stream.bytesToString());

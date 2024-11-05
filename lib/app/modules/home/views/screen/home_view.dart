@@ -1,5 +1,4 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
-import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/home_controller.dart';
@@ -9,6 +8,8 @@ class HomePage extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    print('KKKKKKKKKKKKKKKKKKKKK');
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     Get.put(HomeController());
@@ -24,9 +25,7 @@ class HomePage extends GetView<HomeController> {
                 return controller.pageSections[index];
               },
               onPageChanged: (index) {
-                // Check condition on page change
                 if (controller.isStackFinish.value) {
-                  // Prevent page change if the condition is not met
                   controller.pageController.jumpToPage(
                     controller.pageController.page!.round(),
                   );

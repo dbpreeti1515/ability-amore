@@ -331,34 +331,15 @@ class UserRepository {
       print(
           "Current Location: Latitude: ${position.latitude}, Longitude: ${position.longitude}");
       return position;
-      // Convert the latitude and longitude to an address
-      List<Placemark> placemarks =
-          await placemarkFromCoordinates(position.latitude, position.longitude);
 
-      // if (placemarks.isNotEmpty) {
-      //   Placemark place = placemarks[0];
-      //   String address =
-      //       "${place.street}, ${place.locality}, ${place.postalCode}, ${place.country}";
-      //
-      //   print("Address: $address");
-      //
-      //   // Pass the address to the callback
-      //   onAddressChanged(address);
-      //   isLoading.value = false;
-      //
-      //   // Pass the address to the parent widget
-      // }
     } catch (e) {
       print("Error getting current location or address: $e");
       return null;
     }
   }
 
-  // Future<Position> getCurrentUserLocation() async {
-  //   return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-  // }
+
   Future<Map<String, double>?> getCoordinatesFromAddress(String address) async {
-    // Replace with an actual API call, e.g., Google Maps Geocoding API
     final response = await http.get(Uri.parse(
         'https://maps.googleapis.com/maps/api/geocode/json?key=AIzaSyCx-cGRGxdiU0cYI0q5TdWvATXEsIXUYFY&address=$address'));
     if (response.statusCode == 200) {
@@ -432,26 +413,30 @@ class UserRepository {
     }
 
     // Calculate the distance between currentUser and user
-    double distance = calculateDistance(
-      currentUserPosition.latitude,
-      currentUserPosition.longitude,
-      userCoordinates['latitude']!,
-      userCoordinates['longitude']!,
-    );
+    double distance = 0.0;
+    if (!preferences.isGlobalSearch) {
+      distance = calculateDistance(
+        currentUserPosition.latitude,
+        currentUserPosition.longitude,
+        userCoordinates['latitude']!,
+        userCoordinates['longitude']!,
+      );
 
-    // Parse the search radius from preferences and apply as the maximum allowed distance
-    double searchRadius = double.tryParse(preferences.distanceRange) ??
-        50.0; // Default to 50 km if parsing fails
+      // Parse the search radius from preferences and apply as the maximum allowed distance
+      double searchRadius = double.tryParse(preferences.distanceRange) ?? 50.0; // Default to 50 km if parsing fails
 
-    // Filter out users who are outside the search radius
-    if (distance > searchRadius) {
-      print(
-          'User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
-      return false;
+      // Filter out users who are outside the search radius
+      if (distance > searchRadius) {
+        print('User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
+        return false;
+      }
+
+      print('Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
+    } else {
+      print('Global search is enabled, skipping distance filter for user: ${user.uid}');
     }
 
-    print(
-        'Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
+
 
     // Parse age from dob
     int userAge = _calculateAge(user.dob);

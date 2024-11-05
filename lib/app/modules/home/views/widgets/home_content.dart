@@ -61,12 +61,10 @@ class SwipeCardWidget extends GetView<HomeController> {
           ),
           SizedBox(height: height * 0.02),
 
-
           ElevatedButton(
               onPressed: () {
                 // controller.isRefresh.value = true;
                 controller.refreshUsers();
-
               },
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -96,29 +94,17 @@ class SwipeCardWidget extends GetView<HomeController> {
     );
   }
 
-  // Widget to show empty state when all profiles are swiped
-
-  // Extract SwipeCards to a method for better readability
   Widget _buildSwipeCards(BuildContext context) {
     return SwipeCards(
       matchEngine: controller.matchEngine,
       itemBuilder: (BuildContext context, int index) {
-        // Defer the state update until after the current frame is built
         WidgetsBinding.instance.addPostFrameCallback((_) {
           controller.index.value = index;
         });
         return HomeContentWidget(index: index);
       },
       onStackFinished: () {
-        controller.setCanSwitchPage(
-            true); // Allow switching only after all cards are swiped
-
-        // controller.isStackFinish.value = true;
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   const SnackBar(
-        //     content: Text("You have reached the end of the stack."),
-        //   ),
-        // );
+        controller.setCanSwitchPage(true);
       },
       itemChanged: (SwipeItem item, int index) {
         debugPrint("Item: ${item.content}, Index: $index");
@@ -128,28 +114,6 @@ class SwipeCardWidget extends GetView<HomeController> {
     );
   }
 
-  // Widget _buildSwipeCards(BuildContext context) {
-  //   return SwipeCards(
-  //     matchEngine: controller.matchEngine,
-  //     itemBuilder: (BuildContext context, int index) {
-  //       controller.index.value = index;
-  //       return HomeContentWidget(index: index);
-  //     },
-  //     onStackFinished: () {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //             content: Text("You have reached the end of the stack.")),
-  //       );
-  //     },
-  //     itemChanged: (SwipeItem item, int index) {
-  //       debugPrint("Item: ${item.content}, Index: $index");
-  //     },
-  //     upSwipeAllowed: true,
-  //     fillSpace: true,
-  //   );
-  // }
-
-  // Bottom action buttons extracted into a method for clarity
   Widget _buildBottomActions(double height, double width, String targetUserId) {
     return Align(
       alignment: Alignment.bottomCenter,
@@ -178,20 +142,12 @@ class SwipeCardWidget extends GetView<HomeController> {
             CircleIcon(
               onPressed: () {
                 controller.dislikeUser(targetUserId);
-
-                // UserRepository().dislikeUser(targetUserId).then((value) {
-                //   controller.matchEngine.currentItem?.nope();
-                // });
               },
               imagePath: AppSvg.cross,
             ),
             CircleIcon(
               onPressed: () {
                 controller.superLikeUser(targetUserId);
-                // UserRepository().superLikeUser(targetUserId).then((value) {
-                //   controller.matchEngine.currentItem?.superLike();
-                //   controller.showStars();
-                // });
               },
               imagePath: AppSvg.star,
               color: Colors.yellowAccent.shade700,
@@ -199,10 +155,6 @@ class SwipeCardWidget extends GetView<HomeController> {
             CircleIcon(
               onPressed: () {
                 controller.likeUser(targetUserId);
-                // UserRepository().likeUser(targetUserId).then((value) {
-                //   controller.matchEngine.currentItem?.like();
-                //   controller.showHearts();
-                // });
               },
               imagePath: AppSvg.heart,
               color: AppColor.appColorPink,
@@ -233,7 +185,6 @@ class SwipeCardWidget extends GetView<HomeController> {
     );
   }
 
-  // Stars animation as a separate method
   Widget _buildStarsAnimation(double height, double width) {
     return Obx(
       () => controller.showingStars.value
@@ -318,21 +269,23 @@ class SwipeCardWidget extends GetView<HomeController> {
   List<Widget> _buildAppBarActions(double width, double height) {
     return [
       InkWell(
-        onTap: () {},
-        child: Padding(
-          padding: EdgeInsets.only(right: width * 0.025),
-          child: Icon(
+        onTap: () {
+          controller.updateIsGlobalSearch();
+        },
+        child: Obx(
+          () => Icon(
             Icons.language,
-            color: controller.matchPreferences.value!.isGlobalSearch?Colors.blue:Colors.black,
+            color: controller.matchPreferences.value!.isGlobalSearch
+                ? Colors.blue
+                : Colors.black,
             size: width * 0.065,
           ),
         ),
       ),
-      SizedBox(width: width * 0.02),
+      SizedBox(width: width * 0.04),
       InkWell(
         onTap: () {
           controller.getUserMatchPreferences(controller);
-          // Get.to(MatchPreferencesScreen(controller: controller,));
         },
         child: Padding(
           padding: EdgeInsets.only(right: width * 0.05),
@@ -355,8 +308,6 @@ class HomeContentWidget extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    // controller.currentUserData.value = controller.usersList[index];
-
     controller.iniliatizePage(controller.usersList[index]);
     final size = MediaQuery.sizeOf(context);
     final height = size.height;
@@ -386,10 +337,6 @@ class HomeContentWidget extends GetView<HomeController> {
       TextStyle? userNameTextStyle, TextStyle? userLocationTextStyle) {
     return Container(
       width: width,
-      // padding: EdgeInsets.symmetric(
-      //   horizontal: width * 0.05,
-      //   vertical: height * 0.06,
-      // ),
       margin: EdgeInsets.only(
         top: height * 0.025,
         right: width * 0.05,
@@ -399,6 +346,8 @@ class HomeContentWidget extends GetView<HomeController> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(25),
         color: AppColor.grey,
+        // color: Colors.red,
+
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
@@ -432,8 +381,9 @@ class HomeContentWidget extends GetView<HomeController> {
               width: width,
               height: height,
               loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null)
+                if (loadingProgress == null) {
                   return child; // Image is fully loaded, show the image
+                }
                 return Shimmer.fromColors(
                   baseColor: Colors.grey[300]!,
                   highlightColor: Colors.grey[100]!,
@@ -459,14 +409,43 @@ class HomeContentWidget extends GetView<HomeController> {
             ),
           ),
           // Text content (Name, Location, etc.)
-          Positioned(
-            bottom: height * 0.05,
-            left: width * 0.05,
-            right: width * 0.05,
-            child: SizedBox(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              // color: Colors.red,
               width: width * 0.9,
+              // height: height * 0.17,
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.05, vertical: height * 0.05),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(25),
+                      bottomRight: Radius.circular(25)),
+                  gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.8),
+                        Colors.black.withOpacity(0.7),
+                        Colors.black.withOpacity(0.5),
+                        Colors.black.withOpacity(0.2),
+                        Colors.black.withOpacity(0.1),
+
+                        // Colors.black.withOpacity(0.7),
+                        // Colors.black.withOpacity(0.7),
+                        // Start with a solid color at the bottom
+                        // Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.0),
+                        // Fade to transparent towards the top
+                      ])),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   MySubHeadingText(
                     text: user.name,
@@ -483,14 +462,14 @@ class HomeContentWidget extends GetView<HomeController> {
                     fontWeight: FontWeight.w400,
                     textAlign: TextAlign.start,
                   ),
-                  SizedBox(height: height * 0.005),
-                  MySubHeadingText(
-                    text: '15 KMs',
-                    color: AppColor.white,
-                    fontSize: width * 0.04,
-                    fontWeight: FontWeight.w400,
-                    textAlign: TextAlign.start,
-                  ),
+                  // SizedBox(height: height * 0.005),
+                  // MySubHeadingText(
+                  //   text: '15 KMs',
+                  //   color: AppColor.white,
+                  //   fontSize: width * 0.04,
+                  //   fontWeight: FontWeight.w400,
+                  //   textAlign: TextAlign.start,
+                  // ),
                 ],
               ),
             ),
@@ -500,54 +479,6 @@ class HomeContentWidget extends GetView<HomeController> {
     );
   }
 
-  // // Method to build the profile card
-  // Widget _buildProfileCard(UserModel user, double width, double height, TextStyle? userNameTextStyle, TextStyle? userLocationTextStyle) {
-  //   return Container(
-  //     width: width,
-  //     padding: EdgeInsets.symmetric(
-  //       horizontal: width * 0.05,
-  //       vertical: height * 0.06,
-  //     ),
-  //     margin: EdgeInsets.only(
-  //       top: height * 0.025,
-  //       right: width * 0.05,
-  //       bottom: width * 0.1,
-  //       left: width * 0.05,
-  //     ),
-  //     decoration: BoxDecoration(
-  //       borderRadius: BorderRadius.circular(25),
-  //       color: AppColor.grey,
-  //       image: DecorationImage(
-  //         image: NetworkImage(user.profilePhotoUrls[0]),
-  //         fit: BoxFit.cover,
-  //         onError: (exception, stackTrace) {
-  //
-  //           },
-  //
-  //       ),
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: Colors.black.withOpacity(0.2),
-  //           spreadRadius: 2,
-  //           blurRadius: 7,
-  //           offset: const Offset(0, 2),
-  //         ),
-  //       ],
-  //     ),
-  //     child: Column(
-  //       mainAxisAlignment: MainAxisAlignment.end,
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Text(user.name, style: userNameTextStyle),
-  //         const SizedBox(height: 8),
-  //         Text(user.location, style: userLocationTextStyle),
-  //         Text('15 KMs', style: userLocationTextStyle),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Method to build swipe indicator (Like/Dislike)
   Widget _buildSwipeIndicator(double width, double height) {
     return Obx(
       () {
@@ -556,7 +487,6 @@ class HomeContentWidget extends GetView<HomeController> {
                 controller.swipeValue.value == "Dislike")) {
           return const SizedBox(); // Return empty widget if conditions aren't met
         }
-
         return Align(
           alignment: controller.swipeValue.value == "Like"
               ? Alignment.topLeft

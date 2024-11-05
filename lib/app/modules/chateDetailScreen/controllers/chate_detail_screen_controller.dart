@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ability_amore/app/commanModels/userModel.dart';
@@ -18,7 +19,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
-
+import 'package:http/http.dart' as http;
 class ChateDetailScreenController extends GetxController {
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
   var userName = ''.obs; // To store the passed UserName
@@ -236,8 +237,13 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
+
+
+
   // Upload the recorded audio file to Firebase Storage and send the message
   Future<void> uploadAudioFile(String chatRoomId, String audioFilePath) async {
+    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: 'Sent a voice message');
+
     try {
       await chatRepository.sendMessage(
         chatRoomId: chatRoomId,
@@ -254,6 +260,8 @@ class ChateDetailScreenController extends GetxController {
   RxBool isImageUploading = false.obs;
 
   Future<void> uploadImageFile(String chatRoomId, File file) async {
+    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: 'Sent a file');
+
     try {
       Get.back();
       await ChatRepository()
@@ -294,17 +302,70 @@ class ChateDetailScreenController extends GetxController {
   }
 
   Future<void> sendMessage(String message) async {
+    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: message);
+
     try {
       await chatRepository.sendMessage(
         chatRoomId: chatRoomData.value.chatRoomId!,
         textMessage: message,
         messageType: chatModel.MessageType.text,
       );
+      print('+++++++++');
+      print(message);
+
+
+
+
+
+
+
+
+
     } catch (e) {
       print('Error sending message: $e');
     }
   }
 
+
+  Future sendNotification(
+      {required String fcmToken,
+        required String userId,
+        required String messageContent
+
+
+      }) async {
+    try {
+      var headers = {'Content-Type': 'application/json'};
+      var request = http.Request(
+          'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
+
+
+      request.body = json.encode({
+        "token": fcmToken,
+        "userId": userId,
+        "notificationType": "message",
+        "messageContent": messageContent
+      });
+
+
+
+      request.headers.addAll(headers);
+      print("22222222222222222");
+
+      http.StreamedResponse response = await request.send();
+      print("-----------------------------++++++++++++++++++");
+
+      if (response.statusCode == 200) {
+        print(await response.stream.bytesToString());
+      } else {
+        print(response.reasonPhrase);
+      }
+    } catch (e) {
+      print(e.toString());
+      print(
+          '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{P}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
+    }
+  }
   Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
 
   Future<void> getOppUser() async {

@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
+import 'package:http/http.dart' as http;
 class UserDetailScreenController extends GetxController {
   final PageController imageController = PageController();
   var imagePage = 0.obs;
@@ -42,6 +44,48 @@ class UserDetailScreenController extends GetxController {
     'assets/dummyImages/Frame 48095569.png'
   ];
 
+  Future sendNotification(
+      {required String fcmToken,
+        required String userId,
+        required String messageContent
+
+
+      }) async {
+    try {
+      var headers = {'Content-Type': 'application/json'};
+      var request = http.Request(
+          'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
+
+
+      request.body = json.encode({
+        "token": fcmToken,
+        "userId": userId,
+        "notificationType": "message",
+        "messageContent": messageContent
+      });
+
+
+
+      request.headers.addAll(headers);
+      print("22222222222222222");
+
+      http.StreamedResponse response = await request.send();
+      print("-----------------------------++++++++++++++++++");
+
+      if (response.statusCode == 200) {
+        print(await response.stream.bytesToString());
+      } else {
+        print(response.reasonPhrase);
+      }
+    } catch (e) {
+      print(e.toString());
+      print(
+          '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{P}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
+    }
+  }
+
+
+
   TextEditingController commentController =
       TextEditingController();
   Future commentOnPost(String imageId, String imageUrl) async {
@@ -60,7 +104,6 @@ class UserDetailScreenController extends GetxController {
     } catch (e) {
       print('Error commenting on post: $e');
       MySnackBar.showToast(message: e.toString());
-
     }
   }
 
