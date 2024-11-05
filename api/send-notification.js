@@ -10,21 +10,37 @@ module.exports = async (req, res) => {
     return res.status(405).json({ message: 'Only POST requests are allowed' });
   }
 
-  const { token, roomId, userId, callType } = req.body; 
-  if (!token || !roomId || !userId || !callType) {
+  let { token, roomId, userId, callType, messageContent, notificationType } = req.body; 
+  if (!token || !userId || !notificationType) {
     return res.status(400).send('Missing required fields');
   }
 
+  let title = '';
+  let bodymsg = '';
+  
+  if(notificationType === 'call'){
+    title = callType === 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
+    bodymsg = `Incoming ${callType} call from ${userId}`;
+  }else{
+    title = messageContent;
+    bodymsg = messageContent;
+  }
+  callType = callType ? callType : '';
+  messageContent = messageContent ? messageContent : '';
+  roomId = roomId ? roomId : '';
+  
   const message = {
     token: token,  // FCM device token of the recipient
     notification: {
-      title: callType === 'video' ? 'Incoming Video Call' : 'Incoming Audio Call',
-      body: `Incoming ${callType === 'video' ? 'Video' : 'Audio'} call from ${userId}`,
+      title: title,
+      body: bodymsg,
     },
     data: {
       roomId: roomId,
       userId: userId,
-      callType: callType,  // "audio" or "video"
+      callType: callType, 
+      notificationType: notificationType,
+      messageContent: messageContent,
       action: 'incoming_call'
     },
     android: {
