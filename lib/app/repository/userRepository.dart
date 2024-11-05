@@ -1,17 +1,23 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
 import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import '../commanModels/commentModel.dart';
 
 class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
 
   Future<void> updateIsOnCall(String userId, bool isOnCall) async {
     try {
@@ -37,12 +43,14 @@ class UserRepository {
       // Check if the user is logged in
       if (currentUser != null) {
         // Fetch the user's document from Firestore
-        DocumentSnapshot userDoc = await _firestore.collection('users').doc(currentUser.uid).get();
+        DocumentSnapshot userDoc =
+            await _firestore.collection('users').doc(currentUser.uid).get();
 
         // Check if the document exists
         if (userDoc.exists) {
           // Get the 'isOnCall' field value
-          bool isOnCall = userDoc.get('isOnCall') ?? false;  // Default to false if the field is null
+          bool isOnCall = userDoc.get('isOnCall') ??
+              false; // Default to false if the field is null
           return isOnCall;
         } else {
           print('User not found');
@@ -73,8 +81,6 @@ class UserRepository {
     }
   }
 
-
-
   Future<List<Hobby>> fetchHobbiesFromFirestore() async {
     List<Hobby> hobbiesList = [];
 
@@ -87,7 +93,8 @@ class UserRepository {
 
       if (hobbiesDocument.exists) {
         print("______________________***********///////");
-        Map<String, dynamic> data = hobbiesDocument.data() as Map<String, dynamic>;
+        Map<String, dynamic> data =
+            hobbiesDocument.data() as Map<String, dynamic>;
         if (data.containsKey('Hobbies')) {
           List<dynamic> hobbiesArray = data['Hobbies'];
           for (var hobbyMap in hobbiesArray) {
@@ -98,18 +105,20 @@ class UserRepository {
     } catch (e) {
       print("Error fetching hobbies: $e");
     }
-print(hobbiesList);
+    print(hobbiesList);
     return hobbiesList;
   }
 
   // Function to fetch user data by userId and map it to UserModel
   Future<UserModel?> getUserById(String userId) async {
     try {
-      DocumentSnapshot userDoc = await _firestore.collection('users').doc(userId).get();
+      DocumentSnapshot userDoc =
+          await _firestore.collection('users').doc(userId).get();
 
       if (userDoc.exists) {
         Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
-        return UserModel.fromMap(userData);  // Convert Firestore document to UserModel
+        return UserModel.fromMap(
+            userData); // Convert Firestore document to UserModel
       } else {
         MySnackBar.showError(message: 'User not found');
         return null;
@@ -117,11 +126,14 @@ print(hobbiesList);
     } on FirebaseException catch (e) {
       // Firebase-specific exceptions
       if (e.code == 'permission-denied') {
-        MySnackBar.showError(message: 'Permission denied. You do not have access to this data.');
+        MySnackBar.showError(
+            message: 'Permission denied. You do not have access to this data.');
       } else if (e.code == 'not-found') {
         MySnackBar.showError(message: 'User data not found.');
       } else {
-        MySnackBar.showError(message: 'An error occurred while fetching user data: ${e.message}');
+        MySnackBar.showError(
+            message:
+                'An error occurred while fetching user data: ${e.message}');
       }
       return null;
     } catch (e) {
@@ -139,7 +151,9 @@ print(hobbiesList);
     } on FirebaseException catch (e) {
       // Firebase-specific exceptions
       if (e.code == 'permission-denied') {
-        MySnackBar.showError(message: 'Permission denied. You do not have access to save this data.');
+        MySnackBar.showError(
+            message:
+                'Permission denied. You do not have access to save this data.');
       } else if (e.code == 'resource-exhausted') {
         MySnackBar.showError(message: 'Quota exceeded. Try again later.');
       } else {
@@ -152,7 +166,8 @@ print(hobbiesList);
   }
 
   // Function to update specific user fields
-  Future<void> updateUser(String userId, Map<String, dynamic> updatedData) async {
+  Future<void> updateUser(
+      String userId, Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('users').doc(userId).update(updatedData);
       MySnackBar.showSuccess(message: 'User data updated successfully');
@@ -161,7 +176,8 @@ print(hobbiesList);
       if (e.code == 'not-found') {
         MySnackBar.showError(message: 'User not found.');
       } else if (e.code == 'permission-denied') {
-        MySnackBar.showError(message: 'Permission denied. You cannot update this data.');
+        MySnackBar.showError(
+            message: 'Permission denied. You cannot update this data.');
       } else {
         MySnackBar.showError(message: 'Error updating user data: ${e.message}');
       }
@@ -181,7 +197,8 @@ print(hobbiesList);
       if (e.code == 'not-found') {
         MySnackBar.showError(message: 'User not found. Cannot delete.');
       } else if (e.code == 'permission-denied') {
-        MySnackBar.showError(message: 'Permission denied. Cannot delete this data.');
+        MySnackBar.showError(
+            message: 'Permission denied. Cannot delete this data.');
       } else {
         MySnackBar.showError(message: 'Error deleting user data: ${e.message}');
       }
@@ -190,53 +207,597 @@ print(hobbiesList);
       MySnackBar.showError(message: 'Unexpected error: $e');
     }
   }
-  // New function to fetch all users and store them in a list
+
   Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
     List<UserModel> userList = [];
     try {
       final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
-     var u =  FirebaseAuthService().getCurrentUser();
-      print('Current user ID: $currentUserId');
 
       if (currentUserId == null) {
-        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+        MySnackBar.showError(
+            message: 'Error: Unable to retrieve current user.');
         return userList;
       }
+
+      // Fetch match preferences for the current user
+      MatchPreferenceModel? userPreferences =
+          await _fetchUserPreferences(currentUserId);
+      if (userPreferences == null) {
+        MySnackBar.showError(
+            message: 'Error: Unable to retrieve user preferences.');
+        return userList;
+      }
+
+      // Query users based on profile completeness
       QuerySnapshot querySnapshot = await _firestore
           .collection('users')
-          .where('profileComplete', isEqualTo: true) // Only query completed profiles
+          .where('profileComplete', isEqualTo: true)
           .get();
 
+      // Filter results based on user preferences
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
-        print(userData['uid']);
-        print('Document ID: ${doc.id}');
-        if (doc.id != currentUserId) { // Filter out current user manually
-          userList.add(UserModel.fromMap(userData));
-          print('-----------------------------------------');
+        if (doc.id != currentUserId) {
+          // Exclude the current user
+          UserModel user = UserModel.fromMap(userData);
+          UserModel? currentUser = await getCurrentUser();
+          Position? currentUserPosition = await getCurrentUserLocation();
+          Map<String, double>? userCoordinates =
+              await getCoordinatesFromAddress(user.location);
 
+          // Apply additional filtering based on preferences
+          if (_matchesUserPreferences(user, userPreferences, currentUser!,
+              currentUserPosition, userCoordinates)) {
+            userList.add(user);
+          }
         }
       }
 
       return userList;
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        MySnackBar.showError(message: 'Permission denied. You do not have access to fetch users.');
+        MySnackBar.showError(
+            message:
+                'Permission denied. You do not have access to fetch users.');
       } else {
         MySnackBar.showError(message: 'Error fetching users: ${e.message}');
       }
       return userList; // Return an empty list in case of error
     } catch (e) {
-
-
-      print(StackTrace.fromString(e.toString()));
       MySnackBar.showError(message: 'Unexpected error: $e');
       return userList; // Return an empty list in case of error
     }
   }
 
+  Future<MatchPreferenceModel?> _fetchUserPreferences(String userId) async {
+    try {
+      DocumentSnapshot snapshot =
+          await _firestore.collection('match_preferences').doc(userId).get();
+
+      if (snapshot.exists) {
+        return MatchPreferenceModel.fromMap(
+            snapshot.data() as Map<String, dynamic>);
+      }
+    } catch (e) {
+      MySnackBar.showError(message: 'Error fetching preferences: $e');
+    }
+    return null; // Return null if preferences are not found or an error occurs
+  }
+
+  Future<bool> _handleLocationPermission() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Check if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      // Location services are not enabled, prompt the user to enable it in settings
+      await Geolocator.openLocationSettings(); // Open location settings
+      return false;
+    }
+
+    // Check if app has location permissions
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      // Request location permission
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return false;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      // Permissions are denied forever, open app settings
+      await Geolocator.openAppSettings(); // Navigate to app settings
+      return false;
+    }
+
+    return true;
+  }
+
+  // Function to get current location and convert it to an address
+  Future<Position?> getCurrentUserLocation() async {
+    final hasPermission = await _handleLocationPermission();
+    if (!hasPermission) {
+      // Handle the case where location permissions are not granted
+      print("Location permissions are not granted");
+    }
+
+    try {
+      // Get the current location
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+
+      print(
+          "Current Location: Latitude: ${position.latitude}, Longitude: ${position.longitude}");
+      return position;
+      // Convert the latitude and longitude to an address
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(position.latitude, position.longitude);
+
+      // if (placemarks.isNotEmpty) {
+      //   Placemark place = placemarks[0];
+      //   String address =
+      //       "${place.street}, ${place.locality}, ${place.postalCode}, ${place.country}";
+      //
+      //   print("Address: $address");
+      //
+      //   // Pass the address to the callback
+      //   onAddressChanged(address);
+      //   isLoading.value = false;
+      //
+      //   // Pass the address to the parent widget
+      // }
+    } catch (e) {
+      print("Error getting current location or address: $e");
+      return null;
+    }
+  }
+
+  // Future<Position> getCurrentUserLocation() async {
+  //   return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+  // }
+  Future<Map<String, double>?> getCoordinatesFromAddress(String address) async {
+    // Replace with an actual API call, e.g., Google Maps Geocoding API
+    final response = await http.get(Uri.parse(
+        'https://maps.googleapis.com/maps/api/geocode/json?key=AIzaSyCx-cGRGxdiU0cYI0q5TdWvATXEsIXUYFY&address=$address'));
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      if (json['status'] == 'OK' && json['results'].isNotEmpty) {
+        final lat = json['results'][0]['geometry']['location']['lat'];
+        final lng = json['results'][0]['geometry']['location']['lng'];
+        return {'latitude': lat, 'longitude': lng};
+      } else {
+        print('No results found for the address: $address');
+      }
+    } else {
+      print('Failed to fetch coordinates: ${response.statusCode}');
+    }
+
+    return null;
+  }
+
+  double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    const earthRadius = 6371; // Radius of Earth in kilometers
+    double dLat = _degreesToRadians(lat2 - lat1);
+    double dLon = _degreesToRadians(lon2 - lon1);
+
+    double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_degreesToRadians(lat1)) *
+            cos(_degreesToRadians(lat2)) *
+            sin(dLon / 2) *
+            sin(dLon / 2);
+
+    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return earthRadius * c; // Distance in kilometers
+  }
+  double _degreesToRadians(double degrees) {
+    return degrees * (pi / 180);
+  }
+
+// Helper function to filter users based on match preferences
+  bool _matchesUserPreferences(UserModel user, MatchPreferenceModel preferences,
+      UserModel currentUser, var currentUserPosition, var userCoordinates) {
+    // Check if the user's profile is visible
+    if (!user.profileVisibility) {
+      print('Profile visibility is set to false, excluding user: ${user.uid}');
+      return false;
+    }
+    // Exclude users who are in the current user's blocked, liked, disliked, or matched lists
+    bool isBlocked = currentUser.blockedUsers.contains(user.uid);
+    bool isLiked = currentUser.likedUsers.contains(user.uid);
+    bool isLikedBy = currentUser.likedBy.contains(user.uid);
+    bool isSuperLiked = currentUser.superLike.contains(user.uid);
+    bool isSuperLikedBy = currentUser.superLikeBy.contains(user.uid);
+    bool isMatched = currentUser.matchedUserList.contains(user.uid);
+    bool isDisliked = currentUser.disLikedUsers.contains(user.uid);
+
+    if (isBlocked ||
+        isLiked ||
+        isLikedBy ||
+        isSuperLiked ||
+        isSuperLikedBy ||
+        isMatched ||
+        isDisliked) {
+      print(
+          'User ${user.uid} is excluded from results due to the following reasons:');
+      if (isBlocked) print('- User is in the blocked list.');
+      if (isLiked) print('- User is in the liked list.');
+      if (isLikedBy) print('- User is in the likedBy list.');
+      if (isSuperLiked) print('- User is in the superLiked list.');
+      if (isSuperLikedBy) print('- User is in the superLikedBy list.');
+      if (isMatched) print('- User is in the matched list.');
+      if (isDisliked) print('- User is in the disliked list.');
+      return false;
+    }
+
+    // Calculate the distance between currentUser and user
+    double distance = calculateDistance(
+      currentUserPosition.latitude,
+      currentUserPosition.longitude,
+      userCoordinates['latitude']!,
+      userCoordinates['longitude']!,
+    );
+
+    // Parse the search radius from preferences and apply as the maximum allowed distance
+    double searchRadius = double.tryParse(preferences.distanceRange) ??
+        50.0; // Default to 50 km if parsing fails
+
+    // Filter out users who are outside the search radius
+    if (distance > searchRadius) {
+      print(
+          'User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
+      return false;
+    }
+
+    print(
+        'Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
+
+    // Parse age from dob
+    int userAge = _calculateAge(user.dob);
+    int minAge = _parseToInt(preferences.minAgeRange, defaultValue: 0);
+    int maxAge = _parseToInt(preferences.maxAgeRange, defaultValue: 100);
+    bool ageMatches = userAge >= minAge && userAge <= maxAge;
+
+    // Gender preference (if specified, filter by it; otherwise include all)
+    bool genderMatches =
+        preferences.gender.isEmpty || user.gender == preferences.gender;
+
+    // "Searching For" preference (if specified, filter by it; otherwise include all)
+    bool searchingForMatches = preferences.searchingFor.isEmpty ||
+        user.whatAreYouSearchingFor == preferences.searchingFor;
+
+    // Height preference (include users with height <= preference height)
+    double userHeight = _parseHeight(user.height);
+    double prefHeight = _parseHeight(preferences.heightFormat);
+    bool heightMatches = userHeight <= prefHeight;
+
+    // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
+    bool smokeMatches =
+        preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
+    bool drinkMatches = preferences.alcohol.isEmpty ||
+        user.doYouDrinkAlcohol == preferences.alcohol;
+    bool exerciseMatches = preferences.exercise.isEmpty ||
+        user.doYouExercise == preferences.exercise;
+    bool disabilityMatches = preferences.disability.isEmpty ||
+        user.yourDisabilityType == preferences.disability;
+
+    // Print values for debugging
+    print(
+        'User Age: $userAge, Min Age: $minAge, Max Age: $maxAge, Age Matches: $ageMatches');
+    print(
+        'User Gender: ${user.gender}, Preference Gender: ${preferences.gender}, Gender Matches: $genderMatches');
+    print(
+        'User Searching For: ${user.whatAreYouSearchingFor}, Preference Searching For: ${preferences.searchingFor}, Searching For Matches: $searchingForMatches');
+    print(
+        'User Height: $userHeight, Preference Height: $prefHeight, Height Matches: $heightMatches');
+    print(
+        'User Smoking: ${user.doYouSmoke}, Preference Smoking: ${preferences.smoking}, Smoking Matches: $smokeMatches');
+    print(
+        'User Drinking: ${user.doYouDrinkAlcohol}, Preference Drinking: ${preferences.alcohol}, Drinking Matches: $drinkMatches');
+    print(
+        'User Exercise: ${user.doYouExercise}, Preference Exercise: ${preferences.exercise}, Exercise Matches: $exerciseMatches');
+    print(
+        'User Disability: ${user.yourDisabilityType}, Preference Disability: ${preferences.disability}, Disability Matches: $disabilityMatches');
+
+    // Combine all conditions (union-style flexibility for optional filters)
+    bool allMatches = ageMatches &&
+        genderMatches &&
+        searchingForMatches &&
+        heightMatches &&
+        smokeMatches &&
+        drinkMatches &&
+        exerciseMatches &&
+        disabilityMatches;
+
+    print('All Conditions Match: $allMatches');
+
+    return allMatches;
+  }
+
+//   bool _matchesUserPreferences(UserModel user, MatchPreferenceModel preferences) {
+//     // Parse age from dob
+//     if (!user.profileVisibility) {
+//       print('Profile visibility is set to false, excluding user: ${user.uid}');
+//       return false; // Exclude users with profileVisibility set to false
+//     }
+//     int userAge = _calculateAge(user.dob);
+//     int minAge = _parseToInt(preferences.minAgeRange, defaultValue: 0);
+//     int maxAge = _parseToInt(preferences.maxAgeRange, defaultValue: 100);
+//     bool ageMatches = userAge >= minAge && userAge <= maxAge;
+//
+//     // Gender preference (if specified, filter by it; otherwise include all)
+//     bool genderMatches = preferences.gender.isEmpty || user.gender == preferences.gender;
+//
+//     // "Searching For" preference (if specified, filter by it; otherwise include all)
+//     bool searchingForMatches = preferences.searchingFor.isEmpty || user.whatAreYouSearchingFor == preferences.searchingFor;
+//
+//     // Height preference (include users with height <= preference height)
+//     double userHeight = _parseHeight(user.height);
+//     double prefHeight = _parseHeight(preferences.heightFormat);
+//     bool heightMatches = userHeight <= prefHeight;
+//
+//     // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
+//     bool smokeMatches = preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
+//     bool drinkMatches = preferences.alcohol.isEmpty || user.doYouDrinkAlcohol == preferences.alcohol;
+//     bool exerciseMatches = preferences.exercise.isEmpty || user.doYouExercise == preferences.exercise;
+//     bool disabilityMatches = preferences.disability.isEmpty || user.yourDisabilityType == preferences.disability;
+//
+//     // Print values for debugging
+//     print('User Age: $userAge, Min Age: $minAge, Max Age: $maxAge, Age Matches: $ageMatches');
+//     print('User Gender: ${user.gender}, Preference Gender: ${preferences.gender}, Gender Matches: $genderMatches');
+//     print('User Searching For: ${user.whatAreYouSearchingFor}, Preference Searching For: ${preferences.searchingFor}, Searching For Matches: $searchingForMatches');
+//     print('User Height: $userHeight, Preference Height: $prefHeight, Height Matches: $heightMatches');
+//     print('User Smoking: ${user.doYouSmoke}, Preference Smoking: ${preferences.smoking}, Smoking Matches: $smokeMatches');
+//     print('User Drinking: ${user.doYouDrinkAlcohol}, Preference Drinking: ${preferences.alcohol}, Drinking Matches: $drinkMatches');
+//     print('User Exercise: ${user.doYouExercise}, Preference Exercise: ${preferences.exercise}, Exercise Matches: $exerciseMatches');
+//     print('User Disability: ${user.yourDisabilityType}, Preference Disability: ${preferences.disability}, Disability Matches: $disabilityMatches');
+//
+//     // Combine all conditions (union-style flexibility for optional filters)
+//     bool allMatches = ageMatches &&
+//         genderMatches &&
+//         searchingForMatches &&
+//         heightMatches &&
+//         smokeMatches &&
+//         drinkMatches &&
+//         exerciseMatches &&
+//         disabilityMatches;
+//
+//     print('All Conditions Match: $allMatches');
+//
+//     return allMatches;
+//   }
+
+// Utility to calculate age from date of birth
+  int _calculateAge(String dob) {
+    try {
+      DateTime birthDate = DateTime.parse(dob);
+      DateTime today = DateTime.now();
+      int age = today.year - birthDate.year;
+      if (today.month < birthDate.month ||
+          (today.month == birthDate.month && today.day < birthDate.day)) {
+        age--;
+      }
+      return age;
+    } catch (e) {
+      print("Error parsing date of birth: $dob, defaulting to 0");
+      return 0; // Default age if parsing fails
+    }
+  }
+
+// Utility to parse height from a string format like "5.5" or "5.5 feet"
+  double _parseHeight(String heightString) {
+    try {
+      // Take only numeric part (ignores any units or trailing characters)
+      String normalizedHeight = heightString.split(' ').first.trim();
+      return double.parse(normalizedHeight);
+    } catch (e) {
+      print("Error parsing height: $heightString, defaulting to 0.0");
+      return 0.0; // Default to 0.0 if parsing fails
+    }
+  }
+
+// Utility to parse integers with a default fallback
+  int _parseToInt(String value, {int defaultValue = 0}) {
+    try {
+      // Try parsing as double first, then convert to int
+      return double.parse(value).toInt();
+    } catch (e) {
+      print("Error parsing integer: $value, defaulting to $defaultValue");
+      return defaultValue;
+    }
+  }
+
+  // New function to fetch all users and store them in a list
+//   Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
+//     List<UserModel> userList = [];
+//     try {
+//       final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+//
+//       if (currentUserId == null) {
+//         MySnackBar.showError(
+//             message: 'Error: Unable to retrieve current user.');
+//         return userList;
+//       }
+//
+//       // Fetch match preferences for the current user
+//       MatchPreferenceModel? userPreferences =
+//           await _fetchUserPreferences(currentUserId);
+//       if (userPreferences == null) {
+//         MySnackBar.showError(
+//             message: 'Error: Unable to retrieve user preferences.');
+//         return userList;
+//       }
+//
+//       // Query users based on profile completeness
+//       QuerySnapshot querySnapshot = await _firestore
+//           .collection('users')
+//           .where('profileComplete', isEqualTo: true)
+//           .get();
+//
+//       // Filter results based on user preferences
+//       for (var doc in querySnapshot.docs) {
+//         Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
+//         if (doc.id != currentUserId) {
+//           // Exclude the current user
+//           UserModel user = UserModel.fromMap(userData);
+//
+//           // Apply additional filtering based on preferences
+//           if (_matchesUserPreferences(user, userPreferences)) {
+//             userList.add(user);
+//           }
+//         }
+//       }
+//
+//       return userList;
+//     } on FirebaseException catch (e) {
+//       if (e.code == 'permission-denied') {
+//         MySnackBar.showError(
+//             message:
+//                 'Permission denied. You do not have access to fetch users.');
+//       } else {
+//         MySnackBar.showError(message: 'Error fetching users: ${e.message}');
+//       }
+//       return userList; // Return an empty list in case of error
+//     } catch (e) {
+//       MySnackBar.showError(message: 'Unexpected error: $e');
+//       print(e);
+//       return userList; // Return an empty list in case of error
+//     }
+//   }
+//
+// // Helper function to fetch user preferences
+//   Future<MatchPreferenceModel?> _fetchUserPreferences(String userId) async {
+//     try {
+//       DocumentSnapshot snapshot =
+//           await _firestore.collection('match_preferences').doc(userId).get();
+//
+//       if (snapshot.exists) {
+//         return MatchPreferenceModel.fromMap(
+//             snapshot.data() as Map<String, dynamic>);
+//       }
+//     } catch (e) {
+//       MySnackBar.showError(message: 'Error fetching preferences: $e');
+//     }
+//     return null; // Return null if preferences are not found or an error occurs
+//   }
+//
+// // Helper function to filter users based on match preferences
+//   bool _matchesUserPreferences(
+//       UserModel user, MatchPreferenceModel preferences) {
+//     // Calculate age from dob
+//     int userAge = _calculateAge(user.dob);
+//     int minAge = int.parse(preferences.minAgeRange);
+//     int maxAge = int.parse(preferences.maxAgeRange);
+//
+//     // Age preference (allow users within the range)
+//     bool ageMatches = userAge >= minAge && userAge <= maxAge;
+//
+//     // Gender preference (if specified, filter by it; otherwise include all)
+//     bool genderMatches =
+//         preferences.gender.isEmpty || user.gender == preferences.gender;
+//
+//     // "Searching For" preference (if specified, filter by it; otherwise include all)
+//     bool searchingForMatches = preferences.searchingFor.isEmpty ||
+//         user.whatAreYouSearchingFor == preferences.searchingFor;
+//
+//     // Height preference (include users with height <= preference height)
+//     // double userHeight = _parseHeight(user.height);
+//     // double prefHeight = _parseHeight(preferences.heightFormat);
+//     // bool heightMatches = userHeight <= prefHeight;
+//
+//     // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
+//     bool smokeMatches =
+//         preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
+//     bool drinkMatches = preferences.alcohol.isEmpty ||
+//         user.doYouDrinkAlcohol == preferences.alcohol;
+//     bool exerciseMatches = preferences.exercise.isEmpty ||
+//         user.doYouExercise == preferences.exercise;
+//     bool disabilityMatches = preferences.disability.isEmpty ||
+//         user.yourDisabilityType == preferences.disability;
+//
+//     // Combine all conditions (union-style flexibility for optional filters)
+//     return ageMatches &&
+//         genderMatches &&
+//         searchingForMatches &&
+//         // heightMatches &&
+//         smokeMatches &&
+//         drinkMatches &&
+//         exerciseMatches &&
+//         disabilityMatches;
+//   }
+//
+// // Utility to calculate age from date of birth
+//   int _calculateAge(String dob) {
+//     DateTime birthDate = DateTime.parse(dob);
+//     DateTime today = DateTime.now();
+//     int age = today.year - birthDate.year;
+//     if (today.month < birthDate.month ||
+//         (today.month == birthDate.month && today.day < birthDate.day)) {
+//       age--;
+//     }
+//     return age;
+//   }
+//
+// // Utility to parse height from a string format like "5.5 feet"
+//   double _parseHeight(String heightString) {
+//     try {
+//       // Trim whitespace and handle any trailing units
+//       String normalizedHeight = heightString.split(' ').first.trim();
+//       return double.parse(normalizedHeight);
+//     } catch (e) {
+//       print("Error parsing height: $heightString, defaulting to 0.0");
+//       return 0.0; // Default to 0.0 if parsing fails
+//     }
+//   }
+
+  // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
+  //   List<UserModel> userList = [];
+  //   try {
+  //     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+  //    var u =  FirebaseAuthService().getCurrentUser();
+  //     print('Current user ID: $currentUserId');
+  //
+  //     if (currentUserId == null) {
+  //       MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+  //       return userList;
+  //     }
+  //     QuerySnapshot querySnapshot = await _firestore
+  //         .collection('users')
+  //         .where('profileComplete', isEqualTo: true) // Only query completed profiles
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
+  //       print(userData['uid']);
+  //       print('Document ID: ${doc.id}');
+  //       if (doc.id != currentUserId) { // Filter out current user manually
+  //         userList.add(UserModel.fromMap(userData));
+  //         print('-----------------------------------------');
+  //
+  //       }
+  //     }
+  //
+  //     return userList;
+  //   } on FirebaseException catch (e) {
+  //     if (e.code == 'permission-denied') {
+  //       MySnackBar.showError(message: 'Permission denied. You do not have access to fetch users.');
+  //     } else {
+  //       MySnackBar.showError(message: 'Error fetching users: ${e.message}');
+  //     }
+  //     return userList; // Return an empty list in case of error
+  //   } catch (e) {
+  //
+  //
+  //     print(StackTrace.fromString(e.toString()));
+  //     MySnackBar.showError(message: 'Unexpected error: $e');
+  //     return userList; // Return an empty list in case of error
+  //   }
+  // }
+
   Future<void> addCommentToImage({
-    required String targetUserId, // The ID of the user whose post/image you're commenting on
+    required String
+        targetUserId, // The ID of the user whose post/image you're commenting on
     required String imageId,
     required String imageUrl,
     required String comment,
@@ -244,17 +805,21 @@ print(hobbiesList);
     try {
       String? currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
-        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+        MySnackBar.showError(
+            message: 'Error: Unable to retrieve current user.');
         return;
       }
-      DocumentReference userCommentDoc = _firestore.collection('comments').doc(targetUserId);
-      var serverTimestamp = await _firestore.collection('serverTime').add({ 'timestamp': FieldValue.serverTimestamp() });
-      var serverTimestampValue = (await serverTimestamp.get()).data()?['timestamp'];
+      DocumentReference userCommentDoc =
+          _firestore.collection('comments').doc(targetUserId);
+      var serverTimestamp = await _firestore
+          .collection('serverTime')
+          .add({'timestamp': FieldValue.serverTimestamp()});
+      var serverTimestampValue =
+          (await serverTimestamp.get()).data()?['timestamp'];
       CommentModel newComment = CommentModel(
         commenterId: currentUserId,
         commentText: comment,
         timestamp: (serverTimestampValue as Timestamp).toDate(),
-
       );
       DocumentSnapshot docSnapshot = await userCommentDoc.get();
       if (docSnapshot.exists) {
@@ -295,8 +860,6 @@ print(hobbiesList);
       MySnackBar.showError(message: 'Error adding comment: $e');
     }
   }
-
-
 
   // Future<void> addCommentToImage({
   //   required String targetUserId, // The ID of the user whose post/image you're commenting on
@@ -358,19 +921,16 @@ print(hobbiesList);
   //   }
   // }
 
-
-
-
-
-
   Future<void> likeUser(String likedUserId) async {
     try {
       String? currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
         throw Exception("Current user not logged in.");
       }
-      DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
-      DocumentReference likedUserDoc = _firestore.collection('users').doc(likedUserId);
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+      DocumentReference likedUserDoc =
+          _firestore.collection('users').doc(likedUserId);
       WriteBatch batch = _firestore.batch();
       batch.update(currentUserDoc, {
         'likedUsers': FieldValue.arrayUnion([likedUserId]),
@@ -385,8 +945,6 @@ print(hobbiesList);
     }
   }
 
-
-
   Future<void> superLikeUser(String superLikedUserId) async {
     try {
       // Get the current user's ID
@@ -396,8 +954,10 @@ print(hobbiesList);
       }
 
       // Get the current user and superliked user documents
-      DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
-      DocumentReference superLikedUserDoc = _firestore.collection('users').doc(superLikedUserId);
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+      DocumentReference superLikedUserDoc =
+          _firestore.collection('users').doc(superLikedUserId);
 
       // Perform both updates in a batch to ensure atomicity
       WriteBatch batch = _firestore.batch();
@@ -421,7 +981,6 @@ print(hobbiesList);
     }
   }
 
-
   Future<void> dislikeUser(String dislikedUserId) async {
     try {
       // Get the current user's ID
@@ -431,15 +990,19 @@ print(hobbiesList);
       }
 
       // Get the current user document
-      DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
 
       // Fetch current user data
       DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
-      Map<String, dynamic> currentUserData = currentUserSnapshot.data() as Map<String, dynamic>;
+      Map<String, dynamic> currentUserData =
+          currentUserSnapshot.data() as Map<String, dynamic>;
 
       // Check if dislikedUserId exists in likedBy or superLikeBy
-      List<String> likedBy = List<String>.from(currentUserData['likedBy'] ?? []);
-      List<String> superLikeBy = List<String>.from(currentUserData['superLikeBy'] ?? []);
+      List<String> likedBy =
+          List<String>.from(currentUserData['likedBy'] ?? []);
+      List<String> superLikeBy =
+          List<String>.from(currentUserData['superLikeBy'] ?? []);
 
       // Prepare updates for Firestore
       Map<String, dynamic> updates = {};
@@ -458,13 +1021,12 @@ print(hobbiesList);
       // Apply the updates to the current user document
       await currentUserDoc.update(updates);
 
-      print("User disliked successfully and removed from likedBy/superLikeBy if they existed.");
+      print(
+          "User disliked successfully and removed from likedBy/superLikeBy if they existed.");
     } catch (e) {
       print("Error disliking user: $e");
     }
   }
-
-
 
   // Future<void> dislikeUser(String dislikedUserId) async {
   //   try {
@@ -486,9 +1048,6 @@ print(hobbiesList);
   //   }
   // }
 
-
-
-
   Future<void> undoActionWithoutTracking(String targetUserId) async {
     try {
       // Get the current user's ID
@@ -498,9 +1057,11 @@ print(hobbiesList);
       }
 
       // Get the current user document
-      DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
       // Get the target user document
-      DocumentReference targetUserDoc = _firestore.collection('users').doc(targetUserId);
+      DocumentReference targetUserDoc =
+          _firestore.collection('users').doc(targetUserId);
 
       // Perform updates in a batch to ensure atomicity
       WriteBatch batch = _firestore.batch();
@@ -533,10 +1094,8 @@ print(hobbiesList);
       String userId = _auth.currentUser!.uid;
 
       // Fetch the document from the match_preferences collection
-      DocumentSnapshot doc = await _firestore
-          .collection('match_preferences')
-          .doc(userId)
-          .get();
+      DocumentSnapshot doc =
+          await _firestore.collection('match_preferences').doc(userId).get();
 
       // Check if the document exists
       if (doc.exists) {
@@ -563,7 +1122,10 @@ print(hobbiesList);
       Map<String, dynamic> preferencesMap = preferences.toMap();
 
       // Update the Firestore document in the match_preferences collection
-      await _firestore.collection('match_preferences').doc(userId).update(preferencesMap);
+      await _firestore
+          .collection('match_preferences')
+          .doc(userId)
+          .update(preferencesMap);
 
       MySnackBar.showSuccess(message: 'Match preferences updated successfully');
     } catch (e) {
@@ -571,5 +1133,4 @@ print(hobbiesList);
       MySnackBar.showError(message: 'Error updating match preferences: $e');
     }
   }
-
 }

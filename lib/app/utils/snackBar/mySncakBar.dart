@@ -80,8 +80,7 @@ class MySnackBar {
                       Get.closeCurrentSnackbar();
                     },
                     icon: Icon(Icons.clear,
-                        color: Colors.black,
-                        size: width * 0.052)),
+                        color: Colors.black, size: width * 0.052)),
               )
             ],
           ),
@@ -93,17 +92,20 @@ class MySnackBar {
     });
   }
 
-  static void showWarning({String title = 'Check Your Input', required String message, int durationInSeconds = 5}) {
+  static void showWarning(
+      {String title = 'Check Your Input',
+      required String message,
+      int durationInSeconds = 5}) {
     _debouncer.run(() {
       Get.rawSnackbar(
         messageText: Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(width * 0.04),
-            border: Border.all(color: AppColor.appColorDartPink),
+            border: Border.all(color: AppColor.yellowDark),
             boxShadow: [
               BoxShadow(
-                color: AppColor.appColorDartPink.withOpacity(0.3),
+                color: AppColor.yellowDark.withOpacity(0.3),
                 spreadRadius: 1,
                 blurRadius: 2,
                 offset: const Offset(0, 2), // changes position of shadow
@@ -117,13 +119,6 @@ class MySnackBar {
                     horizontal: width * 0.05, vertical: height * 0.018),
                 child: Row(
                   children: [
-                    SvgPicture.asset(
-                      'assets/bottombarIcons/warningSnackBarIcon.svg',
-                      width: width * 0.11,
-                    ),
-                    SizedBox(
-                      width: width * 0.03,
-                    ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -131,9 +126,9 @@ class MySnackBar {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             MySubHeadingText(
-                              text: title,
-                              fontWeight: FontWeight.w600,
-                            ),
+                                text: title,
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.yellowDark),
                           ],
                         ),
                         SizedBox(
@@ -143,6 +138,7 @@ class MySnackBar {
                           width: width * 0.65,
                           child: MySubHeadingText(
                             text: message,
+                            color: Colors.black,
                             fontWeight: FontWeight.w400,
                             fontSize: width * 0.03,
                             maxLines: 2,
@@ -161,8 +157,7 @@ class MySnackBar {
                       Get.closeCurrentSnackbar();
                     },
                     icon: Icon(Icons.clear,
-                        color: AppColor.appColorDartPink,
-                        size: width * 0.052)),
+                        color: AppColor.black, size: width * 0.052)),
               )
             ],
           ),
@@ -174,8 +169,11 @@ class MySnackBar {
     });
   }
 
-  static void showError({String title = 'Action Failed', required String message, int durationInSeconds = 5}) {
-    _debouncer.run((){
+  static void showError(
+      {String title = 'Action Failed',
+      required String message,
+      int durationInSeconds = 5}) {
+    _debouncer.run(() {
       Get.rawSnackbar(
         messageText: Container(
           decoration: BoxDecoration(
@@ -212,9 +210,9 @@ class MySnackBar {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             MySubHeadingText(
-                                text: title,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.red,
+                              text: title,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.red,
                             ),
                           ],
                         ),
@@ -244,8 +242,7 @@ class MySnackBar {
                       Get.closeCurrentSnackbar();
                     },
                     icon: Icon(Icons.clear,
-                        color: Colors.black,
-                        size: width * 0.052)),
+                        color: Colors.black, size: width * 0.052)),
               )
             ],
           ),
@@ -254,7 +251,6 @@ class MySnackBar {
         duration: Duration(seconds: durationInSeconds),
         snackPosition: SnackPosition.TOP,
       );
-
     });
   }
 

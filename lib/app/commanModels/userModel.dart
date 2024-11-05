@@ -94,7 +94,9 @@ class UserModel {
       religion: map['religion'] ?? '',
       whoAreYou: map['whoAreYou'] ?? '',
       isOnCall: map['isOnCall'] ?? false,
-      hobbies: List<Hobby>.from(map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ?? []),
+      hobbies: List<Hobby>.from(
+          map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ??
+              []),
       height: map['height'] ?? '',
       doYouSmoke: map['doYouSmoke'] ?? '',
       doYouDrinkAlcohol: map['doYouDrinkAlcohol'] ?? '',
@@ -118,7 +120,8 @@ class UserModel {
       newMatchNotification: map['newMatchNotification'] ?? true,
       messageNotification: map['messageNotification'] ?? true,
       pushNotification: map['pushNotification'] ?? true,
-      blockedUsers: List<String>.from(map['blockedUsers'] ?? []), // Initialize blockedUsers
+      blockedUsers: List<String>.from(
+          map['blockedUsers'] ?? []), // Initialize blockedUsers
     );
   }
 
@@ -222,7 +225,8 @@ class UserModel {
       yourDisabilityType: yourDisabilityType ?? this.yourDisabilityType,
       describeDisability: describeDisability ?? this.describeDisability,
       whomToConnectWidth: whomToConnectWidth ?? this.whomToConnectWidth,
-      whatAreYouSearchingFor: whatAreYouSearchingFor ?? this.whatAreYouSearchingFor,
+      whatAreYouSearchingFor:
+          whatAreYouSearchingFor ?? this.whatAreYouSearchingFor,
       fcmToken: fcmToken ?? this.fcmToken,
       isOnCall: isOnCall ?? this.isOnCall,
       profilePhotoUrls: profilePhotoUrls ?? List.from(this.profilePhotoUrls),
@@ -239,7 +243,8 @@ class UserModel {
       newMatchNotification: newMatchNotification ?? this.newMatchNotification,
       messageNotification: messageNotification ?? this.messageNotification,
       pushNotification: pushNotification ?? this.pushNotification,
-      blockedUsers: blockedUsers ?? List.from(this.blockedUsers), // New field in copyWith
+      blockedUsers:
+          blockedUsers ?? List.from(this.blockedUsers), // New field in copyWith
     );
   }
 }
@@ -480,6 +485,3 @@ class UserModel {
 //     );
 //   }
 // }
-
-
-

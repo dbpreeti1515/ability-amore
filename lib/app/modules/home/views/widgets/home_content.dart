@@ -19,7 +19,6 @@ class SwipeCardWidget extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    // Calculate height and width once to avoid redundant calls
     final size = MediaQuery.of(context).size;
     final height = size.height;
     final width = size.width;
@@ -28,19 +27,76 @@ class SwipeCardWidget extends GetView<HomeController> {
       () => controller.isLoading.value
           ? const Center(child: CircularProgressIndicator())
           : Scaffold(
-
               appBar: _buildAppBar(height, width),
-              body: Stack(
-                children: [
-                  _buildSwipeCards(context),
-                  controller.usersList.isEmpty?Center(child: MySubHeadingText(text: 'No User',color: Colors.black,),):  _buildBottomActions(height, width, controller.usersList[controller.index.value].uid),
-                  _buildHeartsAnimation(height, width),
-                  _buildStarsAnimation(height, width),
-                ],
-              ),
+              body: !controller.isStackFinish.value
+                  ? Stack(
+                      children: [
+                        _buildSwipeCards(context),
+                        controller.usersList.isEmpty
+                            ? _buildEmptyState(context, height, width)
+                            : _buildBottomActions(
+                                height,
+                                width,
+                                controller
+                                    .usersList[controller.index.value].uid),
+                        _buildHeartsAnimation(height, width),
+                        _buildStarsAnimation(height, width),
+                      ],
+                    )
+                  : _buildEmptyState(context, height, width),
             ),
     );
   }
+
+  Widget _buildEmptyState(BuildContext context, double height, double width) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          MySubHeadingText(
+            text: 'No More Profiles Available',
+            color: Colors.black,
+            fontSize: width * 0.06,
+            fontWeight: FontWeight.bold,
+          ),
+          SizedBox(height: height * 0.02),
+
+
+          ElevatedButton(
+              onPressed: () {
+                // controller.isRefresh.value = true;
+                controller.refreshUsers();
+
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: MySubHeadingText(
+                  text: 'Tap To Refresh',
+                  fontSize: width * 0.03,
+                ),
+              )),
+          SizedBox(height: height * 0.01),
+
+          MySubHeadingText(
+            text: 'Expand Search Criteria',
+            color: Colors.blue,
+            fontSize: width * 0.03,
+          )
+          // TextButton(
+          //   onPressed: () {
+          //     // controller.expandSearchPreferences(); // Option to expand search criteria
+          //   },
+          //   child: Text(
+          //     'Expand Search Criteria',
+          //     style: TextStyle(color: Colors.blue),
+          //   ),
+          // ),
+        ],
+      ),
+    );
+  }
+
+  // Widget to show empty state when all profiles are swiped
 
   // Extract SwipeCards to a method for better readability
   Widget _buildSwipeCards(BuildContext context) {
@@ -54,11 +110,15 @@ class SwipeCardWidget extends GetView<HomeController> {
         return HomeContentWidget(index: index);
       },
       onStackFinished: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("You have reached the end of the stack."),
-          ),
-        );
+        controller.setCanSwitchPage(
+            true); // Allow switching only after all cards are swiped
+
+        // controller.isStackFinish.value = true;
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text("You have reached the end of the stack."),
+        //   ),
+        // );
       },
       itemChanged: (SwipeItem item, int index) {
         debugPrint("Item: ${item.content}, Index: $index");
@@ -238,7 +298,7 @@ class SwipeCardWidget extends GetView<HomeController> {
               SizedBox(height: height * 0.006),
               Text("Hello", style: Get.textTheme.bodyLarge),
               SizedBox(
-                width: width*0.5,
+                width: width * 0.5,
                 child: MySubHeadingText(
                   text: controller.userData.value?.name ?? '',
                   color: AppColor.appColorDartPink,
@@ -263,7 +323,7 @@ class SwipeCardWidget extends GetView<HomeController> {
           padding: EdgeInsets.only(right: width * 0.025),
           child: Icon(
             Icons.language,
-            color: AppColor.black,
+            color: controller.matchPreferences.value!.isGlobalSearch?Colors.blue:Colors.black,
             size: width * 0.065,
           ),
         ),

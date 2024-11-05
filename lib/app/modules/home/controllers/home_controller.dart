@@ -14,6 +14,8 @@ import 'package:swipe_cards/swipe_cards.dart';
 class HomeController extends GetxController {
   static HomeController instance = Get.find();
   RxBool isLoading = false.obs;
+  RxBool isRefresh = false.obs;
+  RxBool isStackFinish = false.obs;
   final UserRepository _userRepository =
       UserRepository(); // Initialize UserRepository
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
@@ -25,25 +27,38 @@ class HomeController extends GetxController {
 
   @override
   void onInit() async {
-
     super.onInit();
     fetchUserData();
     fetchAllUsers();
 // Fetch the user data on initialization
+    pageController.addListener(() {
+      if (isStackFinish.value) {
+        // Prevent switching by setting the page back to its current page
+        pageController.jumpToPage(pageController.page!.round());
+      }
+    });
   }
+
+  void setCanSwitchPage(bool value) {
+    isStackFinish.value = value;
+    update();
+  }
+
   Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
 
   void bindCurrentUser() {
     // Bind to the userController's currentUser so that it updates automatically
     ever(userController.currentUser, (user) {
       userData.value = user;
-      userData.refresh();  // This refresh ensures any listeners or UI tied to currentUserData will update
+      userData
+          .refresh(); // This refresh ensures any listeners or UI tied to currentUserData will update
     });
     ever(userController.matchPreferences, (user) {
       matchPreferences.value = user;
       matchPreferences.refresh();
     });
   }
+
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
     matchPreferences.value = userController.matchPreferences.value;
@@ -71,13 +86,38 @@ class HomeController extends GetxController {
     try {
       List<UserModel> fetchedUsers =
           await _userRepository.getAllUsersWithCompletedProfiles();
-
       usersList.assignAll(fetchedUsers); // Update observable user list
-
+      if(usersList.isEmpty){
+        isStackFinish.value = true;
+      }
       _initializeSwipeItems();
       isLoading.value = false;
     } catch (e) {
       print("Error fetching all users: $e");
+    }
+  }
+
+
+  Future<void> refreshUsers() async {
+    isRefresh.value = true;
+    isStackFinish.value = false;
+    try {
+      // Fetch new users from the repository
+      List<UserModel> fetchedUsers =
+          await _userRepository.getAllUsersWithCompletedProfiles();
+      usersList.assignAll(fetchedUsers); // Update observable user list
+
+      // Clear and reinitialize swipe items
+      swipeItems.clear();
+      _initializeSwipeItems(); // Reinitialize swipe items
+
+      // Reset index to avoid range errors
+      index.value = 0;
+
+      isRefresh.value = false;
+    } catch (e) {
+      print("Error fetching all users: $e");
+      isRefresh.value = false;
     }
   }
 
@@ -134,11 +174,7 @@ class HomeController extends GetxController {
   var disability = ''.obs;
   bool isProfileComplete = true;
 
-
-
-
   void getUserMatchPreferences(var controller) async {
-
     if (matchPreferences != null) {
       String heightString = matchPreferences.value!.heightFormat;
       RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
@@ -183,21 +219,22 @@ class HomeController extends GetxController {
     try {
       String heightString = '${height.text} ${heightFormat.value}';
       MatchPreferenceModel preferences = MatchPreferenceModel(
-        minAgeRange: minAgeRange.value.toString(),
-        maxAgeRange: maxAgeRange.value.toString(),
-        distanceRange: distanceRange.value.toString(),
-        gender: whomToConnectWidth.value,
-        searchingFor: whatAreYouSearchingFor.value,
-        heightFormat: heightString,
-        smoking: smoking.value,
-        alcohol: alcohol.value,
-        exercise: exercise.value,
-        disability: disability.value,
-        isGlobalSearch: true
-      );
-      await _userRepository.updateMatchPreferences(preferences).then((value) async{
+          minAgeRange: minAgeRange.value.toString(),
+          maxAgeRange: maxAgeRange.value.toString(),
+          distanceRange: distanceRange.value.toString(),
+          gender: whomToConnectWidth.value,
+          searchingFor: whatAreYouSearchingFor.value,
+          heightFormat: heightString,
+          smoking: smoking.value,
+          alcohol: alcohol.value,
+          exercise: exercise.value,
+          disability: disability.value,
+          isGlobalSearch: true);
+      await _userRepository
+          .updateMatchPreferences(preferences)
+          .then((value) async {
         MySnackBar.showSuccess(message: 'Preferences updated successfully');
-     await   userController.loadUserMatchPreferences();
+        await userController.loadUserMatchPreferences();
         Get.back();
         isLoading.value = false;
       }).catchError((e) {

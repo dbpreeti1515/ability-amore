@@ -54,8 +54,8 @@ class CommonList {
     CustomDropdownModel(text: 'Widowed'),
   ];
   static List<CustomDropdownModel> connectWithList = [
-    CustomDropdownModel(text: 'Men'),
-    CustomDropdownModel(text: 'Women'),
+    CustomDropdownModel(text: 'Male'),
+    CustomDropdownModel(text: 'Female'),
     CustomDropdownModel(text: 'Non-Binary'),
     CustomDropdownModel(text: 'Everyone'),
 
