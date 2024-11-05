@@ -17,13 +17,16 @@ module.exports = async (req, res) => {
 
   let title = '';
   let bodymsg = '';
-  
+  let channel = '';
+
   if(notificationType === 'call'){
     title = callType === 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
     bodymsg = `Incoming ${callType} call from ${userId}`;
+    channel = "call_channel";
   }else{
     title = messageContent;
     bodymsg = messageContent;
+    channel = "message_channel";
   }
   callType = callType ? callType : '';
   messageContent = messageContent ? messageContent : '';
@@ -31,10 +34,10 @@ module.exports = async (req, res) => {
   
   const message = {
     token: token,  // FCM device token of the recipient
-    notification: {
-      title: title,
-      body: bodymsg,
-    },
+    // notification: {
+    //   title: title,
+    //   body: bodymsg,
+    // },
     data: {
       roomId: roomId,
       userId: userId,
@@ -46,7 +49,7 @@ module.exports = async (req, res) => {
     android: {
       priority: "high",
       notification: {
-        channelId: 'call_channel',
+        channelId: channel,
         sound: 'default',
         clickAction: 'FLUTTER_NOTIFICATION_CLICK',
       },
