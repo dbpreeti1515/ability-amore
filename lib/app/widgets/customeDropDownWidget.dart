@@ -41,6 +41,10 @@ class _CustomeDropDownWidgetState extends State<CustomeDropDownWidget> {
   @override
   void initState() {
     super.initState();
+   initData();
+  }
+
+  void initData(){
     selectedOption = widget.hint;
     isGrey = widget.isGrey;
     if (selectedOption == 'Gender' ||
@@ -55,14 +59,20 @@ class _CustomeDropDownWidgetState extends State<CustomeDropDownWidget> {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.sizeOf(context).width;
+    print('))))))');
+    print(widget.hint);
+// initData();
+
+var width = MediaQuery.sizeOf(context).width;
     var height = MediaQuery.sizeOf(context).height;
     return Column(
       children: [
         InkWell(
           onTap: () {
+            print('+++');
             setState(() {
               isDropDownOpen = !isDropDownOpen;
             });
@@ -179,6 +189,186 @@ class _CustomeDropDownWidgetState extends State<CustomeDropDownWidget> {
     );
   }
 }
+
+
+
+class CustomeDropDownForMatchPrefWidget extends StatefulWidget {
+  final List<CustomDropdownModel> list;
+  final Function(String, IconData?) onSelected;
+  final String hint;
+  final IconData? downIcon;
+  bool isGrey;
+
+  CustomeDropDownForMatchPrefWidget(
+      {super.key,
+        this.downIcon,
+        required this.list,
+        required this.onSelected,
+        this.isGrey = false,
+        required this.hint});
+
+  @override
+  State<CustomeDropDownForMatchPrefWidget> createState() => _CustomeDropDownForMatchPrefWidgetState();
+}
+
+class _CustomeDropDownForMatchPrefWidgetState extends State<CustomeDropDownForMatchPrefWidget> {
+  String selectedOption = 'Select';
+  IconData? selectedIcon;
+  bool isDropDownOpen = false;
+  bool isGrey = false;
+
+  @override
+  void initState() {
+    super.initState();
+    initData();
+  }
+
+  void initData(){
+    selectedOption = widget.hint;
+    isGrey = widget.isGrey;
+    if (selectedOption == 'Gender' ||
+        selectedOption == 'Pronouns' ||
+        selectedOption == 'Religion' ||
+        selectedOption == 'Smoking...' ||
+        selectedOption == 'Alcohol...' ||
+        selectedOption == 'Exercise...' ||
+        selectedOption == 'Select your disability type' ||
+        selectedOption == 'Connect with...' || selectedOption == 'Disability...') {
+      isGrey = false;
+    }
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    print('))))))');
+    print(widget.hint);
+initData();
+
+    var width = MediaQuery.sizeOf(context).width;
+    var height = MediaQuery.sizeOf(context).height;
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            print('+++');
+            setState(() {
+              isDropDownOpen = !isDropDownOpen;
+            });
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+            width: width,
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: const Border(
+                bottom: BorderSide(
+                  color: AppColor.appColorPink,
+                  width: 1.1,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 0,
+                  blurRadius: 1,
+                  offset: const Offset(0, 3), // changes position of shadow
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    if (selectedIcon != null)
+                      Padding(
+                        padding: EdgeInsets.only(right: width * 0.025),
+                        child: Icon(
+                          selectedIcon,
+                          size: width * 0.055,
+                        ),
+                      ),
+                    MySubHeadingText(
+                      text: selectedOption,
+                      color: isGrey ? Colors.black : Colors.grey,
+                      fontSize: width * 0.035,
+                    ),
+                  ],
+                ),
+                Icon(
+                  widget.downIcon == null
+                      ? Icons.keyboard_arrow_down_outlined
+                      : widget.downIcon!,
+                  color: Colors.black,
+                  size: width * 0.06,
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: height * 0.005),
+        if (isDropDownOpen)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 1,
+                  offset: const Offset(0, 6), // changes position of shadow
+                ),
+              ],
+            ),
+            child: ListView(
+                primary: true,
+                shrinkWrap: true,
+                children: widget.list
+                    .map((e) => InkWell(
+                  onTap: () {
+                    setState(() {
+                      selectedOption = e.text;
+                      selectedIcon = e.icon;
+                      isDropDownOpen = false;
+                      isGrey = true;
+                    });
+                    widget.onSelected(e.text, e.icon);
+                  },
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: width * 0.03),
+                        child: Row(
+                          children: [
+                            e.icon != null
+                                ? Padding(
+                              padding: EdgeInsets.only(
+                                  right: width * 0.025),
+                              child: Icon(
+                                e.icon!,
+                                size: width * 0.055,
+                              ),
+                            )
+                                : Container(),
+                            MySubHeadingText(
+                              text: e.text,
+                              color: Colors.black,
+                            ),
+                          ],
+                        ),
+                      )),
+                ))
+                    .toList()),
+          )
+      ],
+    );
+  }
+}
+
 
 class CustomeDropDownForHeightWidget extends StatefulWidget {
   final List<CustomDropdownModel> list;

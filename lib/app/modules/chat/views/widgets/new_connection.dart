@@ -63,6 +63,7 @@ class NewConnectionsSection extends GetView<ChatController> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: width * 0.02),
                       child: Column(
+
                         children: [
                           Stack(
                             children: [
@@ -114,11 +115,15 @@ class NewConnectionsSection extends GetView<ChatController> {
                             ],
                           ),
                           SizedBox(height: height * 0.005),
-                          MySubHeadingText(
-                            text: user.name,
-                            color: Colors.black,
-                            fontSize: width * 0.035,
-                            fontWeight: FontWeight.w500,
+                          SizedBox(
+                            width: width*0.16,
+                            child: MySubHeadingText(
+                              text: user.name,
+                              color: Colors.black,
+                              fontSize: width * 0.035,
+                              fontWeight: FontWeight.w500,
+                              maxLines: 1,
+                            ),
                           ),
                           // Text(
                           //   user.name,

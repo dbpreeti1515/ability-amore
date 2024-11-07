@@ -98,7 +98,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                           ),
                           Obx(() => buildDropdown(
                                 AppText.searchingFor,
-                                CommonList.searchForList,
+                                CommonList.searchTypeList,
                                 controller.whatAreYouSearchingFor.value,
                                 (String value, IconData? icon) {
                                   print(value);
@@ -144,15 +144,21 @@ class MatchPreferencesScreen extends StatelessWidget {
                           //       controller.height.value,
                           //       (value) => controller.updateHeight(value!),
                           //     )),
-                          Obx(() => buildDropdown(
-                                AppText.smoking,
-                                CommonList.smokeTypeList,
-                                controller.smoking.value,
-                                (String value, IconData? icon) {
-                                  print(value);
-                                  controller.smoking.value = value;
-                                },
-                              )),
+                          Obx(() {
+                            print("____________TRILOK");
+                            print(
+                              controller.smoking.value,
+                            );
+                            return buildDropdown(
+                              AppText.smoking,
+                              CommonList.smokeTypeList,
+                              controller.smoking.value,
+                              (String value, IconData? icon) {
+                                print(value);
+                                controller.smoking.value = value;
+                              },
+                            );
+                          }),
                           Obx(() => buildDropdown(
                                 AppText.alcohol,
                                 CommonList.alcoholTypeList,
@@ -169,7 +175,6 @@ class MatchPreferencesScreen extends StatelessWidget {
                                 controller.exercise.value,
                                 (String value, IconData? icon) {
                                   print(value);
-
                                   controller.exercise.value = value;
                                 },
                               )),
@@ -183,59 +188,75 @@ class MatchPreferencesScreen extends StatelessWidget {
                                 },
                               )),
                           SizedBox(height: height * 0.01),
-                          Center(
-                            child: CustomButton(
-                              text: 'Submit',
-                              onPressed: () {
-                                print('pppppppppppppp');
-                                print(controller.whomToConnectWidth);
-                                if (controller
-                                    .whomToConnectWidth.value.isNotEmpty) {
-                                  if (controller.whatAreYouSearchingFor.value
-                                      .isNotEmpty) {
-                                    if (formKey.currentState!.validate()) {
-                                      controller.isProfileComplete = true;
-                                      controller.saveToFirestore();
-                                      // if (controller.smoking.value.isNotEmpty) {
-                                      //
-                                      //
-                                      //
-                                      //   if (controller.alcohol.value.isNotEmpty) {
-                                      //     if (controller
-                                      //         .exercise.value.isNotEmpty) {
-                                      //       if (controller.disability.value.isNotEmpty) {
-                                      //         // controller.isProfileComplete = true;
-                                      //         // controller.saveToFirestore();
-                                      //       } else {
-                                      //         MySnackBar.showToast(
-                                      //             message:
-                                      //                 'Please select Disability');
-                                      //       }
-                                      //     } else {
-                                      //       MySnackBar.showToast(
-                                      //           message:
-                                      //               'Please select Exercise');
-                                      //     }
-                                      //   } else {
-                                      //     MySnackBar.showToast(
-                                      //         message: 'Please select Alcohol');
-                                      //   }
-                                      // } else {
-                                      //   MySnackBar.showToast(
-                                      //       message: 'Please select Smoking');
-                                      // }
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              CustomButton(
+                                transparent: true,
+                                text: 'Clear',
+                                onPressed: () {
+                                  controller.clearData();
+                                  // controller.smoking.refresh();
+
+                                  controller
+                                      .update(); // Ensure the controller's observables refresh
+                                },
+                                horizontalPadding: width * 0.1,
+                              ),
+                              CustomButton(
+                                text: 'Submit',
+                                onPressed: () {
+                                  print('pppppppppppppp');
+                                  print(controller.whomToConnectWidth);
+                                  if (controller
+                                      .whomToConnectWidth.value.isNotEmpty) {
+                                    if (controller.whatAreYouSearchingFor.value
+                                        .isNotEmpty) {
+                                      if (formKey.currentState!.validate()) {
+                                        controller.isProfileComplete = true;
+                                        controller.saveToFirestore();
+                                        // if (controller.smoking.value.isNotEmpty) {
+                                        //
+                                        //
+                                        //
+                                        //   if (controller.alcohol.value.isNotEmpty) {
+                                        //     if (controller
+                                        //         .exercise.value.isNotEmpty) {
+                                        //       if (controller.disability.value.isNotEmpty) {
+                                        //         // controller.isProfileComplete = true;
+                                        //         // controller.saveToFirestore();
+                                        //       } else {
+                                        //         MySnackBar.showToast(
+                                        //             message:
+                                        //                 'Please select Disability');
+                                        //       }
+                                        //     } else {
+                                        //       MySnackBar.showToast(
+                                        //           message:
+                                        //               'Please select Exercise');
+                                        //     }
+                                        //   } else {
+                                        //     MySnackBar.showToast(
+                                        //         message: 'Please select Alcohol');
+                                        //   }
+                                        // } else {
+                                        //   MySnackBar.showToast(
+                                        //       message: 'Please select Smoking');
+                                        // }
+                                      }
+                                    } else {
+                                      MySnackBar.showToast(
+                                          message:
+                                              'Please select Searching For');
                                     }
                                   } else {
                                     MySnackBar.showToast(
-                                        message: 'Please select Searching For');
+                                        message: 'Please select Gender');
                                   }
-                                } else {
-                                  MySnackBar.showToast(
-                                      message: 'Please select Gender');
-                                }
-                              },
-                              horizontalPadding: width * 0.15,
-                            ),
+                                },
+                                horizontalPadding: width * 0.1,
+                              ),
+                            ],
                           ),
                           SizedBox(height: Get.height * 0.035),
                         ],
@@ -335,7 +356,8 @@ class MatchPreferencesScreen extends StatelessWidget {
 
   Widget buildRangeSlider(String label, double startValue, double endValue,
       void Function(double, double) onChanged) {
-    List<String> customLabels = List.generate(8, (index) => (15 + index * 5).toString());
+    List<String> customLabels =
+        List.generate(8, (index) => (15 + index * 5).toString());
 
     // List<String> customLabels = [
     //   '15',
@@ -359,7 +381,8 @@ class MatchPreferencesScreen extends StatelessWidget {
     double max = double.parse(customLabels[customLabels.length - 1]);
     // int divisions = customLabels.length - 1; // Number of divisions
 
-    int divisions = customLabels.length - 1;  // Number of divisions between labels
+    int divisions =
+        customLabels.length - 1; // Number of divisions between labels
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,27 +473,31 @@ class DividerRange extends StatelessWidget {
   }
 }
 
-
-
 Widget buildDropdown(String label, List<CustomDropdownModel> items,
     String? value, Function(String, IconData?) onSelected) {
-  print( "${label}...");
-
+  print("${label}...");
+print(value!.isNotEmpty);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-
-      MySubHeadingText(text: label,color: AppColor.appColorDartPink,fontWeight: FontWeight.w600,),
+      MySubHeadingText(
+        text: label,
+        color: AppColor.appColorDartPink,
+        fontWeight: FontWeight.w600,
+      ),
       // Text(
       //   label,
       //   style: TextStyle(color: Colors.pink, fontSize: 16),
       // ),
-      CustomeDropDownWidget(
-          downIcon: Icons.keyboard_arrow_down,
-          hint: value!.isNotEmpty ? value! : "${label}...",
-          isGrey: true,
-          list: items,
-          onSelected: onSelected),
+
+      CustomeDropDownForMatchPrefWidget(
+        downIcon: Icons.keyboard_arrow_down,
+        hint: value!.isNotEmpty ? value! : "${label}...",
+        // hint:  "${label}...",
+        isGrey: true,
+        list: items,
+        onSelected: onSelected,
+      ),
       SizedBox(height: Get.height * 0.02),
     ],
   );

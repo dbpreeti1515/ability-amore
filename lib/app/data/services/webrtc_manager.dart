@@ -308,36 +308,32 @@ class WebRtcManager {
       print("Error opening user media: $e");
     }
   }
-
   Future<void> hangUp(RTCVideoRenderer localVideo) async {
-    // Stop local stream tracks
-    List<MediaStreamTrack> tracks = localVideo.srcObject!.getTracks();
-    tracks.forEach((track) {
-      track.stop();
-    });
-    print("((((((((((((((((((((((((((((((((((((((((((((((((((");
-    // Stop remote stream if it exists
-    if (remoteStream != null) {
-      remoteStream!.getTracks().forEach((track) => track.stop());
+    // Check if local stream exists and stop its tracks
+    if (localVideo.srcObject != null) {
+      localVideo.srcObject!.getTracks().forEach((track) => track.stop());
     }
 
-    // Close peer connection
+    // Stop remote stream tracks if it exists
+    remoteStream?.getTracks().forEach((track) => track.stop());
+
+    // Close peer connection if it exists
     peerConnection?.close();
     peerConnection = null;
 
-    // Mark the room as ended in Firestore
+    // Mark the room as ended in Firestore if roomId is not null
     if (roomId != null) {
-
-      print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
       var db = FirebaseFirestore.instance;
       var roomRef = db.collection('rooms').doc(roomId);
-      await roomRef.update({'callEnded': true}); // Set callEnded to true
+      await roomRef.update({'callEnded': true});
+
       // Clean up Firestore collections
       var calleeCandidates = await roomRef.collection('calleeCandidates').get();
       calleeCandidates.docs.forEach((document) => document.reference.delete());
 
       var callerCandidates = await roomRef.collection('callerCandidates').get();
       callerCandidates.docs.forEach((document) => document.reference.delete());
+
       await roomRef.delete();  // Optionally delete the room after the call ends
     }
 
@@ -348,6 +344,46 @@ class WebRtcManager {
     localStream = null;
     remoteStream = null;
   }
+
+  // Future<void> hangUp(RTCVideoRenderer localVideo) async {
+  //   // Stop local stream tracks
+  //   List<MediaStreamTrack> tracks = localVideo.srcObject!.getTracks();
+  //   tracks.forEach((track) {
+  //     track.stop();
+  //   });
+  //   print("((((((((((((((((((((((((((((((((((((((((((((((((((");
+  //   // Stop remote stream if it exists
+  //   if (remoteStream != null) {
+  //     remoteStream!.getTracks().forEach((track) => track.stop());
+  //   }
+  //
+  //   // Close peer connection
+  //   peerConnection?.close();
+  //   peerConnection = null;
+  //
+  //   // Mark the room as ended in Firestore
+  //   if (roomId != null) {
+  //
+  //     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+  //     var db = FirebaseFirestore.instance;
+  //     var roomRef = db.collection('rooms').doc(roomId);
+  //     await roomRef.update({'callEnded': true}); // Set callEnded to true
+  //     // Clean up Firestore collections
+  //     var calleeCandidates = await roomRef.collection('calleeCandidates').get();
+  //     calleeCandidates.docs.forEach((document) => document.reference.delete());
+  //
+  //     var callerCandidates = await roomRef.collection('callerCandidates').get();
+  //     callerCandidates.docs.forEach((document) => document.reference.delete());
+  //     await roomRef.delete();  // Optionally delete the room after the call ends
+  //   }
+  //
+  //   // Dispose of media streams
+  //   localStream?.dispose();
+  //   remoteStream?.dispose();
+  //
+  //   localStream = null;
+  //   remoteStream = null;
+  // }
 
 
 

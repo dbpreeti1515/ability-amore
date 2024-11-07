@@ -5,6 +5,7 @@ import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
@@ -14,9 +15,12 @@ import 'dart:convert';
 import 'package:ability_amore/app/data/services/webrtc_manager.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
+import 'package:proximity_sensor/proximity_sensor.dart';
 import 'package:sound_mode/sound_mode.dart';
 import 'package:sound_mode/utils/ringer_mode_statuses.dart';
 import 'package:vibration/vibration.dart';
+import 'package:proximity_sensor/proximity_sensor.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class CallController extends GetxController {
   late DuringCallStatus callStatus;
@@ -69,21 +73,74 @@ class CallController extends GetxController {
     callStatus = initialCallStatus ?? DuringCallStatus.calling;
     print(callStatus);
     print('#######################################');
-
     checkAndRequestPermissions();
-
+    _listenToProximitySensor();
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+  late StreamSubscription<int> _proximitySubscription;
+
+
+
+
+
+
+  // Proximity sensor listener with debug statements
+  void _listenToProximitySensor() {
+    print("###############################");
+    _proximitySubscription = ProximitySensor.events.listen((event) {
+      bool isNear = event > 0; // Convert int to bool (0 = false, 1 = true)
+      if (isNear) {
+        // Turn off the screen to prevent accidental touches
+        WakelockPlus.disable();
+        print("Screen disabled (near proximity detected)");
+      } else {
+        // Turn on the screen when away from proximity
+        WakelockPlus.enable();
+        print("Screen enabled (far from proximity)");
+      }
+    });
+  }
+
+
+
+
+
 
   @override
   void onClose() {
-    localRenderer.dispose();
-    remoteRenderer.dispose();
-    webrtcService.hangUp(localRenderer);
-    timer?.cancel();
+    if (!isCallEnded.value) {
+      isCallEnded.value = true;
+      webrtcService.hangUp(localRenderer);
+      timer?.cancel();
+      localRenderer.dispose();
+      remoteRenderer.dispose();
+    }
+    _proximitySubscription.cancel();
+
     super.onClose();
   }
 
-
+  // @override
+  // void onClose() {
+  //   localRenderer.dispose();
+  //   remoteRenderer.dispose();
+  //   webrtcService.hangUp(localRenderer);
+  //   timer?.cancel();
+  //   super.onClose();
+  // }
+  //
 
 
 
@@ -172,32 +229,109 @@ class CallController extends GetxController {
   //     print('Permissions are required to use this feature.');
   //   }
   // }
+
   Future<void> checkAndRequestPermissions() async {
-    // Check call type to determine what permissions are needed
+    List<Permission> permissionsRequired = [];
+
+    // Determine the required permissions based on the call type
     if (callType == CallType.audio) {
-      // Only microphone permission is required for audio calls
-      var statusMic = await Permission.microphone.status;
-      if (!statusMic.isGranted) await Permission.microphone.request();
-      if (await Permission.microphone.isGranted) {
-        initializeWebRTC(); // Proceed with initializing WebRTC for audio
-      } else {
-        print('Microphone permission is required to use this feature.');
-      }
+      permissionsRequired.add(Permission.microphone);
     } else if (callType == CallType.video) {
-      // Both camera and microphone permissions are required for video calls
-      var statusCamera = await Permission.camera.status;
-      var statusMic = await Permission.microphone.status;
-      if (!statusCamera.isGranted) await Permission.camera.request();
-      if (!statusMic.isGranted) await Permission.microphone.request();
-      if (await Permission.camera.isGranted &&
-          await Permission.microphone.isGranted) {
-        initializeWebRTC(); // Proceed with initializing WebRTC for video
+      permissionsRequired.addAll([Permission.camera, Permission.microphone]);
+    }
+
+    // Request the permissions
+    Map<Permission, PermissionStatus> statuses = await permissionsRequired.request();
+
+    // Check if all permissions are granted
+    bool allGranted = statuses.values.every((status) => status.isGranted);
+
+    if (allGranted) {
+      initializeWebRTC(); // Proceed with initializing WebRTC
+    } else {
+      // Check if any permissions are permanently denied
+      bool anyPermanentlyDenied = statuses.values.any((status) => status.isPermanentlyDenied);
+
+      if (anyPermanentlyDenied) {
+        // Show a dialog directing the user to app settings
+        _showPermissionDeniedDialog(permanentlyDenied: true);
       } else {
-        print(
-            'Camera and microphone permissions are required to use this feature.');
+        // Show a dialog explaining why the permissions are needed and retry
+        _showPermissionDeniedDialog(permanentlyDenied: false);
       }
     }
   }
+
+// Helper method to show permission denied dialog
+  void _showPermissionDeniedDialog({required bool permanentlyDenied}) {
+    showDialog(
+      context: Get.context!,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Permissions Required'),
+          content: Text(
+            permanentlyDenied
+                ? 'Please enable the necessary permissions in the app settings to use this feature.'
+                : 'This feature requires access to your camera and microphone. Please allow the permissions.',
+          ),
+          actions: [
+            if (permanentlyDenied)
+              TextButton(
+                onPressed: () {
+                  openAppSettings(); // Navigate to app settings
+                  Get.back();
+                },
+                child: Text('Open Settings'),
+              ),
+            if (!permanentlyDenied)
+              TextButton(
+                onPressed: () async {
+                  Get.back();
+                  // Retry requesting permissions
+                  await checkAndRequestPermissions();
+                },
+                child: Text('Retry'),
+              ),
+            TextButton(
+              onPressed: () {
+                Get.back();
+                Get.back();
+              },
+              child: Text('Cancel'),
+            ),
+          ],
+
+        );
+      },
+    );
+  }
+
+  // Future<void> checkAndRequestPermissions() async {
+  //   // Check call type to determine what permissions are needed
+  //   if (callType == CallType.audio) {
+  //     // Only microphone permission is required for audio calls
+  //     var statusMic = await Permission.microphone.status;
+  //     if (!statusMic.isGranted) await Permission.microphone.request();
+  //     if (await Permission.microphone.isGranted) {
+  //       initializeWebRTC(); // Proceed with initializing WebRTC for audio
+  //     } else {
+  //       print('Microphone permission is required to use this feature.');
+  //     }
+  //   } else if (callType == CallType.video) {
+  //     // Both camera and microphone permissions are required for video calls
+  //     var statusCamera = await Permission.camera.status;
+  //     var statusMic = await Permission.microphone.status;
+  //     if (!statusCamera.isGranted) await Permission.camera.request();
+  //     if (!statusMic.isGranted) await Permission.microphone.request();
+  //     if (await Permission.camera.isGranted &&
+  //         await Permission.microphone.isGranted) {
+  //       initializeWebRTC(); // Proceed with initializing WebRTC for video
+  //     } else {
+  //       print(
+  //           'Camera and microphone permissions are required to use this feature.');
+  //     }
+  //   }
+  // }
   Future<void> initializeWebRTC() async {
     try {
       await localRenderer.initialize();
@@ -266,7 +400,6 @@ class CallController extends GetxController {
       print("Error during WebRTC initialization: $e");
     }
   }
-
   Future acceptCall(BuildContext context) async {
     try {
       callStatus = DuringCallStatus.accepted;
@@ -287,7 +420,6 @@ class CallController extends GetxController {
       await webrtcService.joinRoom(roomId!, remoteRenderer, context);
     } catch (e) {}
   }
-
   Future<void> rejectCall() async {
     print("____________________");
     isCallEnded.value = true;

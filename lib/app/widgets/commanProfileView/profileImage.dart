@@ -19,6 +19,7 @@ class ProfileImage extends GetView<UserDetailScreenController> {
   final String imagePath;
   final String index;
   final isAllowComment;
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +108,7 @@ class ProfileImage extends GetView<UserDetailScreenController> {
 
   // Comment input widget
   Widget _buildCommentInput() {
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -117,18 +119,25 @@ class ProfileImage extends GetView<UserDetailScreenController> {
             decoration: BoxDecoration(
               color: Colors.pink[50], // Light pink background for input area
             ),
-            child: MyTextFeild(
-              controller: controller.commentController,
-              hintText: 'Add a comment......',
-              maxLines: 5,
-              maxLength: 250,
+            child: Form(
+              key: formKey,
+              child: MyTextFeild(
+                controller: controller.commentController,
+                hintText: 'Add a comment......',
+                maxLines: 5,
+                maxLength: 250,
+              ),
             ),
           ),
+
+
           SizedBox(height: Get.height * 0.035),
           CustomButton(
             text: 'Send Comment',
             onPressed: () {
-              controller.commentOnPost(index, imagePath);
+              if(formKey.currentState!.validate()) {
+                controller.commentOnPost(index, imagePath);
+              }
             },
           ),
           SizedBox(height: Get.height * 0.01),

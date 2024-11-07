@@ -9,6 +9,7 @@ import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:swipe_cards/draggable_card.dart';
@@ -80,22 +81,100 @@ class HomeController extends GetxController {
     }
   }
 
+  bool skip = true;
 
   Future updateIsGlobalSearch() async {
+    skip = true;
     User? user = await FirebaseAuthService().getCurrentUser();
-    matchPreferences.value = matchPreferences.value!
-        .copyWith(isGlobalSearch: !matchPreferences.value!.isGlobalSearch);
-    // matchPreferences.refresh();
-    try {
-      await _firestore
-          .collection('match_preferences')
-          .doc(user!.uid)
-          .set(matchPreferences.value!.toMap());
-      userController.loadUserMatchPreferences();
-    } catch (e) {
-      MySnackBar.showToast();
+    if(matchPreferences.value!.isGlobalSearch){
+   skip =  await  _handleLocationPermission();
     }
+
+   if(skip){
+     print("&&&&&&&&&&&&&&&&&&&&");
+     print(skip);
+     matchPreferences.value = matchPreferences.value!
+         .copyWith(isGlobalSearch: !matchPreferences.value!.isGlobalSearch);
+     // matchPreferences.refresh();
+     try {
+       await _firestore
+           .collection('match_preferences')
+           .doc(user!.uid)
+           .set(matchPreferences.value!.toMap());
+       userController.loadUserMatchPreferences();
+       refreshUsers();
+     } catch (e) {
+       MySnackBar.showToast();
+     }
+   }
   }
+
+  Future<bool> _handleLocationPermission() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+    // isPermissionGranted = false;
+
+    // Check if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      await Geolocator.openLocationSettings(); // Open location settings
+      return false;
+    }
+
+    // Check location permission
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return false;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      // isGlobalSearchEnabled = true;
+      // await   updateGlobalSearch();
+      // _fetchUserPreferences(_auth.currentUser!.uid);
+      showAlertBox();
+      return false;
+    }
+
+
+
+    // isGlobalSearchEnabled = false;
+    // isPermissionGranted =true;
+    return true;
+  }
+
+  showAlertBox() {
+    return showDialog(
+      context: Get.context!,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Location Permission Denied'),
+          content: Text(
+              'Please grant location permission to access your location.'),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Geolocator.openAppSettings(); // Navigate to app settings
+                Get.back();
+              },
+              child: Text('Allow'),
+            ),
+            TextButton(
+              onPressed: () {
+                print("Global search canceled");
+                skip = false;
+                Get.back();
+              },
+              child: Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
 
   Future<void> refreshUsers() async {
     isRefresh.value = true;
@@ -171,6 +250,7 @@ class HomeController extends GetxController {
   var exercise = ''.obs;
   var disability = ''.obs;
   bool isProfileComplete = true;
+  bool isGlobalSearch = true;
 
   void getUserMatchPreferences(var controller) async {
     if (matchPreferences != null) {
@@ -205,12 +285,14 @@ class HomeController extends GetxController {
       alcohol.value = matchPreferences.value!.alcohol;
       exercise.value = matchPreferences.value!.exercise;
       disability.value = matchPreferences.value!.disability;
+      isGlobalSearch = matchPreferences.value!.isGlobalSearch;
 
       Get.to(MatchPreferencesScreen(controller: controller));
     } else {
       print('No match preferences found.');
     }
   }
+
 
   void saveToFirestore() async {
     isLoading.value = true;
@@ -227,23 +309,43 @@ class HomeController extends GetxController {
           alcohol: alcohol.value,
           exercise: exercise.value,
           disability: disability.value,
-          isGlobalSearch: true);
+          isGlobalSearch: isGlobalSearch);
       await _userRepository
           .updateMatchPreferences(preferences)
           .then((value) async {
+        Get.back();
         MySnackBar.showSuccess(message: 'Preferences updated successfully');
         await userController.loadUserMatchPreferences();
-        Get.back();
+        refreshUsers();
         isLoading.value = false;
       }).catchError((e) {
         MySnackBar.showError(message: 'Failed to update preferences: $e');
         isLoading.value = false;
       });
+
+
+      UserModel updatedUser = userController.currentUser.value!.copyWith(
+        whatAreYouSearchingFor: whatAreYouSearchingFor.value, // Update this field
+      );
+
+
+
+      // Update Firestore with the new model data
+      await _firestore.collection('users').doc(updatedUser.uid).update(updatedUser.toMap());
     } catch (e) {
       MySnackBar.showError(message: 'Failed to update preferences: $e');
       isLoading.value = false;
     }
   }
+
+  void clearData(){
+    smoking.value ='';
+    alcohol.value ='';
+    exercise.value = '';
+    disability.value = '';
+    smoking.refresh();
+  }
+
 
   void updateRange(double min, double max) {
     minAgeRange.value = min;

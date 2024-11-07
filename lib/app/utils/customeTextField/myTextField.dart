@@ -177,6 +177,9 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 return null;
               }
 
+
+
+
               else if (widget.validator == "Email") {
                 final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
                 if (!emailRegExp.hasMatch(value!)) {
@@ -190,16 +193,22 @@ class _MyTextFeildState extends State<MyTextFeild> {
                 }
               } else if (widget.validator == "Name") {
                 // Updated regex to allow letters, numbers, underscores, and spaces
-                final usernameRegExp = RegExp(r'^[a-zA-Z0-9_ ]+$');
+                // final usernameRegExp = RegExp(r'^[a-zA-Z0-9_ ]+$');
+                print(widget.validator);
+                  // final usernameRegExp = RegExp(r'^[a-zA-Z0-9_]+$');
+
+
+                final usernameRegExp = RegExp(r'^[a-zA-Z]+( [a-zA-Z]+)*$');
+
                 print("(((((((+++++++++++++++++)))))))");
                 print(inputText.isEmpty);
                 if (inputText.trim().isEmpty) {
-                  return 'Name can only contain letters, numbers, underscores, and spaces';
+                  return 'Name cannot be empty';
                 }
                 print(widget.controller!.text.isEmpty);
-                if (!usernameRegExp.hasMatch(value!) &&
-                    inputText.trim().isEmpty) {
-                  return 'Name can only contain letters, numbers, underscores, and spaces';
+                print(value);
+                if (!usernameRegExp.hasMatch(value!) || inputText.trim().isEmpty) {
+                  return 'Only letters and a single space between words are allowed';
                 }
                 return null;
               }

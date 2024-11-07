@@ -30,13 +30,13 @@ class SplashScreenController extends GetxController {
          print(loggedIn);
          if (loggedIn) {
           User? user = _auth.currentUser;
-          updateFcmToken(user!.uid);
            bool isProfileComplete = await _isProfileComplete();
            print(isProfileComplete);
            print('_______________________________******************************');
            if (isProfileComplete) {
              // If profile is complete, navigate to the main app
              // await userController.loadCurrentUser();
+             updateFcmToken(user!.uid);
              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
              //  Get.offAllNamed(Routes.CONGRATS_SCREEN);
              // Get.to(()=>HeightScreen());

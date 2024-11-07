@@ -25,6 +25,7 @@ class SignUpScreenController extends GetxController {
   RxBool isLoading = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
+
   Future<void> registerUser() {
     String phoneNumber = completePhoneNumber.trim();
     isLoading.value = true;
@@ -68,6 +69,7 @@ class SignUpScreenController extends GetxController {
   }
 
   TextEditingController whoAreYouController = TextEditingController();
+
   // RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
   // RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
 
@@ -121,11 +123,19 @@ class SignUpScreenController extends GetxController {
   //   maxAgeIndex.value = max;
   // }
 
+  void clearData() {
+    smoking.value = '';
+    alcohol.value = '';
+    exercise.value = '';
+    disability.value = '';
+    smoking.refresh();
+  }
 
   void updateRange(double min, double max) {
     minAgeRange.value = min;
     maxAgeRange.value = max;
   }
+
   var minAgeRange = 25.0.obs;
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
@@ -147,8 +157,6 @@ class SignUpScreenController extends GetxController {
 
   List<String> photoUrls = [];
   RxBool isPhotoUploading = false.obs;
-
-
 
   Future<List<String>> uploadProfilePhotos() async {
     isPhotoUploading.value = true;
@@ -182,7 +190,6 @@ class SignUpScreenController extends GetxController {
       print("Error uploading photos: $e");
     }
 
-
     return photoUrls;
   }
 
@@ -212,28 +219,28 @@ class SignUpScreenController extends GetxController {
   // }
 
   Future<void> saveToFirestore() async {
-
     String deviceToken = await NotificationServices().getDeviceToken();
-    print("________________________________________________________________________");
+    print(
+        "________________________________________________________________________");
     print(deviceToken);
     isLoading.value = true;
     try {
       User? user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         MatchPreferenceModel matchPreference = MatchPreferenceModel(
-          minAgeRange: minAgeRange.value.toString(),
-          maxAgeRange: maxAgeRange.value.toString(),
-          distanceRange: distanceRange.value.toString(),
-          gender: whomToConnectWidth.value,
-          searchingFor: whatAreYouSearchingFor.value,
-          // Example input
-          heightFormat: '${heightController.text.trim()} ${heightFormat.value}',
-          smoking: smoking.value,
-          alcohol: alcohol.value,
-          exercise: exercise.value,
-          disability: disability.value,
-          isGlobalSearch: true
-        );
+            minAgeRange: minAgeRange.value.toString(),
+            maxAgeRange: maxAgeRange.value.toString(),
+            distanceRange: distanceRange.value.toString(),
+            gender: whomToConnectWidth.value,
+            searchingFor: whatAreYouSearchingFor.value,
+            // Example input
+            heightFormat:
+                '${heightController.text.trim()} ${heightFormat.value}',
+            smoking: smoking.value,
+            alcohol: alcohol.value,
+            exercise: exercise.value,
+            disability: disability.value,
+            isGlobalSearch: true);
         DocumentSnapshot userSnapshot = await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -246,43 +253,43 @@ class SignUpScreenController extends GetxController {
                 ? existingUserData['email'] as String
                 : emailController.text.trim();
         UserModel userModel = UserModel(
-          uid: user.uid,
-          email: email,
-          phone: phoneController.text.trim(),
-          name: nameController.text.trim(),
-          dob: selectedDob.value,
-          gender: selectedGender,
-          pronouns: selectPronouns,
-          location: selectLocation.value,
-          religion: selectReligion,
-          whoAreYou: whoAreYouController.text.trim(),
-          hobbies: selectedHobbies.value,
-          height: "${heightController.text.trim()} ${heightType.value}",
-          doYouSmoke: doYouSmoke,
-          doYouDrinkAlcohol: doYouDrinkAlcohol,
-          doYouExercise: doYouExercise,
-          yourDisabilityType: yourDisabilityType,
-          describeDisability: describeDisabilityController.text.trim(),
-          profilePhotoUrls: photoUrls,
-          profileComplete: isProfileComplete,
-          whatAreYouSearchingFor: whatAreYouSearchingFor.value,
-          whomToConnectWidth: whomToConnectWidth.value,
-          messageNotification: true,
-          newMatchNotification: true,
-          pushNotification: true,
-          profileVerification: false,
-          profileVisibility: true,
-          isOnCall: false,
-          fcmToken: deviceToken,
-          disLikedUsers: [],
-          likedBy: [],
-          likedUsers: [],
-          superLike: [],
-          superLikeBy: [],
-          chatRoomsIdList: [],
-          matchedUserList: [],
-          blockedUsers: []
-        );
+            uid: user.uid,
+            email: email,
+            phone: phoneController.text.trim(),
+            name: nameController.text.trim(),
+            dob: selectedDob.value,
+            gender: selectedGender,
+            pronouns: selectPronouns,
+            location: selectLocation.value,
+            religion: selectReligion,
+            whoAreYou: whoAreYouController.text.trim(),
+            hobbies: selectedHobbies.value,
+            height: "${heightController.text.trim()} ${heightType.value}",
+            doYouSmoke: doYouSmoke,
+            doYouDrinkAlcohol: doYouDrinkAlcohol,
+            doYouExercise: doYouExercise,
+            yourDisabilityType: yourDisabilityType,
+            describeDisability: describeDisabilityController.text.trim(),
+            profilePhotoUrls: photoUrls,
+            profileComplete: isProfileComplete,
+            whatAreYouSearchingFor: whatAreYouSearchingFor.value,
+            whomToConnectWidth: whomToConnectWidth.value,
+            messageNotification: true,
+            newMatchNotification: true,
+            pushNotification: true,
+            profileVerification: false,
+            profileVisibility: true,
+            isOnCall: false,
+            fcmToken: deviceToken,
+            disLikedUsers: [],
+            likedBy: [],
+            likedUsers: [],
+            superLike: [],
+            superLikeBy: [],
+            chatRoomsIdList: [],
+            matchedUserList: [],
+            blockedUsers: [],
+            newConnectionList: []);
         await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -309,10 +316,12 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+
   RxList<Hobby> hobbiesList = <Hobby>[].obs;
   RxList<Hobby> selectedHobbies = <Hobby>[].obs;
+
   @override
-  void onInit() async{
+  void onInit() async {
     super.onInit();
     // print(fetchHobbies());
     hobbiesList.value = await UserRepository().fetchHobbiesFromFirestore();
@@ -321,6 +330,7 @@ class SignUpScreenController extends GetxController {
       imageList.add(Rx<XFile?>(null));
     }
   }
+
   //remove image
   void removeImage(int index) {
     imageList[index].value = null;
@@ -329,6 +339,7 @@ class SignUpScreenController extends GetxController {
   ImagePicker picker = ImagePicker();
   RxList<Rx<XFile?>> imageList = <Rx<XFile?>>[].obs;
   bool _isImagePickerActive = false;
+
   Future<void> pickMultipleImages() async {
     // Check if image picker is already active
     if (_isImagePickerActive) {
@@ -338,7 +349,8 @@ class SignUpScreenController extends GetxController {
     try {
       _isImagePickerActive = true; // Set the flag to true
       // Count how many images have already been selected (i.e., are not null)
-      int selectedImagesCount = imageList.where((element) => element.value != null).length;
+      int selectedImagesCount =
+          imageList.where((element) => element.value != null).length;
 
       // Calculate how many more images can be selected
       int remainingSlots = 6 - selectedImagesCount;
@@ -366,7 +378,8 @@ class SignUpScreenController extends GetxController {
     } catch (e) {
       print("Error picking images: $e");
     } finally {
-      _isImagePickerActive = false; // Reset the flag after image picking is done
+      _isImagePickerActive =
+          false; // Reset the flag after image picking is done
     }
   }
 
@@ -418,8 +431,6 @@ class SignUpScreenController extends GetxController {
   //     _isImagePickerActive = false; // Reset the flag after image picking is done
   //   }
   // }
-
-
 
   void changeSelectedItems(
     var selectedItems,

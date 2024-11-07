@@ -50,6 +50,9 @@ dependencies:
   firebase_analytics:  # Check for the latest version
   sound_mode: ^3.0.0
   flutter_email_sender: ^6.0.3
+  proximity_sensor: ^1.2.1
+  wakelock_plus: ^1.2.8
+
 
   flutter:
     sdk: flutter

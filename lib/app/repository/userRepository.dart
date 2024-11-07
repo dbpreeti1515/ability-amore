@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -220,8 +221,7 @@ class UserRepository {
       }
 
       // Fetch match preferences for the current user
-      MatchPreferenceModel? userPreferences =
-          await _fetchUserPreferences(currentUserId);
+      MatchPreferenceModel? userPreferences = await _fetchUserPreferences(currentUserId);
       if (userPreferences == null) {
         MySnackBar.showError(
             message: 'Error: Unable to retrieve user preferences.');
@@ -269,6 +269,28 @@ class UserRepository {
     }
   }
 
+  Future<void> updateGlobalSearch() async {
+    try {
+      // Get the current user ID
+      String? userId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (userId != null) {
+        // Reference to the document in the `match_preferences` collection
+        DocumentReference userPreferencesRef = FirebaseFirestore.instance
+            .collection('match_preferences')
+            .doc(userId);
+
+        // Update the `isGlobalSearch` field to `true`
+        await userPreferencesRef.update({'isGlobalSearch': true});
+
+        print("Global search enabled successfully.");
+      } else {
+        print("Error: User is not logged in.");
+      }
+    } catch (e) {
+      print("Error updating global search: $e");
+    }
+  }
   Future<MatchPreferenceModel?> _fetchUserPreferences(String userId) async {
     try {
       DocumentSnapshot snapshot =
@@ -284,22 +306,22 @@ class UserRepository {
     return null; // Return null if preferences are not found or an error occurs
   }
 
+  bool isPermissionGranted = false;
   Future<bool> _handleLocationPermission() async {
     bool serviceEnabled;
     LocationPermission permission;
+    isPermissionGranted = false;
 
     // Check if location services are enabled
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      // Location services are not enabled, prompt the user to enable it in settings
       await Geolocator.openLocationSettings(); // Open location settings
       return false;
     }
 
-    // Check if app has location permissions
+    // Check location permission
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
-      // Request location permission
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         return false;
@@ -307,13 +329,52 @@ class UserRepository {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      // Permissions are denied forever, open app settings
-      await Geolocator.openAppSettings(); // Navigate to app settings
+      // isGlobalSearchEnabled = true;
+   await   updateGlobalSearch();
+   _fetchUserPreferences(_auth.currentUser!.uid);
       return false;
     }
 
+
+    // isGlobalSearchEnabled = false;
+    isPermissionGranted =true;
     return true;
   }
+//   Future<bool> _handleLocationPermission() async {
+//     bool serviceEnabled;
+//     LocationPermission permission;
+// print("________*******%%%%%%55555555555555");
+//     // Check if location services are enabled
+//     serviceEnabled = await Geolocator.isLocationServiceEnabled();
+//     if (!serviceEnabled) {
+//       // Location services are not enabled, prompt the user to enable it in settings
+//       print("PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP");
+//       await Geolocator.openLocationSettings(); // Open location settings
+//       return false;
+//     }
+//
+//     // Check if app has location permissions
+//     permission = await Geolocator.checkPermission();
+//     if (permission == LocationPermission.denied) {
+//       // Request location permission
+//       permission = await Geolocator.requestPermission();
+//       if (permission == LocationPermission.denied) {
+//         return false;
+//       }
+//     }
+//
+//
+//     if (permission == LocationPermission.deniedForever) {
+//       // Permissions are denied forever, open app settings
+//       // await Geolocator.openAppSettings(); // Navigate to app settings
+//       showAlertBox();
+//       print("&&&&&&&7777777");
+//       return false;
+//     }
+//
+//     return true;
+//   }
+
 
   // Function to get current location and convert it to an address
   Future<Position?> getCurrentUserLocation() async {
@@ -321,6 +382,7 @@ class UserRepository {
     if (!hasPermission) {
       // Handle the case where location permissions are not granted
       print("Location permissions are not granted");
+      return null;
     }
 
     try {
@@ -414,7 +476,7 @@ class UserRepository {
 
     // Calculate the distance between currentUser and user
     double distance = 0.0;
-    if (!preferences.isGlobalSearch) {
+    if (!preferences.isGlobalSearch  && isPermissionGranted) {
       distance = calculateDistance(
         currentUserPosition.latitude,
         currentUserPosition.longitude,
@@ -445,17 +507,22 @@ class UserRepository {
     bool ageMatches = userAge >= minAge && userAge <= maxAge;
 
     // Gender preference (if specified, filter by it; otherwise include all)
-    bool genderMatches =
-        preferences.gender.isEmpty || user.gender == preferences.gender;
+    // bool genderMatches = preferences.gender.isEmpty || user.gender == preferences.gender;
+    bool genderMatches = preferences.gender.isEmpty ||
+        preferences.gender == "Everyone" ||
+        user.gender == preferences.gender;
 
     // "Searching For" preference (if specified, filter by it; otherwise include all)
-    bool searchingForMatches = preferences.searchingFor.isEmpty ||
-        user.whatAreYouSearchingFor == preferences.searchingFor;
+    // bool searchingForMatches = preferences.searchingFor.isEmpty || user.whatAreYouSearchingFor == preferences.searchingFor;
+    bool searchingForMatches = preferences.searchingFor.trim().isEmpty ||
+        user.whatAreYouSearchingFor.trim().toLowerCase() == preferences.searchingFor.trim().toLowerCase();
 
     // Height preference (include users with height <= preference height)
     double userHeight = _parseHeight(user.height);
     double prefHeight = _parseHeight(preferences.heightFormat);
-    bool heightMatches = userHeight <= prefHeight;
+    bool heightMatches = userHeight == prefHeight;
+
+
 
     // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
     bool smokeMatches =
@@ -467,6 +534,7 @@ class UserRepository {
     bool disabilityMatches = preferences.disability.isEmpty ||
         user.yourDisabilityType == preferences.disability;
 
+    print(user.name);
     // Print values for debugging
     print(
         'User Age: $userAge, Min Age: $minAge, Max Age: $maxAge, Age Matches: $ageMatches');
@@ -500,6 +568,319 @@ class UserRepository {
     return allMatches;
   }
 
+  int _calculateAge(String dob) {
+    try {
+      DateTime birthDate = DateTime.parse(dob);
+      DateTime today = DateTime.now();
+      int age = today.year - birthDate.year;
+      if (today.month < birthDate.month ||
+          (today.month == birthDate.month && today.day < birthDate.day)) {
+        age--;
+      }
+      return age;
+    } catch (e) {
+      print("Error parsing date of birth: $dob, defaulting to 0");
+      return 0; // Default age if parsing fails
+    }
+  }
+
+// Utility to parse height from a string format like "5.5" or "5.5 feet"
+  double _parseHeight(String heightString) {
+    try {
+      // Normalize the height string by taking only the numeric part and unit
+      String normalizedHeight = heightString.toLowerCase().trim();
+
+      if (normalizedHeight.contains("cm")) {
+        // Extract numeric part and convert from cm to feet
+        double heightInCm = double.parse(normalizedHeight.split(' ').first.trim());
+        return heightInCm / 30.48; // Convert cm to feet (1 foot = 30.48 cm)
+      } else if (normalizedHeight.contains("feet") || normalizedHeight.contains("ft")) {
+        // Extract numeric part assuming it's already in feet
+        return double.parse(normalizedHeight.split(' ').first.trim());
+      } else {
+        // Default case: Assume input is in feet if no unit is specified
+        return double.parse(normalizedHeight);
+      }
+    } catch (e) {
+      print("Error parsing height: $heightString, defaulting to 0.0");
+      return 0.0; // Default to 0.0 if parsing fails
+    }
+  }
+
+
+  int _parseToInt(String value, {int defaultValue = 0}) {
+    try {
+      // Try parsing as double first, then convert to int
+      return double.parse(value).toInt();
+    } catch (e) {
+      print("Error parsing integer: $value, defaulting to $defaultValue");
+      return defaultValue;
+    }
+  }
+
+
+
+  Future<void> addCommentToImage({
+    required String
+        targetUserId, // The ID of the user whose post/image you're commenting on
+    required String imageId,
+    required String imageUrl,
+    required String comment,
+  }) async {
+    try {
+      String? currentUserId = _auth.currentUser?.uid;
+      if (currentUserId == null) {
+        MySnackBar.showError(
+            message: 'Error: Unable to retrieve current user.');
+        return;
+      }
+      DocumentReference userCommentDoc =
+          _firestore.collection('comments').doc(targetUserId);
+      var serverTimestamp = await _firestore
+          .collection('serverTime')
+          .add({'timestamp': FieldValue.serverTimestamp()});
+      var serverTimestampValue =
+          (await serverTimestamp.get()).data()?['timestamp'];
+      CommentModel newComment = CommentModel(
+        commenterId: currentUserId,
+        commentText: comment,
+        timestamp: (serverTimestampValue as Timestamp).toDate(),
+      );
+      DocumentSnapshot docSnapshot = await userCommentDoc.get();
+      if (docSnapshot.exists) {
+        Map<String, dynamic> data = docSnapshot.data() as Map<String, dynamic>;
+        List<dynamic> images = data['images'] ?? [];
+        bool imageFound = false;
+        for (var image in images) {
+          if (image['imageId'] == imageId) {
+            (image['comments'] as List<dynamic>).add(newComment.toMap());
+            image['isSeen'] = false;
+            imageFound = true;
+            break;
+          }
+        }
+        if (!imageFound) {
+          images.add(ImageCommentModel(
+            imageId: imageId,
+            imageUrl: imageUrl,
+            comments: [newComment],
+            isSeen: false, // Set isSeen to false for the new image
+          ).toMap());
+        }
+        await userCommentDoc.update({'images': images});
+      } else {
+        await userCommentDoc.set({
+          'images': [
+            ImageCommentModel(
+              imageId: imageId,
+              imageUrl: imageUrl,
+              comments: [newComment],
+            ).toMap()
+          ]
+        });
+      }
+      MySnackBar.showSuccess(message: 'Comment added successfully.');
+    } catch (e) {
+      print('Error adding comment: $e');
+      MySnackBar.showError(message: 'Error adding comment: $e');
+    }
+  }
+
+
+  Future<void> likeUser(String likedUserId) async {
+    try {
+      String? currentUserId = _auth.currentUser?.uid;
+      if (currentUserId == null) {
+        throw Exception("Current user not logged in.");
+      }
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+      DocumentReference likedUserDoc =
+          _firestore.collection('users').doc(likedUserId);
+      WriteBatch batch = _firestore.batch();
+      batch.update(currentUserDoc, {
+        'likedUsers': FieldValue.arrayUnion([likedUserId]),
+      });
+      batch.update(likedUserDoc, {
+        'likedBy': FieldValue.arrayUnion([currentUserId]),
+      });
+      await batch.commit();
+      print("User liked successfully.");
+    } catch (e) {
+      print("Error liking user: $e");
+    }
+  }
+
+  Future<void> superLikeUser(String superLikedUserId) async {
+    try {
+      // Get the current user's ID
+      String? currentUserId = _auth.currentUser?.uid;
+      if (currentUserId == null) {
+        throw Exception("Current user not logged in.");
+      }
+
+      // Get the current user and superliked user documents
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+      DocumentReference superLikedUserDoc =
+          _firestore.collection('users').doc(superLikedUserId);
+
+      // Perform both updates in a batch to ensure atomicity
+      WriteBatch batch = _firestore.batch();
+
+      // Update the current user's superLike list
+      batch.update(currentUserDoc, {
+        'superLike': FieldValue.arrayUnion([superLikedUserId]),
+      });
+
+      // Update the superliked user's superLikeBy list
+      batch.update(superLikedUserDoc, {
+        'superLikeBy': FieldValue.arrayUnion([currentUserId]),
+      });
+
+      // Commit the batch
+      await batch.commit();
+
+      print("User superliked successfully.");
+    } catch (e) {
+      print("Error superliking user: $e");
+    }
+  }
+
+  Future<void> dislikeUser(String dislikedUserId) async {
+    try {
+      // Get the current user's ID
+      String? currentUserId = _auth.currentUser?.uid;
+      if (currentUserId == null) {
+        throw Exception("Current user not logged in.");
+      }
+
+      // Get the current user document
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+
+      // Fetch current user data
+      DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
+      Map<String, dynamic> currentUserData =
+          currentUserSnapshot.data() as Map<String, dynamic>;
+
+      // Check if dislikedUserId exists in likedBy or superLikeBy
+      List<String> likedBy =
+          List<String>.from(currentUserData['likedBy'] ?? []);
+      List<String> superLikeBy =
+          List<String>.from(currentUserData['superLikeBy'] ?? []);
+
+      // Prepare updates for Firestore
+      Map<String, dynamic> updates = {};
+
+      if (likedBy.contains(dislikedUserId)) {
+        updates['likedBy'] = FieldValue.arrayRemove([dislikedUserId]);
+      }
+
+      if (superLikeBy.contains(dislikedUserId)) {
+        updates['superLikeBy'] = FieldValue.arrayRemove([dislikedUserId]);
+      }
+
+      // Add to disLikedUsers list
+      updates['disLikedUsers'] = FieldValue.arrayUnion([dislikedUserId]);
+
+      // Apply the updates to the current user document
+      await currentUserDoc.update(updates);
+
+      print(
+          "User disliked successfully and removed from likedBy/superLikeBy if they existed.");
+    } catch (e) {
+      print("Error disliking user: $e");
+    }
+  }
+
+
+  Future<void> undoActionWithoutTracking(String targetUserId) async {
+    try {
+      // Get the current user's ID
+      String? currentUserId = _auth.currentUser?.uid;
+      if (currentUserId == null) {
+        throw Exception("Current user not logged in.");
+      }
+
+      // Get the current user document
+      DocumentReference currentUserDoc =
+          _firestore.collection('users').doc(currentUserId);
+      // Get the target user document
+      DocumentReference targetUserDoc =
+          _firestore.collection('users').doc(targetUserId);
+
+      // Perform updates in a batch to ensure atomicity
+      WriteBatch batch = _firestore.batch();
+
+      // Attempt to remove the target user from the current user's likedUsers, superLike, and disLikedUsers lists
+      batch.update(currentUserDoc, {
+        'likedUsers': FieldValue.arrayRemove([targetUserId]),
+        'superLike': FieldValue.arrayRemove([targetUserId]),
+        'disLikedUsers': FieldValue.arrayRemove([targetUserId]),
+      });
+
+      // Attempt to remove the current user from the target user's likedBy and superLikeBy lists
+      batch.update(targetUserDoc, {
+        'likedBy': FieldValue.arrayRemove([currentUserId]),
+        'superLikeBy': FieldValue.arrayRemove([currentUserId]),
+      });
+
+      // Commit the batch
+      await batch.commit();
+
+      print("Undo action completed successfully.");
+    } catch (e) {
+      print("Error undoing action: $e");
+    }
+  }
+
+  Future<MatchPreferenceModel?> fetchMatchPreferences() async {
+    try {
+      // Get the current user ID
+      String userId = _auth.currentUser!.uid;
+
+      // Fetch the document from the match_preferences collection
+      DocumentSnapshot doc =
+          await _firestore.collection('match_preferences').doc(userId).get();
+
+      // Check if the document exists
+      if (doc.exists) {
+        // Convert the document data to MatchPreferenceModel
+        return MatchPreferenceModel.fromMap(doc.data() as Map<String, dynamic>);
+      } else {
+        // If the document does not exist, return null or handle accordingly
+        MySnackBar.showError(message: 'Match preferences not found');
+        return null;
+      }
+    } catch (e) {
+      print('Error fetching match preferences: $e');
+      MySnackBar.showError(message: 'Error fetching match preferences: $e');
+      return null;
+    }
+  }
+
+  Future<void> updateMatchPreferences(MatchPreferenceModel preferences) async {
+    try {
+      // Get the current user ID
+      String userId = _auth.currentUser!.uid;
+
+      // Convert MatchPreferenceModel to a map for Firestore
+      Map<String, dynamic> preferencesMap = preferences.toMap();
+
+      // Update the Firestore document in the match_preferences collection
+      await _firestore
+          .collection('match_preferences')
+          .doc(userId)
+          .update(preferencesMap);
+
+      MySnackBar.showSuccess(message: 'Match preferences updated successfully');
+    } catch (e) {
+      print('Error updating match preferences: $e');
+      MySnackBar.showError(message: 'Error updating match preferences: $e');
+    }
+  }
+}
 //   bool _matchesUserPreferences(UserModel user, MatchPreferenceModel preferences) {
 //     // Parse age from dob
 //     if (!user.profileVisibility) {
@@ -554,46 +935,85 @@ class UserRepository {
 //   }
 
 // Utility to calculate age from date of birth
-  int _calculateAge(String dob) {
-    try {
-      DateTime birthDate = DateTime.parse(dob);
-      DateTime today = DateTime.now();
-      int age = today.year - birthDate.year;
-      if (today.month < birthDate.month ||
-          (today.month == birthDate.month && today.day < birthDate.day)) {
-        age--;
-      }
-      return age;
-    } catch (e) {
-      print("Error parsing date of birth: $dob, defaulting to 0");
-      return 0; // Default age if parsing fails
-    }
-  }
-
-// Utility to parse height from a string format like "5.5" or "5.5 feet"
-  double _parseHeight(String heightString) {
-    try {
-      // Take only numeric part (ignores any units or trailing characters)
-      String normalizedHeight = heightString.split(' ').first.trim();
-      return double.parse(normalizedHeight);
-    } catch (e) {
-      print("Error parsing height: $heightString, defaulting to 0.0");
-      return 0.0; // Default to 0.0 if parsing fails
-    }
-  }
-
-// Utility to parse integers with a default fallback
-  int _parseToInt(String value, {int defaultValue = 0}) {
-    try {
-      // Try parsing as double first, then convert to int
-      return double.parse(value).toInt();
-    } catch (e) {
-      print("Error parsing integer: $value, defaulting to $defaultValue");
-      return defaultValue;
-    }
-  }
-
-  // New function to fetch all users and store them in a list
+// Future<void> dislikeUser(String dislikedUserId) async {
+//   try {
+//     // Get the current user's ID
+//     String? currentUserId = _auth.currentUser?.uid;
+//     if (currentUserId == null) {
+//       throw Exception("Current user not logged in.");
+//     }
+//     // Get the current user document
+//     DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
+//     // Update the current user's disLikedUsers list
+//     await currentUserDoc.update({
+//       'disLikedUsers': FieldValue.arrayUnion([dislikedUserId]),
+//     });
+//
+//     print("User disliked successfully.");
+//   } catch (e) {
+//     print("Error disliking user: $e");
+//   }
+// }
+// Future<void> addCommentToImage({
+//   required String targetUserId, // The ID of the user whose post/image you're commenting on
+//   required String imageId,
+//   required String imageUrl,
+//   required String comment,
+// }) async {
+//   try {
+//     String? currentUserId = _auth.currentUser?.uid;
+//
+//     if (currentUserId == null) {
+//       MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+//       return;
+//     }
+//     DocumentReference userCommentDoc = _firestore.collection('comments').doc(targetUserId);
+//     var serverTimestamp = await _firestore.collection('serverTime').add({ 'timestamp': FieldValue.serverTimestamp() });
+//     var serverTimestampValue = (await serverTimestamp.get()).data()?['timestamp'];
+//     Map<String, dynamic> newComment = {
+//       'commentText': comment,
+//       'commenterId': currentUserId,
+//       'timestamp': serverTimestampValue,
+//     };
+//     DocumentSnapshot docSnapshot = await userCommentDoc.get();
+//     if (docSnapshot.exists) {
+//       Map<String, dynamic> data = docSnapshot.data() as Map<String, dynamic>;
+//       List<dynamic> images = data['images'] ?? [];
+//       bool imageFound = false;
+//       for (var image in images) {
+//         if (image['imageId'] == imageId) {
+//           (image['comments'] as List<dynamic>).add(newComment);
+//           imageFound = true;
+//           break;
+//         }
+//       }
+//       if (!imageFound) {
+//         images.add({
+//           'imageId': imageId,
+//           'imageURL': imageUrl,
+//           'comments': [newComment],
+//         });
+//       }
+//       await userCommentDoc.update({'images': images});
+//     } else {
+//       await userCommentDoc.set({
+//         'images': [
+//           {
+//             'imageId': imageId,
+//             'imageURL': imageUrl,
+//             'comments': [newComment]
+//           }
+//         ]
+//       });
+//     }
+//
+//     MySnackBar.showSuccess(message: 'Comment added successfully.');
+//   } catch (e) {
+//     print('Error adding comment: $e');
+//     MySnackBar.showError(message: 'Error adding comment: $e');
+//   }
+// }
+// New function to fetch all users and store them in a list
 //   Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
 //     List<UserModel> userList = [];
 //     try {
@@ -736,386 +1156,58 @@ class UserRepository {
 //     }
 //   }
 
-  // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
-  //   List<UserModel> userList = [];
-  //   try {
-  //     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
-  //    var u =  FirebaseAuthService().getCurrentUser();
-  //     print('Current user ID: $currentUserId');
-  //
-  //     if (currentUserId == null) {
-  //       MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
-  //       return userList;
-  //     }
-  //     QuerySnapshot querySnapshot = await _firestore
-  //         .collection('users')
-  //         .where('profileComplete', isEqualTo: true) // Only query completed profiles
-  //         .get();
-  //
-  //     for (var doc in querySnapshot.docs) {
-  //       Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
-  //       print(userData['uid']);
-  //       print('Document ID: ${doc.id}');
-  //       if (doc.id != currentUserId) { // Filter out current user manually
-  //         userList.add(UserModel.fromMap(userData));
-  //         print('-----------------------------------------');
-  //
-  //       }
-  //     }
-  //
-  //     return userList;
-  //   } on FirebaseException catch (e) {
-  //     if (e.code == 'permission-denied') {
-  //       MySnackBar.showError(message: 'Permission denied. You do not have access to fetch users.');
-  //     } else {
-  //       MySnackBar.showError(message: 'Error fetching users: ${e.message}');
-  //     }
-  //     return userList; // Return an empty list in case of error
-  //   } catch (e) {
-  //
-  //
-  //     print(StackTrace.fromString(e.toString()));
-  //     MySnackBar.showError(message: 'Unexpected error: $e');
-  //     return userList; // Return an empty list in case of error
-  //   }
-  // }
+// Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
+//   List<UserModel> userList = [];
+//   try {
+//     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+//    var u =  FirebaseAuthService().getCurrentUser();
+//     print('Current user ID: $currentUserId');
+//
+//     if (currentUserId == null) {
+//       MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+//       return userList;
+//     }
+//     QuerySnapshot querySnapshot = await _firestore
+//         .collection('users')
+//         .where('profileComplete', isEqualTo: true) // Only query completed profiles
+//         .get();
+//
+//     for (var doc in querySnapshot.docs) {
+//       Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
+//       print(userData['uid']);
+//       print('Document ID: ${doc.id}');
+//       if (doc.id != currentUserId) { // Filter out current user manually
+//         userList.add(UserModel.fromMap(userData));
+//         print('-----------------------------------------');
+//
+//       }
+//     }
+//
+//     return userList;
+//   } on FirebaseException catch (e) {
+//     if (e.code == 'permission-denied') {
+//       MySnackBar.showError(message: 'Permission denied. You do not have access to fetch users.');
+//     } else {
+//       MySnackBar.showError(message: 'Error fetching users: ${e.message}');
+//     }
+//     return userList; // Return an empty list in case of error
+//   } catch (e) {
+//
+//
+//     print(StackTrace.fromString(e.toString()));
+//     MySnackBar.showError(message: 'Unexpected error: $e');
+//     return userList; // Return an empty list in case of error
+//   }
+// }
+//   double _parseHeight(String heightString) {
+//     try {
+//       // Take only numeric part (ignores any units or trailing characters)
+//       String normalizedHeight = heightString.split(' ').first.trim();
+//       return double.parse(normalizedHeight);
+//     } catch (e) {
+//       print("Error parsing height: $heightString, defaulting to 0.0");
+//       return 0.0; // Default to 0.0 if parsing fails
+//     }
+//   }
 
-  Future<void> addCommentToImage({
-    required String
-        targetUserId, // The ID of the user whose post/image you're commenting on
-    required String imageId,
-    required String imageUrl,
-    required String comment,
-  }) async {
-    try {
-      String? currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        MySnackBar.showError(
-            message: 'Error: Unable to retrieve current user.');
-        return;
-      }
-      DocumentReference userCommentDoc =
-          _firestore.collection('comments').doc(targetUserId);
-      var serverTimestamp = await _firestore
-          .collection('serverTime')
-          .add({'timestamp': FieldValue.serverTimestamp()});
-      var serverTimestampValue =
-          (await serverTimestamp.get()).data()?['timestamp'];
-      CommentModel newComment = CommentModel(
-        commenterId: currentUserId,
-        commentText: comment,
-        timestamp: (serverTimestampValue as Timestamp).toDate(),
-      );
-      DocumentSnapshot docSnapshot = await userCommentDoc.get();
-      if (docSnapshot.exists) {
-        Map<String, dynamic> data = docSnapshot.data() as Map<String, dynamic>;
-        List<dynamic> images = data['images'] ?? [];
-        bool imageFound = false;
-        for (var image in images) {
-          if (image['imageId'] == imageId) {
-            (image['comments'] as List<dynamic>).add(newComment.toMap());
-            image['isSeen'] = false;
-            imageFound = true;
-            break;
-          }
-        }
-        if (!imageFound) {
-          images.add(ImageCommentModel(
-            imageId: imageId,
-            imageUrl: imageUrl,
-            comments: [newComment],
-            isSeen: false, // Set isSeen to false for the new image
-          ).toMap());
-        }
-        await userCommentDoc.update({'images': images});
-      } else {
-        await userCommentDoc.set({
-          'images': [
-            ImageCommentModel(
-              imageId: imageId,
-              imageUrl: imageUrl,
-              comments: [newComment],
-            ).toMap()
-          ]
-        });
-      }
-      MySnackBar.showSuccess(message: 'Comment added successfully.');
-    } catch (e) {
-      print('Error adding comment: $e');
-      MySnackBar.showError(message: 'Error adding comment: $e');
-    }
-  }
-
-  // Future<void> addCommentToImage({
-  //   required String targetUserId, // The ID of the user whose post/image you're commenting on
-  //   required String imageId,
-  //   required String imageUrl,
-  //   required String comment,
-  // }) async {
-  //   try {
-  //     String? currentUserId = _auth.currentUser?.uid;
-  //
-  //     if (currentUserId == null) {
-  //       MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
-  //       return;
-  //     }
-  //     DocumentReference userCommentDoc = _firestore.collection('comments').doc(targetUserId);
-  //     var serverTimestamp = await _firestore.collection('serverTime').add({ 'timestamp': FieldValue.serverTimestamp() });
-  //     var serverTimestampValue = (await serverTimestamp.get()).data()?['timestamp'];
-  //     Map<String, dynamic> newComment = {
-  //       'commentText': comment,
-  //       'commenterId': currentUserId,
-  //       'timestamp': serverTimestampValue,
-  //     };
-  //     DocumentSnapshot docSnapshot = await userCommentDoc.get();
-  //     if (docSnapshot.exists) {
-  //       Map<String, dynamic> data = docSnapshot.data() as Map<String, dynamic>;
-  //       List<dynamic> images = data['images'] ?? [];
-  //       bool imageFound = false;
-  //       for (var image in images) {
-  //         if (image['imageId'] == imageId) {
-  //           (image['comments'] as List<dynamic>).add(newComment);
-  //           imageFound = true;
-  //           break;
-  //         }
-  //       }
-  //       if (!imageFound) {
-  //         images.add({
-  //           'imageId': imageId,
-  //           'imageURL': imageUrl,
-  //           'comments': [newComment],
-  //         });
-  //       }
-  //       await userCommentDoc.update({'images': images});
-  //     } else {
-  //       await userCommentDoc.set({
-  //         'images': [
-  //           {
-  //             'imageId': imageId,
-  //             'imageURL': imageUrl,
-  //             'comments': [newComment]
-  //           }
-  //         ]
-  //       });
-  //     }
-  //
-  //     MySnackBar.showSuccess(message: 'Comment added successfully.');
-  //   } catch (e) {
-  //     print('Error adding comment: $e');
-  //     MySnackBar.showError(message: 'Error adding comment: $e');
-  //   }
-  // }
-
-  Future<void> likeUser(String likedUserId) async {
-    try {
-      String? currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        throw Exception("Current user not logged in.");
-      }
-      DocumentReference currentUserDoc =
-          _firestore.collection('users').doc(currentUserId);
-      DocumentReference likedUserDoc =
-          _firestore.collection('users').doc(likedUserId);
-      WriteBatch batch = _firestore.batch();
-      batch.update(currentUserDoc, {
-        'likedUsers': FieldValue.arrayUnion([likedUserId]),
-      });
-      batch.update(likedUserDoc, {
-        'likedBy': FieldValue.arrayUnion([currentUserId]),
-      });
-      await batch.commit();
-      print("User liked successfully.");
-    } catch (e) {
-      print("Error liking user: $e");
-    }
-  }
-
-  Future<void> superLikeUser(String superLikedUserId) async {
-    try {
-      // Get the current user's ID
-      String? currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        throw Exception("Current user not logged in.");
-      }
-
-      // Get the current user and superliked user documents
-      DocumentReference currentUserDoc =
-          _firestore.collection('users').doc(currentUserId);
-      DocumentReference superLikedUserDoc =
-          _firestore.collection('users').doc(superLikedUserId);
-
-      // Perform both updates in a batch to ensure atomicity
-      WriteBatch batch = _firestore.batch();
-
-      // Update the current user's superLike list
-      batch.update(currentUserDoc, {
-        'superLike': FieldValue.arrayUnion([superLikedUserId]),
-      });
-
-      // Update the superliked user's superLikeBy list
-      batch.update(superLikedUserDoc, {
-        'superLikeBy': FieldValue.arrayUnion([currentUserId]),
-      });
-
-      // Commit the batch
-      await batch.commit();
-
-      print("User superliked successfully.");
-    } catch (e) {
-      print("Error superliking user: $e");
-    }
-  }
-
-  Future<void> dislikeUser(String dislikedUserId) async {
-    try {
-      // Get the current user's ID
-      String? currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        throw Exception("Current user not logged in.");
-      }
-
-      // Get the current user document
-      DocumentReference currentUserDoc =
-          _firestore.collection('users').doc(currentUserId);
-
-      // Fetch current user data
-      DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
-      Map<String, dynamic> currentUserData =
-          currentUserSnapshot.data() as Map<String, dynamic>;
-
-      // Check if dislikedUserId exists in likedBy or superLikeBy
-      List<String> likedBy =
-          List<String>.from(currentUserData['likedBy'] ?? []);
-      List<String> superLikeBy =
-          List<String>.from(currentUserData['superLikeBy'] ?? []);
-
-      // Prepare updates for Firestore
-      Map<String, dynamic> updates = {};
-
-      if (likedBy.contains(dislikedUserId)) {
-        updates['likedBy'] = FieldValue.arrayRemove([dislikedUserId]);
-      }
-
-      if (superLikeBy.contains(dislikedUserId)) {
-        updates['superLikeBy'] = FieldValue.arrayRemove([dislikedUserId]);
-      }
-
-      // Add to disLikedUsers list
-      updates['disLikedUsers'] = FieldValue.arrayUnion([dislikedUserId]);
-
-      // Apply the updates to the current user document
-      await currentUserDoc.update(updates);
-
-      print(
-          "User disliked successfully and removed from likedBy/superLikeBy if they existed.");
-    } catch (e) {
-      print("Error disliking user: $e");
-    }
-  }
-
-  // Future<void> dislikeUser(String dislikedUserId) async {
-  //   try {
-  //     // Get the current user's ID
-  //     String? currentUserId = _auth.currentUser?.uid;
-  //     if (currentUserId == null) {
-  //       throw Exception("Current user not logged in.");
-  //     }
-  //     // Get the current user document
-  //     DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
-  //     // Update the current user's disLikedUsers list
-  //     await currentUserDoc.update({
-  //       'disLikedUsers': FieldValue.arrayUnion([dislikedUserId]),
-  //     });
-  //
-  //     print("User disliked successfully.");
-  //   } catch (e) {
-  //     print("Error disliking user: $e");
-  //   }
-  // }
-
-  Future<void> undoActionWithoutTracking(String targetUserId) async {
-    try {
-      // Get the current user's ID
-      String? currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        throw Exception("Current user not logged in.");
-      }
-
-      // Get the current user document
-      DocumentReference currentUserDoc =
-          _firestore.collection('users').doc(currentUserId);
-      // Get the target user document
-      DocumentReference targetUserDoc =
-          _firestore.collection('users').doc(targetUserId);
-
-      // Perform updates in a batch to ensure atomicity
-      WriteBatch batch = _firestore.batch();
-
-      // Attempt to remove the target user from the current user's likedUsers, superLike, and disLikedUsers lists
-      batch.update(currentUserDoc, {
-        'likedUsers': FieldValue.arrayRemove([targetUserId]),
-        'superLike': FieldValue.arrayRemove([targetUserId]),
-        'disLikedUsers': FieldValue.arrayRemove([targetUserId]),
-      });
-
-      // Attempt to remove the current user from the target user's likedBy and superLikeBy lists
-      batch.update(targetUserDoc, {
-        'likedBy': FieldValue.arrayRemove([currentUserId]),
-        'superLikeBy': FieldValue.arrayRemove([currentUserId]),
-      });
-
-      // Commit the batch
-      await batch.commit();
-
-      print("Undo action completed successfully.");
-    } catch (e) {
-      print("Error undoing action: $e");
-    }
-  }
-
-  Future<MatchPreferenceModel?> fetchMatchPreferences() async {
-    try {
-      // Get the current user ID
-      String userId = _auth.currentUser!.uid;
-
-      // Fetch the document from the match_preferences collection
-      DocumentSnapshot doc =
-          await _firestore.collection('match_preferences').doc(userId).get();
-
-      // Check if the document exists
-      if (doc.exists) {
-        // Convert the document data to MatchPreferenceModel
-        return MatchPreferenceModel.fromMap(doc.data() as Map<String, dynamic>);
-      } else {
-        // If the document does not exist, return null or handle accordingly
-        MySnackBar.showError(message: 'Match preferences not found');
-        return null;
-      }
-    } catch (e) {
-      print('Error fetching match preferences: $e');
-      MySnackBar.showError(message: 'Error fetching match preferences: $e');
-      return null;
-    }
-  }
-
-  Future<void> updateMatchPreferences(MatchPreferenceModel preferences) async {
-    try {
-      // Get the current user ID
-      String userId = _auth.currentUser!.uid;
-
-      // Convert MatchPreferenceModel to a map for Firestore
-      Map<String, dynamic> preferencesMap = preferences.toMap();
-
-      // Update the Firestore document in the match_preferences collection
-      await _firestore
-          .collection('match_preferences')
-          .doc(userId)
-          .update(preferencesMap);
-
-      MySnackBar.showSuccess(message: 'Match preferences updated successfully');
-    } catch (e) {
-      print('Error updating match preferences: $e');
-      MySnackBar.showError(message: 'Error updating match preferences: $e');
-    }
-  }
-}
+// Utility to parse integers with a default fallback

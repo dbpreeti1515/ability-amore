@@ -134,7 +134,6 @@ class MatchesRepository {
     }
   }
 
-
   Future<void> likeUser(String likedUserId) async {
     try {
       User? currentUser = _auth.currentUser;
@@ -153,22 +152,34 @@ class MatchesRepository {
         throw Exception('User document not found.');
       }
 
-      // UserModel currentUserData = UserModel.fromMap(currentUserSnapshot.data() as Map<String, dynamic>);
-      // UserModel likedUserData = UserModel.fromMap(likedUserSnapshot.data() as Map<String, dynamic>);
+      // Extract lists to check for duplicates
+      List<dynamic> currentUserMatchedList = currentUserSnapshot.get('matchedUserList') ?? [];
+      List<dynamic> likedUserMatchedList = likedUserSnapshot.get('matchedUserList') ?? [];
 
       WriteBatch batch = _firestore.batch();
 
+      // Only add likedUserId if it does not already exist in currentUser's matchedUserList
+      if (!currentUserMatchedList.contains(likedUserId)) {
+        batch.update(currentUserDoc, {
+          'matchedUserList': FieldValue.arrayUnion([likedUserId]),
+          'newConnectionList': FieldValue.arrayUnion([likedUserId]),
+        });
+      }
       batch.update(currentUserDoc, {
-        'matchedUserList': FieldValue.arrayUnion([likedUserId]),
         'likedBy': FieldValue.arrayRemove([likedUserId]),
       });
 
+      // Only add currentUserId if it does not already exist in likedUser's matchedUserList
+      if (!likedUserMatchedList.contains(currentUserId)) {
+        batch.update(likedUserDoc, {
+          'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+          'newConnectionList': FieldValue.arrayUnion([currentUserId]),
+        });
+      }
       batch.update(likedUserDoc, {
-        'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+
         'likedUsers': FieldValue.arrayRemove([currentUserId]),
       });
-
-
 
       await batch.commit();
 
@@ -178,7 +189,50 @@ class MatchesRepository {
     }
   }
 
-
+  // Future<void> likeUser(String likedUserId) async {
+  //   try {
+  //     User? currentUser = _auth.currentUser;
+  //     if (currentUser == null) {
+  //       throw Exception('No user currently logged in.');
+  //     }
+  //     String currentUserId = currentUser.uid;
+  //
+  //     DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
+  //     DocumentReference likedUserDoc = _firestore.collection('users').doc(likedUserId);
+  //
+  //     DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
+  //     DocumentSnapshot likedUserSnapshot = await likedUserDoc.get();
+  //
+  //     if (!currentUserSnapshot.exists || !likedUserSnapshot.exists) {
+  //       throw Exception('User document not found.');
+  //     }
+  //
+  //     // UserModel currentUserData = UserModel.fromMap(currentUserSnapshot.data() as Map<String, dynamic>);
+  //     // UserModel likedUserData = UserModel.fromMap(likedUserSnapshot.data() as Map<String, dynamic>);
+  //
+  //     WriteBatch batch = _firestore.batch();
+  //
+  //     batch.update(currentUserDoc, {
+  //       'matchedUserList': FieldValue.arrayUnion([likedUserId]),
+  //       'newConnectionList': FieldValue.arrayUnion([likedUserId]),
+  //       'likedBy': FieldValue.arrayRemove([likedUserId]),
+  //     });
+  //
+  //     batch.update(likedUserDoc, {
+  //       'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+  //       'newConnectionList': FieldValue.arrayUnion([currentUserId]),
+  //       'likedUsers': FieldValue.arrayRemove([currentUserId]),
+  //     });
+  //
+  //
+  //
+  //     await batch.commit();
+  //
+  //     print('It\'s a match! Both users added to each other’s matches list and removed from liked lists.');
+  //   } catch (e) {
+  //     print('Error liking user: $e');
+  //   }
+  // }
   Future<void> superLikeUser(String superLikedUserId) async {
     try {
       User? currentUser = _auth.currentUser;
@@ -195,19 +249,37 @@ class MatchesRepository {
       if (!currentUserSnapshot.exists || !superLikedUserSnapshot.exists) {
         throw Exception('User document not found.');
       }
+
+      // Extract lists to check for duplicates
+      List<dynamic> currentUserMatchedList = currentUserSnapshot.get('matchedUserList') ?? [];
+      List<dynamic> superLikedUserMatchedList = superLikedUserSnapshot.get('matchedUserList') ?? [];
+
       WriteBatch batch = _firestore.batch();
+
+      // Only add superLikedUserId if it does not already exist in currentUser's matchedUserList
+      if (!currentUserMatchedList.contains(superLikedUserId)) {
+        batch.update(currentUserDoc, {
+          'matchedUserList': FieldValue.arrayUnion([superLikedUserId]),
+          'newConnectionList': FieldValue.arrayUnion([superLikedUserId]),
+        });
+      }
       batch.update(currentUserDoc, {
-        'matchedUserList': FieldValue.arrayUnion([superLikedUserId]),
+
         'superLikeBy': FieldValue.arrayRemove([superLikedUserId]),
       });
 
-      // Update the super-liked user's matchedUserList and remove from superLike list
+      // Only add currentUserId if it does not already exist in superLikedUser's matchedUserList
+      if (!superLikedUserMatchedList.contains(currentUserId)) {
+        batch.update(superLikedUserDoc, {
+          'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+          'newConnectionList': FieldValue.arrayUnion([currentUserId]),
+        });
+      }
       batch.update(superLikedUserDoc, {
-        'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+
         'superLike': FieldValue.arrayRemove([currentUserId]),
       });
 
-      // Commit the batch updates
       await batch.commit();
 
       print('It\'s a super match! Both users added to each other’s matches list and removed from super-like lists.');
@@ -215,6 +287,46 @@ class MatchesRepository {
       print('Error super-liking user: $e');
     }
   }
+
+
+  // Future<void> superLikeUser(String superLikedUserId) async {
+  //   try {
+  //     User? currentUser = _auth.currentUser;
+  //     if (currentUser == null) {
+  //       throw Exception('No user currently logged in.');
+  //     }
+  //     String currentUserId = currentUser.uid;
+  //     DocumentReference currentUserDoc = _firestore.collection('users').doc(currentUserId);
+  //     DocumentReference superLikedUserDoc = _firestore.collection('users').doc(superLikedUserId);
+  //
+  //     DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
+  //     DocumentSnapshot superLikedUserSnapshot = await superLikedUserDoc.get();
+  //
+  //     if (!currentUserSnapshot.exists || !superLikedUserSnapshot.exists) {
+  //       throw Exception('User document not found.');
+  //     }
+  //     WriteBatch batch = _firestore.batch();
+  //     batch.update(currentUserDoc, {
+  //       'matchedUserList': FieldValue.arrayUnion([superLikedUserId]),
+  //       'newConnectionList': FieldValue.arrayUnion([superLikedUserId]),
+  //       'superLikeBy': FieldValue.arrayRemove([superLikedUserId]),
+  //     });
+  //
+  //     // Update the super-liked user's matchedUserList and remove from superLike list
+  //     batch.update(superLikedUserDoc, {
+  //       'matchedUserList': FieldValue.arrayUnion([currentUserId]),
+  //       'newConnectionList': FieldValue.arrayUnion([currentUserId]),
+  //       'superLike': FieldValue.arrayRemove([currentUserId]),
+  //     });
+  //
+  //     // Commit the batch updates
+  //     await batch.commit();
+  //
+  //     print('It\'s a super match! Both users added to each other’s matches list and removed from super-like lists.');
+  //   } catch (e) {
+  //     print('Error super-liking user: $e');
+  //   }
+  // }
 }
 
 // import 'package:ability_amore/app/modules/signUpScreen/model/userModel.dart';

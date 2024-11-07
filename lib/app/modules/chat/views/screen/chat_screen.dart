@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:pull_to_refresh/pull_to_refresh.dart';
 import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/size/size_utils.dart';

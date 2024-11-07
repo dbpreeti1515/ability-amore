@@ -144,18 +144,18 @@ class ProfilePictureGrid extends StatelessWidget {
             crossAxisCount: 3,
           ),
           itemBuilder: (context, index) {
-            return InkWell(
+            return Obx(() => controller.currentUserData.value!
+                    .profilePhotoUrls[index].isNotEmpty
+                ? CustomePhotoContainerWithNetworkImage(
+                    height, width, index)
+                : controller.imageList[index].value == null
+                    ? InkWell(
                 onTap: () {
                   controller.pickImage(index);
                 },
-                child: Obx(() => controller.currentUserData.value!
-                        .profilePhotoUrls[index].isNotEmpty
-                    ? CustomePhotoContainerWithNetworkImage(
-                        height, width, index)
-                    : controller.imageList[index].value == null
-                        ? CustomePhotoContainer(height, width)
-                        : CustomePhotoContainerWithImage(
-                            height, width, index)));
+                child: CustomePhotoContainer(height, width))
+                    : CustomePhotoContainerWithImage(
+                        height, width, index));
           },
         ),
       ),

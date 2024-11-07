@@ -40,6 +40,8 @@ class UserModel {
 
   // New blocked users list
   final List<String> blockedUsers;
+  final List<String> newConnectionList; // New field for connections
+
 
   UserModel({
     required this.uid,
@@ -78,6 +80,8 @@ class UserModel {
     required this.pushNotification,
     required this.profilePhotoUrls,
     required this.blockedUsers, // New field
+    required this.newConnectionList, // Initialize the new field
+
   });
 
   // Factory constructor to create a UserModel from Firestore data
@@ -122,6 +126,8 @@ class UserModel {
       pushNotification: map['pushNotification'] ?? true,
       blockedUsers: List<String>.from(
           map['blockedUsers'] ?? []), // Initialize blockedUsers
+      newConnectionList: List<String>.from(map['newConnectionList'] ?? []), // Initialize newConnectionList
+
     );
   }
 
@@ -164,6 +170,8 @@ class UserModel {
       'messageNotification': messageNotification,
       'pushNotification': pushNotification,
       'blockedUsers': blockedUsers, // Add blockedUsers to the map
+      'newConnectionList': newConnectionList, // Add to map
+
     };
   }
 
@@ -205,6 +213,8 @@ class UserModel {
     bool? messageNotification,
     bool? pushNotification,
     List<String>? blockedUsers, // New parameter in copyWith
+    List<String>? newConnectionList, // Add to copyWith parameters
+
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -245,6 +255,7 @@ class UserModel {
       pushNotification: pushNotification ?? this.pushNotification,
       blockedUsers:
           blockedUsers ?? List.from(this.blockedUsers), // New field in copyWith
+      newConnectionList: newConnectionList ?? List.from(this.newConnectionList)
     );
   }
 }

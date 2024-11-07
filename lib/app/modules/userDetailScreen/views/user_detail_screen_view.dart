@@ -339,7 +339,6 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                                   .value,
                                             });
 
-
                                         controller.sendNotification(
                                             fcmToken: controller.currentUserData
                                                 .value!.fcmToken,

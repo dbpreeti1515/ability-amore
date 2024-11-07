@@ -80,15 +80,7 @@ class SwipeCardWidget extends GetView<HomeController> {
             color: Colors.blue,
             fontSize: width * 0.03,
           )
-          // TextButton(
-          //   onPressed: () {
-          //     // controller.expandSearchPreferences(); // Option to expand search criteria
-          //   },
-          //   child: Text(
-          //     'Expand Search Criteria',
-          //     style: TextStyle(color: Colors.blue),
-          //   ),
-          // ),
+
         ],
       ),
     );
@@ -227,6 +219,7 @@ class SwipeCardWidget extends GetView<HomeController> {
       ),
     );
   }
+
 
   Widget _buildAppBarTitle(double height, double width) {
     return Padding(

@@ -131,13 +131,13 @@ class ChatRepository {
                 .collection('users')
                 .doc(currentUserId)
                 .update({
-              'matchedUserList': FieldValue.arrayRemove([secondUserId])
+              'newConnectionList': FieldValue.arrayRemove([secondUserId])
             });
             await FirebaseFirestore.instance
                 .collection('users')
                 .doc(secondUserId)
                 .update({
-              'matchedUserList': FieldValue.arrayRemove([currentUserId])
+              'newConnectionList': FieldValue.arrayRemove([currentUserId])
             });
 
             return ChatRoomModel.fromMap(chatRoomData);
@@ -189,14 +189,14 @@ class ChatRepository {
           .collection('users')
           .doc(currentUserId)
           .update({
-        'matchedUserList': FieldValue.arrayRemove([secondUserId])
+        'newConnectionList': FieldValue.arrayRemove([secondUserId])
       });
 
       await FirebaseFirestore.instance
           .collection('users')
           .doc(secondUserId)
           .update({
-        'matchedUserList': FieldValue.arrayRemove([currentUserId])
+        'newConnectionList': FieldValue.arrayRemove([currentUserId])
       });
 
       return newChatRoom;
@@ -588,6 +588,7 @@ class ChatRepository {
     }
   }
 
+
   Stream<List<String>> getMatchedUserListStream() {
     String? currentUserId = _auth.currentUser?.uid;
     List<String> previousList = [];
@@ -599,9 +600,9 @@ class ChatRepository {
       // Check if the snapshot exists and if 'matchedUserList' field exists
       if (snapshot.exists && snapshot.data() != null) {
         final data = snapshot.data() as Map<String, dynamic>;
-        if (data.containsKey('matchedUserList')) {
+        if (data.containsKey('newConnectionList')) {
           final currentList =
-              List<String>.from(data['matchedUserList'] as List<dynamic>);
+              List<String>.from(data['newConnectionList'] as List<dynamic>);
           if (currentList.toString() != previousList.toString()) {
             previousList = currentList;
             return currentList;

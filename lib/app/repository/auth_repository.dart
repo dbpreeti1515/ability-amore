@@ -193,6 +193,7 @@ class FirebaseAuthService {
             bool profileComplete = userDoc['profileComplete'] ??
                 false; // Check the 'profileComplete' field
             if (profileComplete) {
+              updateFcmToken(user.uid);
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             } else {
               Get.to(() => RegistrationScreenView());
@@ -336,6 +337,7 @@ class FirebaseAuthService {
           bool profileComplete = userDoc['profileComplete'] ??
               false; // Fetch the profileComplete field, default to false
           if (profileComplete) {
+            updateFcmToken(user.uid);
             Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           } else {
 
@@ -410,6 +412,7 @@ class FirebaseAuthService {
         chatRoomsIdList: [],
         matchedUserList: [],
         blockedUsers: [],
+        newConnectionList: [],
         profileComplete: false,
       );
       await FirebaseFirestore.instance
@@ -433,16 +436,17 @@ class FirebaseAuthService {
       // Reference to the user document in Firestore
       DocumentReference userRef = _firestore.collection('users').doc(userId);
 
-      // Remove the FCM token field (set to null)
+      // Update the FCM token field to an empty string
       await userRef.update({
-        'fcmToken': FieldValue.delete(),
+        'fcmToken': '',
       });
 
-      print('FCM token removed successfully!');
+      print('FCM token replaced with an empty string successfully!');
     } catch (e) {
-      print('Error removing FCM token: $e');
+      print('Error updating FCM token: $e');
     }
   }
+
 
   Future<void> signOutFromGoogle() async {
     try {
