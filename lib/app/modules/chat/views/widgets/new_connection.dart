@@ -58,7 +58,10 @@ class NewConnectionsSection extends GetView<ChatController> {
                   UserModel user = controller.newConnectionList[index];
                   return InkWell(
                     onTap: () {
+                      if(!controller.isNewConnectionCreated.value){
+                        controller.isNewConnectionCreated.value = true;
                       controller.createChatRoom(user.uid, user.name);
+                      }
                     },
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: width * 0.02),

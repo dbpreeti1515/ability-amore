@@ -10,6 +10,7 @@ import 'package:pull_to_refresh/pull_to_refresh.dart';
 class ChatController extends GetxController {
   RxList<UserModel> newConnectionList = <UserModel>[].obs;
   RxBool isLoading = false.obs;
+  RxBool isNewConnectionCreated = false.obs;
 
   Future getNewConnections() async{
     isLoading.value = true;
@@ -253,17 +254,23 @@ class ChatController extends GetxController {
 
   Future createChatRoom(String userID, String UserName) async {
     try {
+      isNewConnectionCreated.value = true;
       ChatRepository().createChatRoom(userID).then((value) {
         print('Chat Room created successfully with ID: $value');
         Get.toNamed(
           Routes.CHATE_DETAIL_SCREEN,
           arguments: {'Value': value, 'UserName': UserName},
         );
+        isNewConnectionCreated.value = false;
       }).catchError((e) {
         print('Error creating chat room with participants: $e');
+        isNewConnectionCreated.value = false;
+
       });
     } catch (e) {
       print('Error creating chat room with participants: $e');
+      isNewConnectionCreated.value = false;
+
     }
   }
 

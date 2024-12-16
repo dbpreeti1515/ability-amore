@@ -18,19 +18,16 @@ class CongratsScreenController extends GetxController {
       ChatRepository().createChatRoom(userID).then((value) {
         print('Chat Room created successfully with ID: $value');
         isLoading.value = true;
-
         Get.offNamed(
           Routes.CHATE_DETAIL_SCREEN,
           arguments: {'Value': value, 'UserName': UserName},
         );
       }).catchError((e) {
         isLoading.value = true;
-
         print('Error creating chat room with participants: $e');
       });
     } catch (e) {
       isLoading.value = true;
-
       print('Error creating chat room with participants: $e');
     }
   }

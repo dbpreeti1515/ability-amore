@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -126,11 +125,11 @@ class CongratsScreenView extends GetView<CongratsScreenController> {
                     verticalPadding: height * 0.035,
                     horizontalPadding: width * 0.15,
                     onPressed: () {
+
                       controller.createChatRoom(controller.userData.value!.uid,
                           controller.userData.value!.name);
                     }),
                 SizedBox(height: height * 0.02),
-
                 CustomButton(
                   transparent: true,
                   text: 'Back',

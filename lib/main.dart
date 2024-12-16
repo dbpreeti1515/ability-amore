@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -7,13 +9,16 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import 'app/routes/app_pages.dart';
-
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 @pragma('vm:entry-point')
-
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Initialize Firebase if it's not already initialized
   await Firebase.initializeApp();
+  log('Handling a background message: ${message.messageId}');
 
   print("Handling a background message: ${message.messageId}");
 
@@ -25,37 +30,133 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   }
 }
 
-
+Future<void> initializeSharedPreferences() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  // Use prefs as needed
+}
 
 
 FirebaseAnalytics analytics = FirebaseAnalytics.instance;
 
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await initializeSharedPreferences();
 
-  void main() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    await Firebase.initializeApp();
-    // final NotificationServices notificationServices = NotificationServices();
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]).then((_) {
+    runApp(
+      GetMaterialApp(
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        navigatorObservers: [
+          FirebaseAnalyticsObserver(analytics: analytics),
+        ],
+        theme: theme,
+        title: "Application",
+        initialRoute: AppPages.INITIAL,
+        getPages: AppPages.routes,
+      ),
+    );
 
-
-
-
-    // createNotificationChannel();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]).then((_) {
-      runApp(
-        GetMaterialApp(
-          debugShowCheckedModeBanner: false,
-          navigatorObservers: [
-            FirebaseAnalyticsObserver(analytics: analytics),
-          ],
-          theme: theme,
-          title: "Application",
-          initialRoute: AppPages.INITIAL,
-          getPages: AppPages.routes,
-        ),
+    // Delay the initialization of Zego to avoid conflicts
+    Future.delayed(Duration(milliseconds: 500), () {
+      ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
+      ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
+        [ZegoUIKitSignalingPlugin()],
       );
     });
-  }
+  });
+}
+
+// void main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   await Firebase.initializeApp();
+//   await initializeSharedPreferences();
+//
+//   SystemChrome.setPreferredOrientations([
+//     DeviceOrientation.portraitUp,
+//     DeviceOrientation.portraitDown,
+//   ]).then((_) {
+//     runApp(
+//       GetMaterialApp(
+//         navigatorKey: navigatorKey,
+//         debugShowCheckedModeBanner: false,
+//         navigatorObservers: [
+//           FirebaseAnalyticsObserver(analytics: analytics),
+//         ],
+//         theme: theme,
+//         title: "Application",
+//         initialRoute: AppPages.INITIAL,
+//         getPages: AppPages.routes,
+//       ),
+//     );
+//
+//     // Initialize Zego plugins after the app starts
+//     ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
+//     ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
+//       [ZegoUIKitSignalingPlugin()],
+//     );
+//   });
+// }
+
+
+//
+// final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// @pragma('vm:entry-point')
+// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+//   // Initialize Firebase if it's not already initialized
+//   await Firebase.initializeApp();
+//   log('Handling a background message: ${message.messageId}');
+//
+//   print("Handling a background message: ${message.messageId}");
+//
+//   // Check if there is data to process (indicating a data-only message)
+//   if (message.data.isNotEmpty) {
+//     // Initialize NotificationServices and call showNotification
+//     final NotificationServices notificationServices = NotificationServices();
+//     await notificationServices.showNotification(message.data,from: 'back');
+//   }
+// }
+//
+// Future<void> initializeSharedPreferences() async {
+//   SharedPreferences prefs = await SharedPreferences.getInstance();
+//   // Use prefs as needed
+// }
+//
+//
+// FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+//
+//
+//   void main() async {
+//     WidgetsFlutterBinding.ensureInitialized();
+//     ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
+//     ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
+//       [ZegoUIKitSignalingPlugin()],
+//     );
+//     await Firebase.initializeApp();
+//     // final NotificationServices notificationServices = NotificationServices();
+//     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+//     await initializeSharedPreferences();
+//     // createNotificationChannel();
+//     SystemChrome.setPreferredOrientations([
+//       DeviceOrientation.portraitUp,
+//       DeviceOrientation.portraitDown,
+//     ]).then((_) {
+//       runApp(
+//         GetMaterialApp(
+//           navigatorKey: navigatorKey,
+//           debugShowCheckedModeBanner: false,
+//           navigatorObservers: [
+//             FirebaseAnalyticsObserver(analytics: analytics),
+//           ],
+//           theme: theme,
+//           title: "Application",
+//           initialRoute: AppPages.INITIAL,
+//           getPages: AppPages.routes,
+//         ),
+//       );
+//     });
+//   }

@@ -20,6 +20,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
 import 'package:http/http.dart' as http;
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+
+
 class ChateDetailScreenController extends GetxController {
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
   var userName = ''.obs; // To store the passed UserName
@@ -51,7 +54,8 @@ class ChateDetailScreenController extends GetxController {
   RxString playingUrl = ''.obs;
 
   GlobalUserController userController = Get.find<GlobalUserController>();
-  Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
+  Rx<UserModel?> userData = Rx<UserModel?>(null);
+
 
 
   void bindCurrentUser() {
@@ -313,14 +317,6 @@ class ChateDetailScreenController extends GetxController {
       print('+++++++++');
       print(message);
 
-
-
-
-
-
-
-
-
     } catch (e) {
       print('Error sending message: $e');
     }
@@ -561,19 +557,12 @@ class ChateDetailScreenController extends GetxController {
     if (arguments != null && arguments is Map) {
       chatRoomData.value = arguments['Value'];
       userName.value = arguments['UserName'];
-
       fetchCurrentUser();
-
       fetchMessages(chatRoomData.value.chatRoomId!);
-
       if (chatRoomData.value.chatRoomId != null) {
         markMessagesAsRead(chatRoomData.value.chatRoomId!);
       }
     }
-
-
-
-
     FirebaseFirestore.instance
         .collection('chatRooms')
         .doc(chatRoomData.value.chatRoomId)
@@ -591,6 +580,77 @@ class ChateDetailScreenController extends GetxController {
     getOppUser();
 
     // _listenForIncomingCalls();
+  }
+
+
+
+  // var messageText = ''.obs;
+  var isListening = false.obs;
+  // var textController = TextEditingController().obs;
+
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  Future<void> startListening() async {
+    bool available = await _speech.initialize(
+      onStatus: (status) {
+        print('Speech status: $status');
+        if (status == 'notListening') {
+          // Automatically restart listening if it stops due to a pause
+          if (isListening.value) {
+            startListening();
+          }
+        }
+      },
+      onError: (error) {
+        print('Speech error: $error');
+        isListening.value = false;
+      },
+    );
+
+    if (available) {
+      isListening.value = true;
+      await _speech.listen(
+        onResult: (result) {
+          messageText.value = result.recognizedWords;
+          textController.value.text = messageText.value;
+        },
+        listenFor: Duration(minutes: 1), // Increase listening duration
+        pauseFor: Duration(seconds: 5),  // Increase pause duration before stopping
+        cancelOnError: true,
+        partialResults: true,            // Get partial results during long speech
+      );
+    } else {
+      print('Speech recognition not available');
+    }
+  }
+  // Future<void> startListening() async {
+  //   bool available = await _speech.initialize(
+  //     onStatus: (status) {
+  //       print('Speech status: $status');
+  //     },
+  //     onError: (error) {
+  //       print('Speech error: $error');
+  //       isListening.value = false;
+  //     },
+  //   );
+  //
+  //   if (available) {
+  //     isListening.value = true;
+  //     await _speech.listen(
+  //       onResult: (result) {
+  //         messageText.value = result.recognizedWords;
+  //         textController.value.text = messageText.value;
+  //       },
+  //     );
+  //   } else {
+  //     print('Speech recognition not available');
+  //   }
+  //
+  // }
+
+  // Stop listening method
+  Future<void> stopListening() async {
+    await _speech.stop();
+    isListening.value = false;
   }
 
   @override

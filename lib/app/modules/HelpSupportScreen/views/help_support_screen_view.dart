@@ -6,18 +6,15 @@ import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
+  const HelpSupportScreenView({super.key});
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -82,7 +79,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                       // Handle the tap for live chat
                     },
                   ),
-                  Divider(
+                  const Divider(
                     color: Colors.grey,
                     thickness: 0.1,
                   ),
@@ -102,7 +99,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                       // Handle the tap to send email
                     },
                   ),
-                  Divider(
+                  const Divider(
                     color: Colors.grey,
                     thickness: 0.1,
                   ),
@@ -121,7 +118,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                       // Handle the tap for FAQ
                     },
                   ),
-                  Divider(
+                  const Divider(
                     color: Colors.grey,
                     thickness: 0.1,
                   ),
@@ -140,7 +137,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                       // Handle the tap for Terms & Conditions
                     },
                   ),
-                  Divider(
+                  const Divider(
                     color: Colors.grey,
                     thickness: 0.1,
                   ),
@@ -159,7 +156,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                       // Handle the tap for Privacy Policy
                     },
                   ),
-                  Divider(
+                  const Divider(
                     color: Colors.grey,
                     thickness: 0.1,
                   ),

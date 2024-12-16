@@ -3,16 +3,11 @@ import 'dart:math';
 
 import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
 import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
-import 'package:ability_amore/app/global_controllers/globalUserController.dart';
-import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import '../commanModels/commentModel.dart';
 
@@ -710,7 +705,6 @@ class UserRepository {
       print("Error liking user: $e");
     }
   }
-
   Future<void> superLikeUser(String superLikedUserId) async {
     try {
       // Get the current user's ID
@@ -754,11 +748,9 @@ class UserRepository {
       if (currentUserId == null) {
         throw Exception("Current user not logged in.");
       }
-
       // Get the current user document
       DocumentReference currentUserDoc =
           _firestore.collection('users').doc(currentUserId);
-
       // Fetch current user data
       DocumentSnapshot currentUserSnapshot = await currentUserDoc.get();
       Map<String, dynamic> currentUserData =

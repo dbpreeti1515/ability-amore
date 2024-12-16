@@ -350,8 +350,7 @@ class ChatRepository {
           .doc(chatRoomId)
           .get();
       List<dynamic> participants = chatRoomSnapshot['participants'];
-      List<String> participantIds =
-          participants.map((p) => p['userId'].toString()).toList();
+      List<String> participantIds = participants.map((p) => p['userId'].toString()).toList();
 
       Map<String, bool> isSeenBy = {
         for (String id in participantIds) id: false

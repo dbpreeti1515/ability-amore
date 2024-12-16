@@ -390,6 +390,7 @@ class HomeController extends GetxController {
     )
   ];
 
+
   void iniliatizePage(UserModel userDetail) {
     pageSections = [
       const SwipeCardWidget(),

@@ -29,7 +29,6 @@ android {
     namespace "com.ability.ability_amore"
     compileSdk 34
     ndkVersion "26.1.10909125"
-
     compileOptions {
 
 
@@ -76,6 +75,9 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.debug
+            minifyEnabled true  // Keep this true to enable ProGuard (code shrinking)
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
 
         }
     }
@@ -91,5 +93,7 @@ dependencies {
 //    implementation platform('com.google.firebase:firebase-bom:32.0.0') // Update to the latest version
 //    implementation 'com.google.firebase:firebase-analytics'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+
 
 }

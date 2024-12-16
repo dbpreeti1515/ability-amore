@@ -52,6 +52,10 @@ dependencies:
   flutter_email_sender: ^6.0.3
   proximity_sensor: ^1.2.1
   wakelock_plus: ^1.2.8
+  rxdart: ^0.27.0  # Make sure you use the latest version available
+  speech_to_text: ^6.3.0
+  zego_uikit_prebuilt_call: ^4.16.15
+  zego_uikit_signaling_plugin: 2.8.8  # Signaling plugin for invitations
 
 
   flutter:

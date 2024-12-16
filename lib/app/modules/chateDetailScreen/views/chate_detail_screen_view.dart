@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
+import 'package:ability_amore/app/modules/callPage/screen/call_screen.dart';
+import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -52,48 +54,61 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
           () => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(controller.userName.value,
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: width * 0.045)),
-              Text('Today', style: TextStyle(fontSize: width * 0.03)),
+              MySubHeadingText(
+                text: controller.userName.value,
+                color: Colors.black,
+                fontWeight: FontWeight.w700,
+              ),
+              MySubHeadingText(
+                text: "Today",
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+                fontSize: width * 0.03,
+              ),
             ],
           ),
         ),
         actions: [
-          // Video call button
           IconButton(
             icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
             onPressed: () async {
-              // Fetch the opposite user
-              await controller.getOppUser();
-
-              // Check if oppositeUser is non-null before proceeding
-              if (controller.oppositeUser.value != null) {
-                Get.to(
-                  CallAcceptDeclinePage(
-                    user: controller.oppositeUser.value!,
-                    callType: CallType.audio,
-                  ),
-                  // arguments: {
-                  //   'user': controller.oppositeUser.value!,      // Pass the user model
-                  //   'callType': CallType.audio,     // or CallType.audio based on your requirement
-                  //   'callStatus': DuringCallStatus.calling, // Set call status
-                  //   'roomId': 'your-room-id-here',  // If joining an existing room
-                  // },
-                );
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(
-                //     builder: (context) => CallAcceptDeclinePage(
-                //       user: controller.oppositeUser.value!,
-                //       callType: CallType.audio,
-                //     ),
-                //   ),
-                // );
-              } else {
-                // Handle the case where the user could not be fetched
-                print('Opposite user is null. Cannot initiate video call.');
-              }
+              Get.to(() => CallPage(
+                    // callID: '2',
+                    // userID: controller.currentUser!.uid,
+                    inviteeID: controller.oppositeUser.value!.uid,
+                    inviteeName: controller.oppositeUser.value!.name,
+                isVideoCall: true,
+                  ));
+              // // Fetch the opposite user
+              // await controller.getOppUser();
+              //
+              // // Check if oppositeUser is non-null before proceeding
+              // if (controller.oppositeUser.value != null) {
+              //   Get.to(
+              //     CallAcceptDeclinePage(
+              //       user: controller.oppositeUser.value!,
+              //       callType: CallType.audio,
+              //     ),
+              //     // arguments: {
+              //     //   'user': controller.oppositeUser.value!,      // Pass the user model
+              //     //   'callType': CallType.audio,     // or CallType.audio based on your requirement
+              //     //   'callStatus': DuringCallStatus.calling, // Set call status
+              //     //   'roomId': 'your-room-id-here',  // If joining an existing room
+              //     // },
+              //   );
+              //   // Navigator.push(
+              //   //   context,
+              //   //   MaterialPageRoute(
+              //   //     builder: (context) => CallAcceptDeclinePage(
+              //   //       user: controller.oppositeUser.value!,
+              //   //       callType: CallType.audio,
+              //   //     ),
+              //   //   ),
+              //   // );
+              // } else {
+              //   // Handle the case where the user could not be fetched
+              //   print('Opposite user is null. Cannot initiate video call.');
+              // }
             },
           ),
 
@@ -367,12 +382,41 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                               // Display the message text if available
                               if (message.message.isNotEmpty &&
                                   message.messageType == MessageType.text)
-                                MySubHeadingText(
-                                  text: message.message,
-                                  color: isSent ? Colors.white : Colors.black,
-                                  fontSize: width * 0.045,
-                                  fontWeight: FontWeight.w500,
-                                  textAlign: TextAlign.start,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Flexible(
+                                      child: MySubHeadingText(
+                                        text: message.message,
+                                        color: isSent
+                                            ? Colors.white
+                                            : Colors.black,
+                                        fontSize: width * 0.045,
+                                        fontWeight: FontWeight.w500,
+                                        textAlign: TextAlign.start,
+                                      ),
+                                    ),
+                                    VolumeText(
+                                      iconColor: isSent
+                                          ? Colors.white
+                                          : AppColor.appColorPurple,
+                                      text: '',
+                                      holeText: message.message,
+                                    ),
+                                    // InkWell(
+                                    //   onTap: () {
+                                    //
+                                    //   },
+                                    //   child: Icon(
+                                    //     Icons.volume_down_outlined,
+                                    //     size: width * 0.06,
+                                    //     color: isSent
+                                    //         ? Colors.white
+                                    //         : Colors.black,
+                                    //   ),
+                                    // )
+                                  ],
                                 ),
 
                               if (message.attachmentUrl != null &&
@@ -657,7 +701,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                   ))),
                         ],
                       )
-                    : SizedBox(),
+                    : const SizedBox(),
               ),
               Obx(
                 () => !controller.isBlocked.value &&
@@ -684,56 +728,71 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                     },
                                     decoration: InputDecoration(
                                       suffixIcon: Obx(() {
-                                        return controller
-                                                .messageText.value.isEmpty
-                                            ? SizedBox(
-                                                width: width * 0.16,
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.end,
-                                                  children: [
-                                                    IconButton(
-                                                      onPressed: () {
-                                                        _showAttachmentOptions(
-                                                            context,
-                                                            width,
-                                                            controller
-                                                                .chatRoomData
-                                                                .value
-                                                                .chatRoomId!);
-                                                      },
-                                                      icon: SvgPicture.asset(
-                                                          'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
-                                                    ),
+                                        return Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            controller.messageText.value.isEmpty
+                                                ? IconButton(
+                                                    onPressed: () {
+                                                      _showAttachmentOptions(
+                                                          context,
+                                                          width,
+                                                          controller
+                                                              .chatRoomData
+                                                              .value
+                                                              .chatRoomId!);
+                                                    },
+                                                    icon: SvgPicture.asset(
+                                                        'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
+                                                  )
+                                                : const SizedBox(),
+                                            IconButton(
+                                                onPressed: () async {
+                                                  if (!controller
+                                                      .isListening.value) {
+                                                    await controller
+                                                        .startListening();
+                                                    print('Started Listening');
+                                                  } else {
+                                                    controller.stopListening();
+                                                  }
+                                                },
+                                                icon: Icon(
+                                                  Icons.mic_none,
+                                                  color: controller
+                                                          .isListening.value
+                                                      ? Colors.green
+                                                      : AppColor.appColorPurple,
+                                                ))
 
-                                                    // SizedBox(
-                                                    //   width: width * 0.035,
-                                                    // ),
+                                            // SizedBox(
+                                            //   width: width * 0.035,
+                                            // ),
 
-                                                    // IconButton(
-                                                    //   onPressed: () {
-                                                    //     if (controller.textController.value.text
-                                                    //         .isNotEmpty) {
-                                                    //       controller.sendMessage(controller
-                                                    //           .textController.value.text);
-                                                    //       controller.textController.value
-                                                    //           .clear();
-                                                    //       _scrollController.animateTo(
-                                                    //         _scrollController
-                                                    //             .position.minScrollExtent,
-                                                    //         duration: const Duration(
-                                                    //             milliseconds: 300),
-                                                    //         curve: Curves.easeOut,
-                                                    //       );
-                                                    //     }
-                                                    //   },
-                                                    //   icon: SvgPicture.asset(
-                                                    //       'assets/svg/icons/chatDetailScreen/Send.svg'),
-                                                    // ),
-                                                  ],
-                                                ),
-                                              )
-                                            : SizedBox();
+                                            // IconButton(
+                                            //   onPressed: () {
+                                            //     if (controller.textController.value.text
+                                            //         .isNotEmpty) {
+                                            //       controller.sendMessage(controller
+                                            //           .textController.value.text);
+                                            //       controller.textController.value
+                                            //           .clear();
+                                            //       _scrollController.animateTo(
+                                            //         _scrollController
+                                            //             .position.minScrollExtent,
+                                            //         duration: const Duration(
+                                            //             milliseconds: 300),
+                                            //         curve: Curves.easeOut,
+                                            //       );
+                                            //     }
+                                            //   },
+                                            //   icon: SvgPicture.asset(
+                                            //       'assets/svg/icons/chatDetailScreen/Send.svg'),
+                                            // ),
+                                          ],
+                                        );
                                       }),
                                       fillColor: Colors.white,
                                       hintText: 'Start typing...',
@@ -751,7 +810,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                   ),
                                 ),
                               ),
-
                               Obx(() => AnimatedContainer(
                                     duration: const Duration(milliseconds: 500),
                                     width: controller.isRecording.value
@@ -786,7 +844,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                       ),
                                     ),
                                   )),
-
                               Obx(() {
                                 return controller.messageText.value.isNotEmpty
                                     ? Padding(
@@ -801,7 +858,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                                 controller.sendMessage(
                                                     controller.textController
                                                         .value.text);
-
                                                 controller.messageText.value =
                                                     '';
                                                 print(controller
@@ -815,12 +871,13 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                                       milliseconds: 300),
                                                   curve: Curves.easeOut,
                                                 );
+                                                controller.stopListening();
                                               }
                                             },
                                             child: Container(
                                               width: width * 0.13,
                                               height: height * 0.1,
-                                              decoration: BoxDecoration(
+                                              decoration: const BoxDecoration(
                                                 color: AppColor.appColorPurple,
                                                 shape: BoxShape.circle,
                                               ),
@@ -938,7 +995,77 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                         }),
                                       );
                               })
-
+                              // : Padding(
+                              //     padding: EdgeInsets.symmetric(
+                              //       vertical: height * 0.01,
+                              //       horizontal: width * 0.03,
+                              //     ),
+                              //     child: Obx(() {
+                              //       return GestureDetector(
+                              //         onTapDown: (_) async {
+                              //           if (!controller
+                              //               .isListening.value) {
+                              //             await controller
+                              //                 .startListening();
+                              //             print('Started Listening');
+                              //           }
+                              //         },
+                              //         onTapUp: (_) async {
+                              //           if (controller
+                              //               .isListening.value) {
+                              //             await controller
+                              //                 .stopListening();
+                              //             print('Stopped Listening');
+                              //           }
+                              //         },
+                              //         child: AnimatedContainer(
+                              //           duration: const Duration(
+                              //               milliseconds: 500),
+                              //           width:
+                              //               controller.isListening.value
+                              //                   ? width * 0.16
+                              //                   : width * 0.13,
+                              //           height:
+                              //               controller.isListening.value
+                              //                   ? height * 0.1
+                              //                   : height * 0.1,
+                              //           decoration: BoxDecoration(
+                              //             color: AppColor.appColorPurple,
+                              //             shape: BoxShape.circle,
+                              //             boxShadow: [
+                              //               BoxShadow(
+                              //                 color: controller
+                              //                         .isListening.value
+                              //                     ? Colors.green
+                              //                     : Colors.grey,
+                              //                 blurRadius: controller
+                              //                         .isListening.value
+                              //                     ? width * 0.01
+                              //                     : 0,
+                              //                 spreadRadius: controller
+                              //                         .isListening.value
+                              //                     ? width * 0.012
+                              //                     : 0,
+                              //               ),
+                              //             ],
+                              //           ),
+                              //           child: Padding(
+                              //             padding: EdgeInsets.all(
+                              //                 width * 0.04),
+                              //             child: SvgPicture.asset(
+                              //               'assets/svg/icons/chatDetailScreen/Voice.svg',
+                              //               color: controller
+                              //                       .isListening.value
+                              //                   ? Colors.green
+                              //                   : Colors.white,
+                              //               width: width * 0.08,
+                              //               height: width * 0.08,
+                              //             ),
+                              //           ),
+                              //         ),
+                              //       );
+                              //     }),
+                              //   );
                               // Padding(
                               //   padding: EdgeInsets.symmetric(
                               //       vertical: height * 0.01, horizontal: width * 0.03),
@@ -999,7 +1126,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                       controller.oppositeUser.value!.uid,
                                       !controller.isBlocked.value);
                                 },
-                                child: MySubHeadingText(
+                                child: const MySubHeadingText(
                                   text: '(Click here to Unblock User)',
                                   color: Colors.blue,
                                   fontWeight: FontWeight.w500,
@@ -1011,7 +1138,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                             color: AppColor.chatScreenBlue,
                             height: height * 0.1,
                             width: width,
-                            child: Center(
+                            child: const Center(
                               child: MySubHeadingText(
                                 text: '(You are Blocked)',
                                 color: Colors.red,

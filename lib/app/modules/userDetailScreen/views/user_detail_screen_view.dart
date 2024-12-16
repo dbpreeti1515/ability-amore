@@ -131,126 +131,7 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                   CommanProfileView(
                       currentUserData: controller.currentUserData.value!,
                       isAllowComment: true),
-                  // ProfileImage(
-                  //   imagePath:
-                  //       controller.currentUserData.value!.profilePhotoUrls![0],
-                  //   index: 0.toString(),
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // VolumeText(
-                  //   text: controller.currentUserData.value!.name!,
-                  //   holeText:
-                  //       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height}, ${controller.currentUserData.value!.location}',
-                  // ),
-                  // SizedBox(height: height * 0.012),
-                  // InfoRow(
-                  //   imagePath:
-                  //       getGenderIcon(controller.currentUserData.value!.gender),
-                  //
-                  //   info:
-                  //       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
-                  //   //info: 'Woman (she/her)',
-                  // ),
-                  // SizedBox(height: height * 0.01),
-                  // InfoRow(
-                  //   imagePath: AppSvg.scale,
-                  //   info: controller.currentUserData.value!.height.toString(),
-                  // ),
-                  // SizedBox(height: height * 0.01),
-                  // InfoRow(
-                  //   imagePath: AppSvg.house,
-                  //   info: controller.currentUserData.value!.location!,
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // const DIviderWidget(),
-                  // SizedBox(height: height * 0.015),
-                  // VolumeText(
-                  //   text: 'About Bio',
-                  //   holeText: controller.currentUserData.value!.whoAreYou,
-                  // ),
-                  // const SizedBox(height: 8.0),
-                  // Text(
-                  //   controller.currentUserData.value!.whoAreYou,
-                  //   style: theme.textTheme.titleLarge!
-                  //       .copyWith(fontWeight: FontWeight.w400),
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // const DIviderWidget(),
-                  // SizedBox(height: height * 0.02),
-                  // VolumeText(
-                  //   text: 'Relationship Goals',
-                  //   holeText: controller
-                  //       .currentUserData.value!.whatAreYouSearchingFor,
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // CommonTagWidget(
-                  //     text: controller
-                  //         .currentUserData.value!.whatAreYouSearchingFor),
-                  // SizedBox(height: height * 0.02),
-                  // const DIviderWidget(),
-                  // VolumeText(
-                  //   text: 'Religion',
-                  //   holeText: controller.currentUserData.value!.religion,
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // CommonTagWidget(
-                  //     text: controller.currentUserData.value!.religion),
-                  // const DIviderWidget(),
-                  // SizedBox(height: height * 0.03),
-                  // OtherImage(
-                  //     height: height, controller: controller, width: width),
-                  // SizedBox(height: height * 0.02),
-                  // const DIviderWidget(),
-                  // SizedBox(height: height * 0.03),
-                  // VolumeText(
-                  //   text: 'Hobbies & Interests',
-                  //   holeText: controller.currentUserData.value!.hobbies!
-                  //       .map((hobby) =>
-                  //           hobby['HobbiesName']) // Extract the hobby name
-                  //       .join(', '),
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // Wrap(
-                  //   crossAxisAlignment: WrapCrossAlignment.center,
-                  //   alignment: WrapAlignment.start,
-                  //   runSpacing: height * 0.005,
-                  //   children: [
-                  //     for (var item
-                  //         in controller.currentUserData.value!.hobbies!)
-                  //       CommonTagWidget(
-                  //         text: item['HobbiesName']!,
-                  //         image: item['url'],
-                  //       ),
-                  //   ],
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // const DIviderWidget(),
-                  // SizedBox(height: height * 0.02),
-                  // VolumeText(
-                  //   text: 'Lifestyle',
-                  //   holeText:
-                  //       '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
-                  // ),
-                  // SizedBox(height: height * 0.02),
-                  // Wrap(
-                  //   crossAxisAlignment: WrapCrossAlignment.center,
-                  //   alignment: WrapAlignment.start,
-                  //   runSpacing: height * 0.005,
-                  //   children: [
-                  //     // for (var item in CommonList.lifeStyle)
-                  //     CommonTagWidget(
-                  //       text: controller
-                  //           .currentUserData.value!.doYouDrinkAlcohol!,
-                  //     ),
-                  //     CommonTagWidget(
-                  //       text: controller.currentUserData.value!.doYouSmoke!,
-                  //     ),
-                  //     CommonTagWidget(
-                  //       text: controller.currentUserData.value!.doYouExercise!,
-                  //     ),
-                  //   ],
-                  // ),
-                  // SizedBox(height: height * 0.02),
+
                   Align(
                       alignment: Alignment.bottomCenter,
                       child: Padding(
@@ -279,7 +160,7 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                 ),
                               if (from == 'fromHome' || from == 'SuperLike')
                                 CircleIcon(
-                                  onPressed: () {
+                                  onPressed: () async{
                                     if (from == 'fromHome') {
                                       homeController.goToFirstPage(
                                           from: 'superLike',
@@ -287,10 +168,7 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                               .currentUserData.value!.uid);
                                     } else {
                                       controller.isLoading.value = true;
-                                      MatchesRepository()
-                                          .superLikeUser(controller
-                                              .currentUserData.value!.uid)
-                                          .then((value) {
+                                 await     MatchesRepository().superLikeUser(controller.currentUserData.value!.uid).then((value) {
                                         controller.isLoading.value = false;
                                         Get.offNamed(Routes.CONGRATS_SCREEN,
                                             arguments: {
@@ -381,7 +259,126 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
     );
   }
 }
-
+// ProfileImage(
+//   imagePath:
+//       controller.currentUserData.value!.profilePhotoUrls![0],
+//   index: 0.toString(),
+// ),
+// SizedBox(height: height * 0.02),
+// VolumeText(
+//   text: controller.currentUserData.value!.name!,
+//   holeText:
+//       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns}), ${controller.currentUserData.value!.height}, ${controller.currentUserData.value!.location}',
+// ),
+// SizedBox(height: height * 0.012),
+// InfoRow(
+//   imagePath:
+//       getGenderIcon(controller.currentUserData.value!.gender),
+//
+//   info:
+//       '${controller.currentUserData.value!.gender} (${controller.currentUserData.value!.pronouns})',
+//   //info: 'Woman (she/her)',
+// ),
+// SizedBox(height: height * 0.01),
+// InfoRow(
+//   imagePath: AppSvg.scale,
+//   info: controller.currentUserData.value!.height.toString(),
+// ),
+// SizedBox(height: height * 0.01),
+// InfoRow(
+//   imagePath: AppSvg.house,
+//   info: controller.currentUserData.value!.location!,
+// ),
+// SizedBox(height: height * 0.02),
+// const DIviderWidget(),
+// SizedBox(height: height * 0.015),
+// VolumeText(
+//   text: 'About Bio',
+//   holeText: controller.currentUserData.value!.whoAreYou,
+// ),
+// const SizedBox(height: 8.0),
+// Text(
+//   controller.currentUserData.value!.whoAreYou,
+//   style: theme.textTheme.titleLarge!
+//       .copyWith(fontWeight: FontWeight.w400),
+// ),
+// SizedBox(height: height * 0.02),
+// const DIviderWidget(),
+// SizedBox(height: height * 0.02),
+// VolumeText(
+//   text: 'Relationship Goals',
+//   holeText: controller
+//       .currentUserData.value!.whatAreYouSearchingFor,
+// ),
+// SizedBox(height: height * 0.02),
+// CommonTagWidget(
+//     text: controller
+//         .currentUserData.value!.whatAreYouSearchingFor),
+// SizedBox(height: height * 0.02),
+// const DIviderWidget(),
+// VolumeText(
+//   text: 'Religion',
+//   holeText: controller.currentUserData.value!.religion,
+// ),
+// SizedBox(height: height * 0.02),
+// CommonTagWidget(
+//     text: controller.currentUserData.value!.religion),
+// const DIviderWidget(),
+// SizedBox(height: height * 0.03),
+// OtherImage(
+//     height: height, controller: controller, width: width),
+// SizedBox(height: height * 0.02),
+// const DIviderWidget(),
+// SizedBox(height: height * 0.03),
+// VolumeText(
+//   text: 'Hobbies & Interests',
+//   holeText: controller.currentUserData.value!.hobbies!
+//       .map((hobby) =>
+//           hobby['HobbiesName']) // Extract the hobby name
+//       .join(', '),
+// ),
+// SizedBox(height: height * 0.02),
+// Wrap(
+//   crossAxisAlignment: WrapCrossAlignment.center,
+//   alignment: WrapAlignment.start,
+//   runSpacing: height * 0.005,
+//   children: [
+//     for (var item
+//         in controller.currentUserData.value!.hobbies!)
+//       CommonTagWidget(
+//         text: item['HobbiesName']!,
+//         image: item['url'],
+//       ),
+//   ],
+// ),
+// SizedBox(height: height * 0.02),
+// const DIviderWidget(),
+// SizedBox(height: height * 0.02),
+// VolumeText(
+//   text: 'Lifestyle',
+//   holeText:
+//       '${controller.currentUserData.value!.doYouDrinkAlcohol}, ${controller.currentUserData.value!.doYouSmoke}, ${controller.currentUserData.value!.doYouExercise}',
+// ),
+// SizedBox(height: height * 0.02),
+// Wrap(
+//   crossAxisAlignment: WrapCrossAlignment.center,
+//   alignment: WrapAlignment.start,
+//   runSpacing: height * 0.005,
+//   children: [
+//     // for (var item in CommonList.lifeStyle)
+//     CommonTagWidget(
+//       text: controller
+//           .currentUserData.value!.doYouDrinkAlcohol!,
+//     ),
+//     CommonTagWidget(
+//       text: controller.currentUserData.value!.doYouSmoke!,
+//     ),
+//     CommonTagWidget(
+//       text: controller.currentUserData.value!.doYouExercise!,
+//     ),
+//   ],
+// ),
+// SizedBox(height: height * 0.02),
 // @override
 // Widget build(BuildContext context) {
 //   final mediaQuery = MediaQuery.of(context);
