@@ -34,7 +34,8 @@ class NewConnectionsSection extends GetView<ChatController> {
               ),
               InkWell(
                 onTap: () {
-                  Get.toNamed(Routes.NEWCONNECTION_SCREEN,arguments: controller.newConnectionList);
+                  Get.toNamed(Routes.NEWCONNECTION_SCREEN,
+                      arguments: controller.newConnectionList);
                 },
                 child: Padding(
                   padding: EdgeInsets.only(right: height * 0.011),
@@ -58,19 +59,33 @@ class NewConnectionsSection extends GetView<ChatController> {
                   UserModel user = controller.newConnectionList[index];
                   return InkWell(
                     onTap: () {
-                      if(!controller.isNewConnectionCreated.value){
+                      controller.isLoadingOver.value = true;
+                      if (!controller.isNewConnectionCreated.value) {
                         controller.isNewConnectionCreated.value = true;
-                      controller.createChatRoom(user.uid, user.name);
+                        controller.createChatRoom(user.uid, user.name).then(
+                          (value) {
+                            controller.isLoadingOver.value = false;
+                          },
+                        ).catchError(() {
+
+                           controller.isLoadingOver.value = false;
+                        });
                       }
                     },
+
+
+
+
+
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: width * 0.02),
                       child: Column(
-
                         children: [
                           Stack(
                             children: [
-                              CustomeImageview(imageUrl: user.profilePhotoUrls.first,),
+                              CustomeImageview(
+                                imageUrl: user.profilePhotoUrls.first,
+                              ),
                               // CircleAvatar(
                               //   radius: width * 0.07,
                               //   backgroundColor: Colors.grey[200],
@@ -119,7 +134,7 @@ class NewConnectionsSection extends GetView<ChatController> {
                           ),
                           SizedBox(height: height * 0.005),
                           SizedBox(
-                            width: width*0.16,
+                            width: width * 0.16,
                             child: MySubHeadingText(
                               text: user.name,
                               color: Colors.black,

@@ -1758,7 +1758,7 @@ packages:
     source: hosted
     version: "1.0.0+5"
   zego_express_engine:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: zego_express_engine
       sha256: "0e0a2adafd32c95f32a6deacdd49c29f515e6e65dc2febdbf8d3b0c04eb13982"

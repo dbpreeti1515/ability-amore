@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/data/services/callServiceInitializer.dart';
 import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/app/data/services/userPrefrences.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
@@ -39,8 +40,11 @@ class SplashScreenController extends GetxController {
               // If profile is complete, navigate to the main app
               // await userController.loadCurrentUser();
               updateFcmToken(user!.uid);
-              await initializeCallInvitationService(
-                  user.uid, user.displayName ?? 'Guest');
+              CallServiceInitializer.initialize(
+                  user.uid, user.displayName ?? "Gust");
+
+              // await initializeCallInvitationService(
+              //     user.uid, user.displayName ?? 'Guest');
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
               //  Get.offAllNamed(Routes.CONGRATS_SCREEN);
               // Get.to(()=>HeightScreen());
@@ -59,27 +63,23 @@ class SplashScreenController extends GetxController {
     });
   }
 
-  Future<void> initializeCallInvitationService(
-      String userID, String userName) async {
-    ZegoUIKitPrebuiltCallInvitationService().init(
-      appID: 1611486029,
-      // Your ZEGOCLOUD appID
-      appSign:
-          "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
-      // Your appSign
-      userID: userID,
-      userName: userName,
-      plugins: [ZegoUIKitSignalingPlugin()],
-    );
+  // Future<void> initializeCallInvitationService(
+  //     String userID, String userName) async {
+  //   ZegoUIKitPrebuiltCallInvitationService().init(
+  //     appID: 1611486029,
+  //     appSign:
+  //         "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
+  //     userID: userID,
+  //     userName: userName,
+  //     plugins: [ZegoUIKitSignalingPlugin()],
+  //   );
 
-    print('Zego Call Invitation Service initialized for user: $userName');
-  }
-
+  //   print('Zego Call Invitation Service initialized for user: $userName');
+  // }
   Future<bool> _isProfileComplete() async {
     try {
       // Get the currently logged-in user
       var user = await FirebaseAuthService().getCurrentUser();
-
       if (user != null) {
         print('Fetching profile for user: ${user.uid}');
 

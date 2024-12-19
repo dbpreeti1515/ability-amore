@@ -770,7 +770,6 @@ class ChatRepository {
   //     return Stream.value([]);
   //   }
   // }
-
   Stream<List<ChatRoomModel>> streamChatRoomsForCurrentUser() {
     try {
       User? currentUser = _auth.currentUser;
@@ -779,24 +778,65 @@ class ChatRepository {
       }
       String currentUserId = currentUser.uid;
 
-      // Stream the chat rooms where the current user is a participant
-      print('+++++++++++++++++++++++++++++++++++++++');
-
+      // Fetch the user document and get the chatRoomIds field
       return _firestore
-          .collection('chatRooms')
-          .where('participants',
-              arrayContains: {'userId': currentUserId, 'isUserBlock': false})
+          .collection('users')
+          .doc(currentUserId)
           .snapshots()
-          .map((snapshot) {
-            return snapshot.docs.map((doc) {
-              return ChatRoomModel.fromMap(doc.data() as Map<String, dynamic>);
-            }).toList();
-          });
+          .asyncMap((userDoc) async {
+        if (userDoc.exists && userDoc.data() != null) {
+          // Get the list of chat room IDs from the user's document
+          List<dynamic> chatRoomIds = userDoc['chatRoomsIdList'] ?? [];
+
+          if (chatRoomIds.isEmpty) {
+            return <ChatRoomModel>[]; // Return empty list if no chat rooms
+          }
+
+          // Now fetch all the chat rooms by their IDs
+          QuerySnapshot chatRoomsSnapshot = await _firestore
+              .collection('chatRooms')
+              .where(FieldPath.documentId, whereIn: chatRoomIds)
+              .get();
+          // Convert the chat rooms data to model
+          return chatRoomsSnapshot.docs.map((doc) {
+            return ChatRoomModel.fromMap(doc.data() as Map<String, dynamic>);
+          }).toList();
+        } else {
+          return <ChatRoomModel>[]; // Return empty list if user doc doesn't exist
+        }
+      });
     } catch (e) {
       print('Error fetching real-time chat rooms: $e');
-      return Stream.empty();
+      return Stream.value([]); // Return empty list on error
     }
   }
+
+  // Stream<List<ChatRoomModel>> streamChatRoomsForCurrentUser() {
+  //   try {
+  //     User? currentUser = _auth.currentUser;
+  //     if (currentUser == null) {
+  //       throw Exception('No current user found.');
+  //     }
+  //     String currentUserId = currentUser.uid;
+  //
+  //     // Stream the chat rooms where the current user is a participant
+  //     print('+++++++++++++++++++++++++++++++++++++++');
+  //
+  //     return _firestore
+  //         .collection('chatRooms')
+  //         .where('participants',
+  //             arrayContains: {'userId': currentUserId, 'isUserBlock': false})
+  //         .snapshots()
+  //         .map((snapshot) {
+  //           return snapshot.docs.map((doc) {
+  //             return ChatRoomModel.fromMap(doc.data() as Map<String, dynamic>);
+  //           }).toList();
+  //         });
+  //   } catch (e) {
+  //     print('Error fetching real-time chat rooms: $e');
+  //     return Stream.empty();
+  //   }
+  // }
 // Future<List<ChatRoomModel>> getChatRoomsForCurrentUser() async {
 //   try {
 //     User? currentUser = _auth.currentUser;

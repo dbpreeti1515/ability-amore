@@ -5,20 +5,22 @@ import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 class ChatController extends GetxController {
   RxList<UserModel> newConnectionList = <UserModel>[].obs;
   RxBool isLoading = false.obs;
+  RxBool isLoadingOver = false.obs;
+
   RxBool isNewConnectionCreated = false.obs;
 
-  Future getNewConnections() async{
+  Future getNewConnections() async {
     isLoading.value = true;
     ChatRepository().getMatchedUserListStream().listen((matchesList) async {
       try {
         newConnectionList.clear();
         for (String matchedUserId in matchesList) {
-          UserModel? matchedUser = await UserRepository().getUserById(matchedUserId);
+          UserModel? matchedUser =
+              await UserRepository().getUserById(matchedUserId);
           if (matchedUser != null) {
             newConnectionList.value.add(matchedUser);
           }
@@ -72,30 +74,29 @@ class ChatController extends GetxController {
   //   }
   // }
   // var oppositeUsers = <UserModel>[].obs;
-  var chatsRoom = <ChatRoomModel>[].obs;
+  // var chatsRoom = <ChatRoomModel>[].obs;
   final ChatRepository chatRepository = ChatRepository();
   final UserRepository userRepository = UserRepository();
   RxList<ChatRoomDisplayModel> chatRoomDisplayList =
       <ChatRoomDisplayModel>[].obs;
 
   void loadChatRoomsInRealTime() {
+    print("___________________");
     try {
       chatRepository
           .streamChatRoomsForCurrentUser()
           .listen((fetchedChats) async {
-            print(fetchedChats.length);
+        print(fetchedChats.length);
         UserModel? currentUser = await userRepository.getCurrentUser();
         if (currentUser == null) {
           print('Current user is null');
           return;
         }
-
         // Process each chat room in the stream
         for (var chatRoom in fetchedChats) {
           // Find the opposite participant
           var oppositeParticipant = chatRoom.participants!.firstWhere(
               (participant) => participant.userId != currentUser.uid);
-
           // Fetch the opposite user's details
           UserModel? oppositeUser =
               await userRepository.getUserById(oppositeParticipant.userId);
@@ -103,11 +104,9 @@ class ChatController extends GetxController {
             // Calculate unread message count
             int unreadCount = await chatRepository.getUnreadMessageCount(
                 chatRoom.chatRoomId!, currentUser.uid);
-
             // Check if the chat room already exists in the display list
             int existingIndex = chatRoomDisplayList.indexWhere((display) =>
                 display.chatRoom.chatRoomId == chatRoom.chatRoomId);
-
             ChatRoomDisplayModel updatedChatDisplay = ChatRoomDisplayModel(
               chatRoom: chatRoom, // Passing the full ChatRoomModel
               userName: oppositeUser.name,
@@ -116,11 +115,9 @@ class ChatController extends GetxController {
                   : 'https://via.placeholder.com/150',
               unreadCount: unreadCount,
             );
-
             if (existingIndex != -1) {
               // If the chat room exists, update the necessary fields
               var existingChatDisplay = chatRoomDisplayList[existingIndex];
-
               // Only update the last message and unread count if they are different
               if (existingChatDisplay.lastMessage !=
                       updatedChatDisplay.lastMessage ||
@@ -136,7 +133,6 @@ class ChatController extends GetxController {
             }
           }
         }
-
         chatRoomDisplayList.sort((a, b) {
           DateTime aTime =
               DateTime.tryParse(a.lastMessageTime) ?? DateTime(1970);
@@ -198,7 +194,6 @@ class ChatController extends GetxController {
   //     print('Error loading chat rooms in real-time: $e');
   //   }
   // }
-
   // void loadChatRooms() async {
   //   try {
   //     UserModel? currentUser = await userRepository.getCurrentUser();
@@ -251,7 +246,6 @@ class ChatController extends GetxController {
   //     print('Error loading chat rooms: $e');
   //   }
   // }
-
   Future createChatRoom(String userID, String UserName) async {
     try {
       isNewConnectionCreated.value = true;
@@ -265,26 +259,23 @@ class ChatController extends GetxController {
       }).catchError((e) {
         print('Error creating chat room with participants: $e');
         isNewConnectionCreated.value = false;
-
       });
     } catch (e) {
       print('Error creating chat room with participants: $e');
       isNewConnectionCreated.value = false;
-
     }
   }
 
   String formatMessageDateTime(String messageDateTime) {
     DateTime now = DateTime.now();
     DateTime messageDate = DateTime.parse(messageDateTime);
-
     // Check if the message is today
     if (now.day == messageDate.day &&
         now.month == messageDate.month &&
         now.year == messageDate.year) {
-      return DateFormat.jm().format(messageDate); // Show only time, e.g., 12:47 PM
+      return DateFormat.jm()
+          .format(messageDate); // Show only time, e.g., 12:47 PM
     }
-
     // Check if the message is from yesterday
     DateTime yesterday = now.subtract(Duration(days: 1));
     if (yesterday.day == messageDate.day &&
@@ -292,15 +283,15 @@ class ChatController extends GetxController {
         yesterday.year == messageDate.year) {
       return "Yesterday";
     }
-
     // Check if the message is within this week
     if (now.difference(messageDate).inDays < 7 &&
         now.weekday >= messageDate.weekday) {
-      return DateFormat.EEEE().format(messageDate); // Show day name, e.g., Monday, Tuesday
+      return DateFormat.EEEE()
+          .format(messageDate); // Show day name, e.g., Monday, Tuesday
     }
-
     // If older than a week, show date in 'MM/dd/yyyy' format
-    return DateFormat.yMMMd().format(messageDate); // Show date, e.g., Oct 3, 2024
+    return DateFormat.yMMMd()
+        .format(messageDate); // Show date, e.g., Oct 3, 2024
   }
   @override
   void onInit() {
@@ -309,16 +300,13 @@ class ChatController extends GetxController {
     getNewConnections();
     loadChatRoomsInRealTime();
     print('}}}}}}}}}}}}}}}}}}}}}');
-
   }
-
   //final instance = Get.find<ChatController>();
   var connections = List.generate(
     7,
     (index) => 'assets/images/new_connection_user.png',
   ).obs;
 }
-
 // void loadChatRooms() async {
 //   try {
 //     UserModel? currentUser = await userRepository.getCurrentUser();

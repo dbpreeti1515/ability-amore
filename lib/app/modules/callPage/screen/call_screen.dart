@@ -19,7 +19,7 @@ class CallPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Call Invitation')),
       body: Center(
         child: ZegoSendCallInvitationButton(
-          isVideoCall: isVideoCall,
+          isVideoCall: false,
           invitees: [
             ZegoUIKitUser(id: inviteeID, name: inviteeName),
           ],

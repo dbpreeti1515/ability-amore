@@ -25,11 +25,12 @@ class HomePage extends GetView<HomeController> {
                 return controller.pageSections[index];
               },
               onPageChanged: (index) {
-                if (controller.isStackFinish.value) {
+                if(!controller.isLoading.value){
+                if (controller.isStackFinish.value ) {
                   controller.pageController.jumpToPage(
                     controller.pageController.page!.round(),
                   );
-                }
+                }}
               },
             );
           },

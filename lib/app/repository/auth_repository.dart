@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ability_amore/app/data/services/callServiceInitializer.dart';
 import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/app/exception/exception.dart';
 import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
@@ -10,6 +11,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
 class FirebaseAuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -48,6 +51,7 @@ class FirebaseAuthService {
     try {
       await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
+
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthException(e);
     } catch (e) {
@@ -175,7 +179,7 @@ class FirebaseAuthService {
     }
   }
 
-  Future<void> loginWithEmail(String email, String password) async {
+  Future<void> loginWithEmail(String email, String password,) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
     }
@@ -194,16 +198,18 @@ class FirebaseAuthService {
                 false; // Check the 'profileComplete' field
             if (profileComplete) {
               updateFcmToken(user.uid);
+              CallServiceInitializer.initialize(user.uid, user.displayName!);
+
+              // initializeCallInvitationService(user.uid, user.displayName!);
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             } else {
               Get.to(() => RegistrationScreenView());
             }
           } else {
-           await saveUserToFirestore(user);
-           Get.to(() => RegistrationScreenView());
+            await saveUserToFirestore(user);
+            Get.to(() => RegistrationScreenView());
           }
         });
-
       }
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthException(e);
@@ -211,6 +217,20 @@ class FirebaseAuthService {
       throw Exception(e);
     }
   }
+
+  // Future<void> initializeCallInvitationService(
+  //     String userID, String userName) async {
+  //   ZegoUIKitPrebuiltCallInvitationService().init(
+  //     appID: 1611486029,
+  //     appSign:
+  //         "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
+  //     userID: userID,
+  //     userName: userName,
+  //     plugins: [ZegoUIKitSignalingPlugin()],
+  //   );
+  //
+  //   print('Zego Call Invitation Service initialized for user: $userName');
+  // }
 
   Future<void> sendPasswordResetEmail(String email) async {
     if (!isValidEmail(email)) {
@@ -338,9 +358,11 @@ class FirebaseAuthService {
               false; // Fetch the profileComplete field, default to false
           if (profileComplete) {
             updateFcmToken(user.uid);
+            CallServiceInitializer.initialize(user.uid, user.displayName!);
+
+            // initializeCallInvitationService(user.uid, user.displayName!);
             Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           } else {
-
             Get.to(() => RegistrationScreenView());
           }
         } else {
@@ -364,18 +386,17 @@ class FirebaseAuthService {
     try {
       String email = user.email ?? '';
       MatchPreferenceModel matchPreference = MatchPreferenceModel(
-        minAgeRange: '',
-        maxAgeRange: '',
-        distanceRange: '',
-        gender: '',
-        searchingFor: '',
-        heightFormat: '',
-        smoking: '',
-        alcohol: '',
-        exercise: '',
-        disability: '',
-        isGlobalSearch: true
-      );
+          minAgeRange: '',
+          maxAgeRange: '',
+          distanceRange: '',
+          gender: '',
+          searchingFor: '',
+          heightFormat: '',
+          smoking: '',
+          alcohol: '',
+          exercise: '',
+          disability: '',
+          isGlobalSearch: true);
       UserModel userModel = UserModel(
         uid: user.uid,
         email: email,
@@ -447,13 +468,13 @@ class FirebaseAuthService {
     }
   }
 
-
   Future<void> signOutFromGoogle() async {
     try {
       User user = _auth.currentUser!;
       await removeFcmToken(user.uid);
       await _googleSignIn.signOut();
       await _auth.signOut();
+      ZegoUIKitPrebuiltCallInvitationService().uninit();
       MySnackBar.showSuccess(message: 'Signed out successfully.');
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthException(e);

@@ -17,6 +17,10 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
+
+import '../../../data/services/callServiceInitializer.dart';
 
 class SignUpScreenController extends GetxController {
   TextEditingController emailController = TextEditingController();
@@ -301,6 +305,9 @@ class SignUpScreenController extends GetxController {
         print('User information saved successfully!');
         isLoading.value = false;
         if (isProfileComplete) {
+          // initializeCallInvitationService(user.uid, user.displayName!);
+          CallServiceInitializer.initialize(user.uid, user.displayName!);
+
           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           MySnackBar.showSuccess(
               message: 'User information saved successfully!');
@@ -316,6 +323,20 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  // Future<void> initializeCallInvitationService(
+  //     String userID, String userName) async {
+  //   ZegoUIKitPrebuiltCallInvitationService().init(
+  //     appID: 1611486029,
+  //     appSign:
+  //     "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
+  //     userID: userID,
+  //     userName: userName,
+  // //     plugins: [ZegoUIKitSignalingPlugin()],
+  // //   );
+  //
+  //   print('Zego Call Invitation Service initialized for user: $userName');
+  // }
 
   RxList<Hobby> hobbiesList = <Hobby>[].obs;
   RxList<Hobby> selectedHobbies = <Hobby>[].obs;

@@ -1,9 +1,5 @@
 import 'dart:io';
-
-import 'package:ability_amore/app/modules/VedioCallScreen/views/vedio_call_screen_view.dart';
-import 'package:ability_amore/app/modules/callPage/screen/call_screen.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
-import 'package:ability_amore/app/utils/constants/enums.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,15 +13,14 @@ import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import '../controllers/chate_detail_screen_controller.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
-
 import 'package:open_filex/open_filex.dart';
 
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
-  // final TextEditingController _textController = TextEditingController();
   final TextEditingController addController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker(); // Image picker instance
@@ -43,7 +38,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     // controller.getOppUser(oppositeParticipant.userId);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -51,109 +45,121 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
           onPressed: () => Get.back(),
         ),
         title: Obx(
-          () => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MySubHeadingText(
-                text: controller.userName.value,
-                color: Colors.black,
-                fontWeight: FontWeight.w700,
-              ),
-              MySubHeadingText(
-                text: "Today",
-                color: Colors.grey,
-                fontWeight: FontWeight.w500,
-                fontSize: width * 0.03,
-              ),
-            ],
-          ),
+          () => controller.initializeData.value
+              ? Shimmer.fromColors(
+                  baseColor: Colors.grey[300]!,
+                  highlightColor: Colors.grey[100]!,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: width * 0.3,
+                        height: width * 0.05,
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(width * 0.025)),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        width: width * 0.2,
+                        height: width * 0.03,
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(width * 0.025)),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MySubHeadingText(
+                      text: controller.userName.value,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    MySubHeadingText(
+                      text: "Today",
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w500,
+                      fontSize: width * 0.03,
+                    ),
+                  ],
+                ),
         ),
         actions: [
-          IconButton(
-            icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
-            onPressed: () async {
-              Get.to(() => CallPage(
-                    // callID: '2',
-                    // userID: controller.currentUser!.uid,
-                    inviteeID: controller.oppositeUser.value!.uid,
-                    inviteeName: controller.oppositeUser.value!.name,
-                isVideoCall: true,
-                  ));
-              // // Fetch the opposite user
-              // await controller.getOppUser();
-              //
-              // // Check if oppositeUser is non-null before proceeding
-              // if (controller.oppositeUser.value != null) {
-              //   Get.to(
-              //     CallAcceptDeclinePage(
-              //       user: controller.oppositeUser.value!,
-              //       callType: CallType.audio,
-              //     ),
-              //     // arguments: {
-              //     //   'user': controller.oppositeUser.value!,      // Pass the user model
-              //     //   'callType': CallType.audio,     // or CallType.audio based on your requirement
-              //     //   'callStatus': DuringCallStatus.calling, // Set call status
-              //     //   'roomId': 'your-room-id-here',  // If joining an existing room
-              //     // },
-              //   );
-              //   // Navigator.push(
-              //   //   context,
-              //   //   MaterialPageRoute(
-              //   //     builder: (context) => CallAcceptDeclinePage(
-              //   //       user: controller.oppositeUser.value!,
-              //   //       callType: CallType.audio,
-              //   //     ),
-              //   //   ),
-              //   // );
-              // } else {
-              //   // Handle the case where the user could not be fetched
-              //   print('Opposite user is null. Cannot initiate video call.');
-              // }
-            },
-          ),
-
-          IconButton(
-            icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
-            onPressed: () async {
-              // Fetch the opposite user
-              await controller.getOppUser();
-
-              // Check if oppositeUser is non-null before proceeding
-              if (controller.oppositeUser.value != null) {
-                Get.to(
-                  CallAcceptDeclinePage(
-                    user: controller.oppositeUser.value!,
-                    callType: CallType.video,
+          Obx(
+            () => controller.initializeData.value
+                ? Shimmer.fromColors(
+                    baseColor: Colors.grey[300]!,
+                    highlightColor: Colors.grey[100]!,
+                    child: Container(
+                      width: width * 0.1,
+                      height: height * 0.05,
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(width * 0.025)),
+                    ),
+                  )
+                : ZegoSendCallInvitationButton(
+                    isVideoCall: false,
+                    timeoutSeconds: 30,
+                    clickableBackgroundColor: Colors.white,
+                    buttonSize: Size(
+                      width * 0.1,
+                      height * 0.05,
+                    ),
+                    invitees: [
+                      ZegoUIKitUser(
+                        id: controller.oppositeUser.value!.uid,
+                        name: controller.oppositeUser.value!.name,
+                      ),
+                    ],
+                    iconSize: Size(width * 0.08, width * 0.08),
+                    icon: ButtonIcon(
+                      icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
+                    ),
                   ),
-                  // arguments: {
-                  //   'user': controller.oppositeUser.value!,      // Pass the user model
-                  //   'callType': CallType.video,     // or CallType.audio based on your requirement
-                  //   'callStatus': DuringCallStatus.calling, // Set call status
-                  //   'roomId': 'your-room-id-here',  // If joining an existing room
-                  // },
-                );
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(
-                //     builder: (context) => CallAcceptDeclinePage(
-                //       user: controller.oppositeUser.value!,
-                //       callType: CallType.video,
-                //     ),
-                //   ),
-                // );
-              } else {
-                // Handle the case where the user could not be fetched
-                print('Opposite user is null. Cannot initiate video call.');
-              }
-            },
           ),
-
-          //           PopupMenuButton<String>(
+          Obx(
+            () => controller.initializeData.value
+                ? Shimmer.fromColors(
+                    baseColor: Colors.grey[300]!,
+                    highlightColor: Colors.grey[100]!,
+                    child: Container(
+                      width: width * 0.1,
+                      height: height * 0.05,
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(width * 0.025)),
+                    ),
+                  )
+                : ZegoSendCallInvitationButton(
+                    isVideoCall: true,
+                    clickableBackgroundColor: Colors.white,
+                    timeoutSeconds: 30,
+                    buttonSize: Size(
+                      width * 0.1,
+                      height * 0.05,
+                    ),
+                    invitees: [
+                      ZegoUIKitUser(
+                        id: controller.oppositeUser.value!.uid,
+                        name: controller.oppositeUser.value!.name,
+                      ),
+                    ],
+                    iconSize: Size(width * 0.08, width * 0.08),
+                    icon: ButtonIcon(
+                      icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
+                    ),
+                  ),
+          ),
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
             onSelected: (String result) {
               if (result == 'Block' || result == 'Unblock') {
-                // Toggle block status using the current value of `isBlocked`
                 controller.blockUser(controller.oppositeUser.value!.uid,
                     !controller.isBlocked.value);
               }
@@ -177,7 +183,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                           fontWeight: FontWeight.w600,
                           fontSize: width * 0.03,
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -202,42 +208,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
               ];
             },
           ),
-
-          SizedBox(
-            width: width * 0.03,
-          )
-
-          // IconButton(onPressed: (){}, icon: Icon)
-
-          // IconButton(
-          //   icon: Icon(Icons.video_call),
-          //   onPressed: () {
-          //     String currentUserId = FirebaseAuth.instance.currentUser!.uid;
-          //     //String chatRoomId = controller.chatRoomData.value.chatRoomId!;  // Replace with your logic to get chatRoomId
-          //    // String receiverUserId = oppositeParticipant.userId;  // Replace with the ID of the user you're chatting with
-          //     // Get.to(
-          //     //   VideoCallScreen(
-          //     //     currentUserId: currentUserId,  // Current user ID
-          //     //     chatId: chatRoomId,         // Chat or call session ID
-          //     //     receiverUserId: receiverUserId, // Receiver's user ID
-          //     //     isCaller: true,             // Whether this user is the caller
-          //     //   ),
-          //     // );
-          //     // Navigator.push(
-          //     //   context,
-          //     //   MaterialPageRoute(
-          //     //     builder: (context) => VideoCallScreen(
-          //     //       currentUserId: currentUserId,
-          //     //       chatId: chatRoomId,
-          //     //       receiverUserId: receiverUserId,
-          //     //       isCaller: true,
-          //     //
-          //     //       // Optional, if you want to handle it
-          //     //     ),
-          //     //   ),
-          //     // );
-          //   },
-          // ),
+          SizedBox(width: width * 0.03),
         ],
       ),
       body: Column(
@@ -293,7 +264,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                     );
                   }
                 });
-
                 ChatRepository().markMessagesAsSeen(
                     controller.chatRoomData.value.chatRoomId!);
                 return ListView.separated(
@@ -995,121 +965,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                         }),
                                       );
                               })
-                              // : Padding(
-                              //     padding: EdgeInsets.symmetric(
-                              //       vertical: height * 0.01,
-                              //       horizontal: width * 0.03,
-                              //     ),
-                              //     child: Obx(() {
-                              //       return GestureDetector(
-                              //         onTapDown: (_) async {
-                              //           if (!controller
-                              //               .isListening.value) {
-                              //             await controller
-                              //                 .startListening();
-                              //             print('Started Listening');
-                              //           }
-                              //         },
-                              //         onTapUp: (_) async {
-                              //           if (controller
-                              //               .isListening.value) {
-                              //             await controller
-                              //                 .stopListening();
-                              //             print('Stopped Listening');
-                              //           }
-                              //         },
-                              //         child: AnimatedContainer(
-                              //           duration: const Duration(
-                              //               milliseconds: 500),
-                              //           width:
-                              //               controller.isListening.value
-                              //                   ? width * 0.16
-                              //                   : width * 0.13,
-                              //           height:
-                              //               controller.isListening.value
-                              //                   ? height * 0.1
-                              //                   : height * 0.1,
-                              //           decoration: BoxDecoration(
-                              //             color: AppColor.appColorPurple,
-                              //             shape: BoxShape.circle,
-                              //             boxShadow: [
-                              //               BoxShadow(
-                              //                 color: controller
-                              //                         .isListening.value
-                              //                     ? Colors.green
-                              //                     : Colors.grey,
-                              //                 blurRadius: controller
-                              //                         .isListening.value
-                              //                     ? width * 0.01
-                              //                     : 0,
-                              //                 spreadRadius: controller
-                              //                         .isListening.value
-                              //                     ? width * 0.012
-                              //                     : 0,
-                              //               ),
-                              //             ],
-                              //           ),
-                              //           child: Padding(
-                              //             padding: EdgeInsets.all(
-                              //                 width * 0.04),
-                              //             child: SvgPicture.asset(
-                              //               'assets/svg/icons/chatDetailScreen/Voice.svg',
-                              //               color: controller
-                              //                       .isListening.value
-                              //                   ? Colors.green
-                              //                   : Colors.white,
-                              //               width: width * 0.08,
-                              //               height: width * 0.08,
-                              //             ),
-                              //           ),
-                              //         ),
-                              //       );
-                              //     }),
-                              //   );
-                              // Padding(
-                              //   padding: EdgeInsets.symmetric(
-                              //       vertical: height * 0.01, horizontal: width * 0.03),
-                              //   child: Container(
-                              //     decoration: const BoxDecoration(
-                              //       color: AppColor.appColorPurple,
-                              //       shape: BoxShape.circle,
-                              //     ),
-                              //     child: GestureDetector(
-                              //       onTapDown: (_) async {
-                              //         // Start recording when button is pressed
-                              //         // await controller.startRecording();
-                              //         print('tttttttt');
-                              //       },
-                              //       onTapUp: (_) async {
-                              //         // Stop recording and send the audio when button is released
-                              //         // await controller.stopAndSendAudio(controller.chatRoomData.value.chatRoomId!);
-                              //         print('ttttyyyyyyyyyyy');
-                              //       },
-                              //       child: Padding(
-                              //         padding:  EdgeInsets.all(15.0),
-                              //         child: SvgPicture.asset('assets/svg/icons/chatDetailScreen/Voice.svg'),
-                              //       ),
-                              //     ),
-                              //   ),
-                              // ),
-
-                              // Padding(
-                              //   padding: EdgeInsets.symmetric(
-                              //       vertical: height * 0.01, horizontal: width * 0.03),
-                              //   child: Container(
-                              //     decoration: const BoxDecoration(
-                              //       color: AppColor.appColorPurple,
-                              //       shape: BoxShape.circle,
-                              //     ),
-                              //     child: IconButton(
-                              //       icon: SvgPicture.asset(
-                              //           'assets/svg/icons/chatDetailScreen/Voice.svg'),
-                              //       onPressed: () {
-                              //         // Handle voice input
-                              //       },
-                              //     ),
-                              //   ),
-                              // ),
                             ],
                           ),
                         ),
@@ -1347,6 +1202,361 @@ class FullScreenImageViewLocalImage
         ));
   }
 }
+
+// : Padding(
+//     padding: EdgeInsets.symmetric(
+//       vertical: height * 0.01,
+//       horizontal: width * 0.03,
+//     ),
+//     child: Obx(() {
+//       return GestureDetector(
+//         onTapDown: (_) async {
+//           if (!controller
+//               .isListening.value) {
+//             await controller
+//                 .startListening();
+//             print('Started Listening');
+//           }
+//         },
+//         onTapUp: (_) async {
+//           if (controller
+//               .isListening.value) {
+//             await controller
+//                 .stopListening();
+//             print('Stopped Listening');
+//           }
+//         },
+//         child: AnimatedContainer(
+//           duration: const Duration(
+//               milliseconds: 500),
+//           width:
+//               controller.isListening.value
+//                   ? width * 0.16
+//                   : width * 0.13,
+//           height:
+//               controller.isListening.value
+//                   ? height * 0.1
+//                   : height * 0.1,
+//           decoration: BoxDecoration(
+//             color: AppColor.appColorPurple,
+//             shape: BoxShape.circle,
+//             boxShadow: [
+//               BoxShadow(
+//                 color: controller
+//                         .isListening.value
+//                     ? Colors.green
+//                     : Colors.grey,
+//                 blurRadius: controller
+//                         .isListening.value
+//                     ? width * 0.01
+//                     : 0,
+//                 spreadRadius: controller
+//                         .isListening.value
+//                     ? width * 0.012
+//                     : 0,
+//               ),
+//             ],
+//           ),
+//           child: Padding(
+//             padding: EdgeInsets.all(
+//                 width * 0.04),
+//             child: SvgPicture.asset(
+//               'assets/svg/icons/chatDetailScreen/Voice.svg',
+//               color: controller
+//                       .isListening.value
+//                   ? Colors.green
+//                   : Colors.white,
+//               width: width * 0.08,
+//               height: width * 0.08,
+//             ),
+//           ),
+//         ),
+//       );
+//     }),
+//   );
+// Padding(
+//   padding: EdgeInsets.symmetric(
+//       vertical: height * 0.01, horizontal: width * 0.03),
+//   child: Container(
+//     decoration: const BoxDecoration(
+//       color: AppColor.appColorPurple,
+//       shape: BoxShape.circle,
+//     ),
+//     child: GestureDetector(
+//       onTapDown: (_) async {
+//         // Start recording when button is pressed
+//         // await controller.startRecording();
+//         print('tttttttt');
+//       },
+//       onTapUp: (_) async {
+//         // Stop recording and send the audio when button is released
+//         // await controller.stopAndSendAudio(controller.chatRoomData.value.chatRoomId!);
+//         print('ttttyyyyyyyyyyy');
+//       },
+//       child: Padding(
+//         padding:  EdgeInsets.all(15.0),
+//         child: SvgPicture.asset('assets/svg/icons/chatDetailScreen/Voice.svg'),
+//       ),
+//     ),
+//   ),
+// ),
+
+// Padding(
+//   padding: EdgeInsets.symmetric(
+//       vertical: height * 0.01, horizontal: width * 0.03),
+//   child: Container(
+//     decoration: const BoxDecoration(
+//       color: AppColor.appColorPurple,
+//       shape: BoxShape.circle,
+//     ),
+//     child: IconButton(
+//       icon: SvgPicture.asset(
+//           'assets/svg/icons/chatDetailScreen/Voice.svg'),
+//       onPressed: () {
+//         // Handle voice input
+//       },
+//     ),
+//   ),
+// ),
+// appBar: AppBar(
+//   leading: IconButton(
+//     icon: Icon(Icons.arrow_back_ios_new, size: width * 0.05),
+//     onPressed: () => Get.back(),
+//   ),
+//   title: Obx(
+//     () => Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         MySubHeadingText(
+//           text: controller.userName.value,
+//           color: Colors.black,
+//           fontWeight: FontWeight.w700,
+//         ),
+//         MySubHeadingText(
+//           text: "Today",
+//           color: Colors.grey,
+//           fontWeight: FontWeight.w500,
+//           fontSize: width * 0.03,
+//         ),
+//       ],
+//     ),
+//   ),
+//   actions: [
+//     Container(
+//       width: width * 0.1,
+//       height: height * 0.05,
+//       // height: ,
+//       // color: Colors.green,
+//       padding: EdgeInsets.zero,
+//       child: ZegoSendCallInvitationButton(
+//           // buttonSize: ,
+//           isVideoCall: false,
+//           invitees: [
+//             ZegoUIKitUser(
+//               id: controller.oppositeUser.value!.uid,
+//               name: controller.oppositeUser.value!.name,
+//             ),
+//           ],
+//           // buttonSize: const Size(200, 50),
+//           iconSize: Size(width * 0.08, width * 0.08),
+//           // clickableBackgroundColor: Colors.white,
+//           icon: ButtonIcon(
+//             icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
+//           )
+//           // text: 'Send ${isVideoCall ? 'Video' : 'Audio'} Call Invitation',
+//           ),
+//     ),
+//     Container(
+//       // color: Colors.red,
+//       width: width * 0.1,
+//       height: height * 0.05,
+//       child: ZegoSendCallInvitationButton(
+//           isVideoCall: true,
+//           invitees: [
+//             ZegoUIKitUser(
+//               id: controller.oppositeUser.value!.uid,
+//               name: controller.oppositeUser.value!.name,
+//             ),
+//           ],
+//           // buttonSize: const Size(200, 50),
+//           iconSize: Size(width * 0.08, width * 0.08),
+//           icon: ButtonIcon(
+//             icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
+//           )
+//           // text: 'Send ${isVideoCall ? 'Video' : 'Audio'} Call Invitation',
+//           ),
+//     ),
+//     // IconButton(
+//     //   icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
+//     //   onPressed: () async {
+//     //     Get.to(() => CallPage(
+//     //           // callID: '2',
+//     //           // userID: controller.currentUser!.uid,
+//     //           inviteeID: controller.oppositeUser.value!.uid,
+//     //           inviteeName: controller.oppositeUser.value!.name,
+//     //       isVideoCall: true,
+//     //         ));
+//     //     // // Fetch the opposite user
+//     //     // await controller.getOppUser();
+//     //     //
+//     //     // // Check if oppositeUser is non-null before proceeding
+//     //     // if (controller.oppositeUser.value != null) {
+//     //     //   Get.to(
+//     //     //     CallAcceptDeclinePage(
+//     //     //       user: controller.oppositeUser.value!,
+//     //     //       callType: CallType.audio,
+//     //     //     ),
+//     //     //     // arguments: {
+//     //     //     //   'user': controller.oppositeUser.value!,      // Pass the user model
+//     //     //     //   'callType': CallType.audio,     // or CallType.audio based on your requirement
+//     //     //     //   'callStatus': DuringCallStatus.calling, // Set call status
+//     //     //     //   'roomId': 'your-room-id-here',  // If joining an existing room
+//     //     //     // },
+//     //     //   );
+//     //     //   // Navigator.push(
+//     //     //   //   context,
+//     //     //   //   MaterialPageRoute(
+//     //     //   //     builder: (context) => CallAcceptDeclinePage(
+//     //     //   //       user: controller.oppositeUser.value!,
+//     //     //   //       callType: CallType.audio,
+//     //     //   //     ),
+//     //     //   //   ),
+//     //     //   // );
+//     //     // } else {
+//     //     //   // Handle the case where the user could not be fetched
+//     //     //   print('Opposite user is null. Cannot initiate video call.');
+//     //     // }
+//     //   },
+//     // ),
+//
+//     // IconButton(
+//     //   icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
+//     //   onPressed: () async {
+//     //     // Fetch the opposite user
+//     //     await controller.getOppUser();
+//     //
+//     //     // Check if oppositeUser is non-null before proceeding
+//     //     if (controller.oppositeUser.value != null) {
+//     //       Get.to(
+//     //         CallAcceptDeclinePage(
+//     //           user: controller.oppositeUser.value!,
+//     //           callType: CallType.video,
+//     //         ),
+//     //         // arguments: {
+//     //         //   'user': controller.oppositeUser.value!,      // Pass the user model
+//     //         //   'callType': CallType.video,     // or CallType.audio based on your requirement
+//     //         //   'callStatus': DuringCallStatus.calling, // Set call status
+//     //         //   'roomId': 'your-room-id-here',  // If joining an existing room
+//     //         // },
+//     //       );
+//     //       // Navigator.push(
+//     //       //   context,
+//     //       //   MaterialPageRoute(
+//     //       //     builder: (context) => CallAcceptDeclinePage(
+//     //       //       user: controller.oppositeUser.value!,
+//     //       //       callType: CallType.video,
+//     //       //     ),
+//     //       //   ),
+//     //       // );
+//     //     } else {
+//     //       // Handle the case where the user could not be fetched
+//     //       print('Opposite user is null. Cannot initiate video call.');
+//     //     }
+//     //   },
+//     // ),
+//
+//     //           PopupMenuButton<String>(
+//     PopupMenuButton<String>(
+//       icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
+//       onSelected: (String result) {
+//         if (result == 'Block' || result == 'Unblock') {
+//           // Toggle block status using the current value of `isBlocked`
+//           controller.blockUser(controller.oppositeUser.value!.uid,
+//               !controller.isBlocked.value);
+//         }
+//       },
+//       itemBuilder: (BuildContext context) {
+//         return <PopupMenuEntry<String>>[
+//           PopupMenuItem<String>(
+//             value: controller.isBlocked.value ? 'Unblock' : 'Block',
+//             child: Row(
+//               children: [
+//                 Icon(
+//                   controller.isBlocked.value ? Icons.undo : Icons.block,
+//                   size: width * 0.05,
+//                 ),
+//                 SizedBox(width: width * 0.01),
+//                 Obx(
+//                   () => MySubHeadingText(
+//                     text:
+//                         controller.isBlocked.value ? 'Unblock' : 'Block',
+//                     color: Colors.black,
+//                     fontWeight: FontWeight.w600,
+//                     fontSize: width * 0.03,
+//                   ),
+//                 )
+//               ],
+//             ),
+//           ),
+//           PopupMenuItem<String>(
+//             value: 'Report',
+//             child: Row(
+//               children: [
+//                 Icon(
+//                   Icons.flag_outlined,
+//                   size: width * 0.05,
+//                 ),
+//                 SizedBox(width: width * 0.01),
+//                 MySubHeadingText(
+//                   text: 'Report',
+//                   color: Colors.black,
+//                   fontWeight: FontWeight.w600,
+//                   fontSize: width * 0.03,
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ];
+//       },
+//     ),
+//
+//     SizedBox(
+//       width: width * 0.03,
+//     )
+//
+//     // IconButton(onPressed: (){}, icon: Icon)
+//
+//     // IconButton(
+//     //   icon: Icon(Icons.video_call),
+//     //   onPressed: () {
+//     //     String currentUserId = FirebaseAuth.instance.currentUser!.uid;
+//     //     //String chatRoomId = controller.chatRoomData.value.chatRoomId!;  // Replace with your logic to get chatRoomId
+//     //    // String receiverUserId = oppositeParticipant.userId;  // Replace with the ID of the user you're chatting with
+//     //     // Get.to(
+//     //     //   VideoCallScreen(
+//     //     //     currentUserId: currentUserId,  // Current user ID
+//     //     //     chatId: chatRoomId,         // Chat or call session ID
+//     //     //     receiverUserId: receiverUserId, // Receiver's user ID
+//     //     //     isCaller: true,             // Whether this user is the caller
+//     //     //   ),
+//     //     // );
+//     //     // Navigator.push(
+//     //     //   context,
+//     //     //   MaterialPageRoute(
+//     //     //     builder: (context) => VideoCallScreen(
+//     //     //       currentUserId: currentUserId,
+//     //     //       chatId: chatRoomId,
+//     //     //       receiverUserId: receiverUserId,
+//     //     //       isCaller: true,
+//     //     //
+//     //     //       // Optional, if you want to handle it
+//     //     //     ),
+//     //     //   ),
+//     //     // );
+//     //   },
+//     // ),
+//   ],
+// ),
 // if (message.audioUrl != null && message.audioUrl!.isNotEmpty)
 //   Obx(() {
 //     bool isThisMessagePlaying = controller.playingMessageId.value == message.messageId && controller.isPlaying.value;

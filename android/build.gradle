@@ -9,8 +9,10 @@ buildscript {
     }
     dependencies {
 //        classpath 'com.android.tools.build:gradle:8.1.0'  // Update to a version compatible with Gradle 8.x
-        classpath 'com.android.tools.build:gradle:8.0.2' // Adjust to your version
+//        classpath 'com.android.tools.build:gradle:8.0.2' // Adjust to your version
         classpath 'com.google.gms:google-services:4.3.15' // Ensure this line is present
+        classpath 'com.android.tools.build:gradle:7.2.2'  // Or a compatible version
+//        classpath 'com.android.tools.build:gradle:7.4.2'  // Example AGP 7.x version
 
 //        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"

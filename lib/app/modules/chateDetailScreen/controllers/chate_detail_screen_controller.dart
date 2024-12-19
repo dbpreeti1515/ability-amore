@@ -6,7 +6,6 @@ import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -14,20 +13,20 @@ import 'package:flutter_sound/public/flutter_sound_recorder.dart';
 import 'package:get/get.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
-import 'package:get/get_rx/get_rx.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
 import 'package:http/http.dart' as http;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:zego_express_engine/zego_express_engine.dart';
+import 'package:zego_uikit/zego_uikit.dart';
 
 
 class ChateDetailScreenController extends GetxController {
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
-  var userName = ''.obs; // To store the passed UserName
-  RxList<MessageModel> messages =
-      <MessageModel>[].obs; // For storing and updating messages
+  var userName = ''.obs;
+  RxList<MessageModel> messages = <MessageModel>[].obs; // For storing and updating messages
   var selectedImage = Rxn<File>(); // Use Rxn for nullable reactive
   var isUploading = false.obs; // Observing upload status
   final ChatRepository chatRepository = ChatRepository();
@@ -41,41 +40,83 @@ class ChateDetailScreenController extends GetxController {
   RxInt totalDuration = 0.obs; // Total duration of the audio in seconds
   final FlutterSoundRecorder _audioRecorder = FlutterSoundRecorder();
   var isRecording = false.obs; // Observing the recording state
-  // final FlutterSoundPlayer _audioPlayer = FlutterSoundPlayer();
   final AudioPlayer _audioPlayer = AudioPlayer();
   RxInt progressDuration = 0.obs;
+  RxBool isCancelled = false.obs;
 
-
-  // var isPlaying = false.obs;
   var recordingDuration = '00:00'.obs; // Observable to track duration
   Timer? _timer;
   int _seconds = 0;
-
   RxString playingUrl = ''.obs;
-
   GlobalUserController userController = Get.find<GlobalUserController>();
   Rx<UserModel?> userData = Rx<UserModel?>(null);
+  RxBool isImageUploading = false.obs;
+
+
+
+  Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
+  RxBool initializeData = true.obs;
+  RxBool isBlocked = false.obs;
+  RxBool isBlockedByOppositeUser = false.obs;
+  var isListening = false.obs;
+  final stt.SpeechToText _speech = stt.SpeechToText();
+
+
+  @override
+  void onInit() async {
+    initializeData.value = true;
+    super.onInit();
+    var arguments = Get.arguments;
+    fetchUserData();
+    if (arguments != null && arguments is Map) {
+      chatRoomData.value = arguments['Value'];
+      userName.value = arguments['UserName'];
+      await fetchCurrentUser();
+      fetchMessages(chatRoomData.value.chatRoomId!);
+      await getOppUser();
+      if (chatRoomData.value.chatRoomId != null) {
+        markMessagesAsRead(chatRoomData.value.chatRoomId!);
+      }
+    }
+    FirebaseFirestore.instance
+        .collection('chatRooms')
+        .doc(chatRoomData.value.chatRoomId)
+        .snapshots()
+        .listen((snapshot) {
+      if (snapshot.exists) {
+        // Update chatRoomData and reinitialize block statuses
+        chatRoomData.value =
+            ChatRoomModel.fromMap(snapshot.data() as Map<String, dynamic>);
+        initializeBlockStatus();
+      }
+    });
+    _audioRecorder.openRecorder();
+    _audioPlayer.setLoopMode(LoopMode.off);
+
+    // _listenForIncomingCalls();
+    initializeData.value = false;
+  }
+
+
+
+
 
 
 
   void bindCurrentUser() {
-    // Bind to the userController's currentUser so that it updates automatically
     ever(userController.currentUser, (user) {
       userData.value = user;
-      userData.refresh();  // This refresh ensures any listeners or UI tied to currentUserData will update
+      userData
+          .refresh(); // This refresh ensures any listeners or UI tied to currentUserData will update
     });
-
   }
+
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
-
     bindCurrentUser();
-
   }
 
-
   int durationToSeconds(String duration) {
-    // Split the duration string into minutes and seconds
     List<String> parts = duration.split(':');
     int minutes = int.parse(parts[0]);
     int seconds = int.parse(parts[1]);
@@ -105,8 +146,6 @@ class ChateDetailScreenController extends GetxController {
       final playerState = _audioPlayer.playerState;
       if (playerState.processingState == ProcessingState.idle ||
           playerState.processingState == ProcessingState.completed) {
-        print('t|||||||||||||||||||||||||||||||||||||||');
-
         await _audioPlayer.setUrl(audioUrl);
         playingUrl.value = audioUrl;
         _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -156,8 +195,6 @@ class ChateDetailScreenController extends GetxController {
     final remainingSeconds = (seconds % 60).toString().padLeft(2, '0');
     return '$minutes:$remainingSeconds';
   }
-
-  RxBool isCancelled = false.obs;
 
   Future<void> cancelRecording() async {
     isCancelled.value = true;
@@ -241,12 +278,12 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
-
-
-
   // Upload the recorded audio file to Firebase Storage and send the message
   Future<void> uploadAudioFile(String chatRoomId, String audioFilePath) async {
-    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: 'Sent a voice message');
+    sendNotification(
+        fcmToken: oppositeUser.value!.fcmToken,
+        userId: userData.value!.uid,
+        messageContent: 'Sent a voice message');
 
     try {
       await chatRepository.sendMessage(
@@ -261,10 +298,11 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
-  RxBool isImageUploading = false.obs;
-
   Future<void> uploadImageFile(String chatRoomId, File file) async {
-    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: 'Sent a file');
+    sendNotification(
+        fcmToken: oppositeUser.value!.fcmToken,
+        userId: userData.value!.uid,
+        messageContent: 'Sent a file');
 
     try {
       Get.back();
@@ -306,7 +344,10 @@ class ChateDetailScreenController extends GetxController {
   }
 
   Future<void> sendMessage(String message) async {
-    sendNotification(fcmToken: oppositeUser.value!.fcmToken, userId: userData.value!.uid, messageContent: message);
+    sendNotification(
+        fcmToken: oppositeUser.value!.fcmToken,
+        userId: userData.value!.uid,
+        messageContent: message);
 
     try {
       await chatRepository.sendMessage(
@@ -316,25 +357,19 @@ class ChateDetailScreenController extends GetxController {
       );
       print('+++++++++');
       print(message);
-
     } catch (e) {
       print('Error sending message: $e');
     }
   }
 
-
   Future sendNotification(
       {required String fcmToken,
-        required String userId,
-        required String messageContent
-
-
-      }) async {
+      required String userId,
+      required String messageContent}) async {
     try {
       var headers = {'Content-Type': 'application/json'};
       var request = http.Request(
           'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
-
 
       request.body = json.encode({
         "token": fcmToken,
@@ -343,26 +378,14 @@ class ChateDetailScreenController extends GetxController {
         "messageContent": messageContent
       });
 
-
-
       request.headers.addAll(headers);
-      print("22222222222222222");
 
       http.StreamedResponse response = await request.send();
-      print("-----------------------------++++++++++++++++++");
 
       if (response.statusCode == 200) {
-        print(await response.stream.bytesToString());
-      } else {
-        print(response.reasonPhrase);
-      }
-    } catch (e) {
-      print(e.toString());
-      print(
-          '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{P}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
-    }
+      } else {}
+    } catch (e) {}
   }
-  Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
 
   Future<void> getOppUser() async {
     try {
@@ -382,28 +405,8 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
-  // Future<void> getOppUser() async {
-  //   var oppositeParticipant = chatRoomData.value.participants!.firstWhere(
-  //       (participant) =>
-  //           participant.userId != FirebaseAuth.instance.currentUser!.uid);
-  //   print(oppositeParticipant.userId);
-  //   UserModel? fetchedUser =
-  //       await UserRepository().getUserById(oppositeParticipant.userId);
-  //   oppositeUser.value = fetchedUser;
-  //
-  //   initializeBlockStatus();
-  //
-  // }
-
-  RxBool isBlocked = false.obs; // Observable for block status
-  // RxBool isBlockedByCurrentUser = false.obs; // True if current user blocked the opposite user
-  RxBool isBlockedByOppositeUser =
-      false.obs; // True if opposite user blocked the current user
-  // Method to initialize block status based on opposite user
-
   void initializeBlockStatus() {
     // Ensure `oppositeUser` and `currentUser` are available
-
 
     if (oppositeUser.value != null && currentUser != null) {
       String oppositeUserId = oppositeUser.value!.uid;
@@ -425,37 +428,6 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
-  // void initializeBlockStatus() {
-  //   if (oppositeUser.value != null) {
-  //     String oppositeUserId = oppositeUser.value!.uid;
-  //     String currentUserId = FirebaseAuth.instance.currentUser!.uid;
-  //     isBlocked.value = chatRoomData.value.participants!
-  //         .firstWhere((participant) => participant.userId == oppositeUser.value!.uid)
-  //         .isUserBlock;
-  //
-  //     isBlockedByOppositeUser.value = chatRoomData.value.participants!
-  //         .firstWhere((participant) => participant.userId == currentUser!.uid)
-  //         .isUserBlock;
-  //     // Check if current user has blocked opposite user
-  //     // isBlocked.value = chatRoomData.value.participants!.any((participant) => participant.userId == oppositeUserId && participant.isUserBlock);
-  //
-  //     // Check if opposite user has blocked current user
-  //     // isBlockedByOppositeUser.value = chatRoomData.value.participants!
-  //     //     .any((participant) => participant.userId == currentUserId && participant.isUserBlock);
-  //   }
-  //   print(isBlocked.value);
-  //   print(isBlockedByOppositeUser.value);
-  //
-  // }
-
-  // void initializeBlockStatus() {
-  //   isBlocked.value = chatRoomData.value.participants!
-  //       .firstWhere((participant) =>
-  //   participant.userId == oppositeUser.value!.uid)
-  //       .isUserBlock;
-  // }
-
-
   Future<void> blockUser(String userId, bool blockStatus) async {
     try {
       // Reference the chat room document in Firestore
@@ -469,7 +441,8 @@ class ChateDetailScreenController extends GetxController {
           .doc(userData.value!.uid);
 
       // Update the block status in the chat room participants list
-      List<Participant> updatedParticipants = chatRoomData.value.participants!.map((participant) {
+      List<Participant> updatedParticipants =
+          chatRoomData.value.participants!.map((participant) {
         if (participant.userId == userId) {
           return Participant(
             isUserBlock: blockStatus,
@@ -485,7 +458,8 @@ class ChateDetailScreenController extends GetxController {
       });
 
       // Update the current user's blockedUsers list in userData
-      List<String> updatedBlockedUsers = List.from(userData.value!.blockedUsers);
+      List<String> updatedBlockedUsers =
+          List.from(userData.value!.blockedUsers);
 
       if (blockStatus) {
         // Add userId to blockedUsers if it's not already there
@@ -503,8 +477,10 @@ class ChateDetailScreenController extends GetxController {
       });
 
       // Update local model to reflect the changes
-      userData.value = userData.value!.copyWith(blockedUsers: updatedBlockedUsers);
-      userData.refresh(); // Ensures the UI updates based on the new blockedUsers list
+      userData.value =
+          userData.value!.copyWith(blockedUsers: updatedBlockedUsers);
+      userData
+          .refresh(); // Ensures the UI updates based on the new blockedUsers list
       chatRoomData.value.participants = updatedParticipants;
       userController.loadCurrentUser();
       isBlocked.value = blockStatus;
@@ -516,79 +492,6 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
-  // Future<void> blockUser(String userId, bool blockStatus) async {
-  //   try {
-  //     // Reference the chat room document in Firestore
-  //     DocumentReference chatRoomRef = FirebaseFirestore.instance
-  //         .collection('chatRooms')
-  //         .doc(chatRoomData.value.chatRoomId);
-  //
-  //     // Fetch current participants and update the block status
-  //     List<Participant> updatedParticipants =
-  //         chatRoomData.value.participants!.map((participant) {
-  //       if (participant.userId == userId) {
-  //         return Participant(
-  //             isUserBlock: blockStatus, userId: participant.userId);
-  //       }
-  //       return participant;
-  //     }).toList();
-  //
-  //     // Update Firestore with the modified participants list
-  //
-  //     await chatRoomRef.update({
-  //       'participants': updatedParticipants.map((p) => p.toMap()).toList(),
-  //     });
-  //
-  //     // Reflect the new block status in the controller
-  //     chatRoomData.value.participants = updatedParticipants;
-  //     isBlocked.value = blockStatus; // Update the local observable
-  //
-  //     print('User $userId block status updated to $blockStatus');
-  //   } catch (e) {
-  //     print('Error updating block status: $e');
-  //   }
-  // }
-
-  @override
-  void onInit() {
-    super.onInit();
-    var arguments = Get.arguments;
-    fetchUserData();
-    if (arguments != null && arguments is Map) {
-      chatRoomData.value = arguments['Value'];
-      userName.value = arguments['UserName'];
-      fetchCurrentUser();
-      fetchMessages(chatRoomData.value.chatRoomId!);
-      if (chatRoomData.value.chatRoomId != null) {
-        markMessagesAsRead(chatRoomData.value.chatRoomId!);
-      }
-    }
-    FirebaseFirestore.instance
-        .collection('chatRooms')
-        .doc(chatRoomData.value.chatRoomId)
-        .snapshots()
-        .listen((snapshot) {
-      if (snapshot.exists) {
-        // Update chatRoomData and reinitialize block statuses
-        chatRoomData.value =
-            ChatRoomModel.fromMap(snapshot.data() as Map<String, dynamic>);
-        initializeBlockStatus();
-      }
-    });
-    _audioRecorder.openRecorder();
-    _audioPlayer.setLoopMode(LoopMode.off);
-    getOppUser();
-
-    // _listenForIncomingCalls();
-  }
-
-
-
-  // var messageText = ''.obs;
-  var isListening = false.obs;
-  // var textController = TextEditingController().obs;
-
-  final stt.SpeechToText _speech = stt.SpeechToText();
   Future<void> startListening() async {
     bool available = await _speech.initialize(
       onStatus: (status) {
@@ -613,41 +516,18 @@ class ChateDetailScreenController extends GetxController {
           messageText.value = result.recognizedWords;
           textController.value.text = messageText.value;
         },
-        listenFor: Duration(minutes: 1), // Increase listening duration
-        pauseFor: Duration(seconds: 5),  // Increase pause duration before stopping
+        listenFor: Duration(minutes: 1),
+        // Increase listening duration
+        pauseFor: Duration(seconds: 5),
+        // Increase pause duration before stopping
         cancelOnError: true,
-        partialResults: true,            // Get partial results during long speech
+        partialResults: true, // Get partial results during long speech
       );
     } else {
       print('Speech recognition not available');
     }
   }
-  // Future<void> startListening() async {
-  //   bool available = await _speech.initialize(
-  //     onStatus: (status) {
-  //       print('Speech status: $status');
-  //     },
-  //     onError: (error) {
-  //       print('Speech error: $error');
-  //       isListening.value = false;
-  //     },
-  //   );
-  //
-  //   if (available) {
-  //     isListening.value = true;
-  //     await _speech.listen(
-  //       onResult: (result) {
-  //         messageText.value = result.recognizedWords;
-  //         textController.value.text = messageText.value;
-  //       },
-  //     );
-  //   } else {
-  //     print('Speech recognition not available');
-  //   }
-  //
-  // }
 
-  // Stop listening method
   Future<void> stopListening() async {
     await _speech.stop();
     isListening.value = false;
@@ -664,6 +544,107 @@ class ChateDetailScreenController extends GetxController {
     super.onClose();
   }
 }
+
+// void initializeBlockStatus() {
+//   if (oppositeUser.value != null) {
+//     String oppositeUserId = oppositeUser.value!.uid;
+//     String currentUserId = FirebaseAuth.instance.currentUser!.uid;
+//     isBlocked.value = chatRoomData.value.participants!
+//         .firstWhere((participant) => participant.userId == oppositeUser.value!.uid)
+//         .isUserBlock;
+//
+//     isBlockedByOppositeUser.value = chatRoomData.value.participants!
+//         .firstWhere((participant) => participant.userId == currentUser!.uid)
+//         .isUserBlock;
+//     // Check if current user has blocked opposite user
+//     // isBlocked.value = chatRoomData.value.participants!.any((participant) => participant.userId == oppositeUserId && participant.isUserBlock);
+//
+//     // Check if opposite user has blocked current user
+//     // isBlockedByOppositeUser.value = chatRoomData.value.participants!
+//     //     .any((participant) => participant.userId == currentUserId && participant.isUserBlock);
+//   }
+//   print(isBlocked.value);
+//   print(isBlockedByOppositeUser.value);
+//
+// }
+
+// void initializeBlockStatus() {
+//   isBlocked.value = chatRoomData.value.participants!
+//       .firstWhere((participant) =>
+//   participant.userId == oppositeUser.value!.uid)
+//       .isUserBlock;
+// }
+
+// Future<void> blockUser(String userId, bool blockStatus) async {
+//   try {
+//     // Reference the chat room document in Firestore
+//     DocumentReference chatRoomRef = FirebaseFirestore.instance
+//         .collection('chatRooms')
+//         .doc(chatRoomData.value.chatRoomId);
+//
+//     // Fetch current participants and update the block status
+//     List<Participant> updatedParticipants =
+//         chatRoomData.value.participants!.map((participant) {
+//       if (participant.userId == userId) {
+//         return Participant(
+//             isUserBlock: blockStatus, userId: participant.userId);
+//       }
+//       return participant;
+//     }).toList();
+//
+//     // Update Firestore with the modified participants list
+//
+//     await chatRoomRef.update({
+//       'participants': updatedParticipants.map((p) => p.toMap()).toList(),
+//     });
+//
+//     // Reflect the new block status in the controller
+//     chatRoomData.value.participants = updatedParticipants;
+//     isBlocked.value = blockStatus; // Update the local observable
+//
+//     print('User $userId block status updated to $blockStatus');
+//   } catch (e) {
+//     print('Error updating block status: $e');
+//   }
+// }
+
+// Future<void> startListening() async {
+//   bool available = await _speech.initialize(
+//     onStatus: (status) {
+//       print('Speech status: $status');
+//     },
+//     onError: (error) {
+//       print('Speech error: $error');
+//       isListening.value = false;
+//     },
+//   );
+//
+//   if (available) {
+//     isListening.value = true;
+//     await _speech.listen(
+//       onResult: (result) {
+//         messageText.value = result.recognizedWords;
+//         textController.value.text = messageText.value;
+//       },
+//     );
+//   } else {
+//     print('Speech recognition not available');
+//   }
+//
+// }
+
+// Future<void> getOppUser() async {
+//   var oppositeParticipant = chatRoomData.value.participants!.firstWhere(
+//       (participant) =>
+//           participant.userId != FirebaseAuth.instance.currentUser!.uid);
+//   print(oppositeParticipant.userId);
+//   UserModel? fetchedUser =
+//       await UserRepository().getUserById(oppositeParticipant.userId);
+//   oppositeUser.value = fetchedUser;
+//
+//   initializeBlockStatus();
+//
+// }
 
 // audui and vedio call
 
