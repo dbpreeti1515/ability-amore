@@ -1,18 +1,13 @@
-import 'package:ability_amore/app/commanModels/commanMethods.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/info_row.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/otherImage.dart';
-import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
 import 'package:ability_amore/app/widgets/commanProfileView/common_Profile_view.dart';
-import 'package:ability_amore/app/widgets/commonTagWidget.dart';
+import 'package:ability_amore/main.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../utils/common/divider.dart';
 import '../../../utils/constants/app_text.dart';
 import '../../../utils/constants/application_colors.dart';
 import '../../../utils/size/size_utils.dart';
@@ -103,8 +98,30 @@ class ProfileScreen extends StatelessWidget {
                   CommanProfileView(
                     currentUserData: controller.currentUserData.value!,
                     isAllowComment: false,
-                  )
-                  // _buildProfileCard(),
+                  ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      globalTextScaleFactor.value = (globalTextScaleFactor.value - 0.1).clamp(1.0, 3.0);
+                    },
+                    icon: Icon(Icons.remove),
+                    tooltip: 'Decrease Magnification',
+                  ),
+                  SizedBox(width: 10),
+                  IconButton(
+                    onPressed: () {
+                      globalTextScaleFactor.value = (globalTextScaleFactor.value + 0.1).clamp(1.0, 3.0);
+                    },
+                    icon: Icon(Icons.add),
+                    tooltip: 'Increase Magnification',
+                  ),
+                ],
+              )
+
+
+              // _buildProfileCard(),
                 ],
               ),
             ),
@@ -127,6 +144,9 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+
+
+
 
   Widget _buildProfileCompletion() {
     final height = MediaQuery.sizeOf(Get.context!).height;

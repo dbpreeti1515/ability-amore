@@ -124,9 +124,9 @@ class CongratsScreenView extends GetView<CongratsScreenController> {
                     text: 'Send a Message',
                     verticalPadding: height * 0.035,
                     horizontalPadding: width * 0.15,
-                    onPressed: () {
-
-                      controller.createChatRoom(controller.userData.value!.uid,
+                    onPressed: () async {
+                      await controller.createChatRoom(
+                          controller.userData.value!.uid,
                           controller.userData.value!.name);
                     }),
                 SizedBox(height: height * 0.02),
@@ -144,16 +144,16 @@ class CongratsScreenView extends GetView<CongratsScreenController> {
           ),
           Obx(() => controller.isLoading.value
               ? Container(
-            width: width,
-            height: height,
-            color: Colors.black.withOpacity(0.5),
-            child: Center(
-              child: CircularProgressIndicator(
-                color: AppColor.appColorDartPink,
-                strokeWidth: width * 0.0025,
-              ),
-            ),
-          )
+                  width: width,
+                  height: height,
+                  color: Colors.black.withOpacity(0.5),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColor.appColorDartPink,
+                      strokeWidth: width * 0.0025,
+                    ),
+                  ),
+                )
               : const SizedBox()),
         ],
       ),

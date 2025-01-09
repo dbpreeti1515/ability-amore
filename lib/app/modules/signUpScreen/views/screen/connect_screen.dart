@@ -35,6 +35,7 @@ class ConnectScreen extends GetView<SignUpScreenController> {
       onPressed: () {
         if (controller.whomToConnectWidth.isNotEmpty) {
           print(controller.whomToConnectWidth);
+          controller.whatAreYouSearchingFor.value = '';
           Get.to(SearchScreen());
         } else {
           MySnackBar.showToast(message: 'Please select an option');

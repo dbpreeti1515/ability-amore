@@ -130,18 +130,18 @@ class SplashScreenController extends GetxController {
   //   }
   //   return false; // If the user is not logged in or no doc exists, profile is incomplete
   // }
-  final NotificationServices _notificationServices = NotificationServices();
+  // final NotificationServices _notificationServices = NotificationServices();
 
   Future<void> initializeNotifications(BuildContext context) async {
-    _notificationServices.setUpFirebaseNotifications(context);
-    _notificationServices.initNotifications(context);
+    // _notificationServices.setUpFirebaseNotifications(context);
+    // _notificationServices.initNotifications(context);
     // await _notificationServices.requestNotificationPermission();
     //
     // _notificationServices.firebaseInit(context);
     //
     // _notificationServices.setupInteractMessage(context);
     try {
-      deviceToken = await _notificationServices.getDeviceToken();
+      deviceToken = await NotificationService().getToken();
       print(
           "________________________________________________________________________");
       print(deviceToken);

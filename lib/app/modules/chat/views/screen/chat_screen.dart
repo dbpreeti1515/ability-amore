@@ -9,7 +9,6 @@ import '../../../../utils/constants/app_text.dart';
 import '../../../../utils/size/size_utils.dart';
 import '../widgets/chat_list.dart';
 import '../widgets/new_connection.dart';
-
 class ChatScreen extends GetView<ChatController> {
   ChatScreen({super.key});
   @override

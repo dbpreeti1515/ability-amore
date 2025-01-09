@@ -447,33 +447,31 @@ class _CustomeDropDownForHeightWidgetState
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Container(
-              // color: Colors.green,
-              child: Row(
-                children: [
-                  if (selectedIcon != null)
-                    Padding(
-                      padding: EdgeInsets.only(right: width * 0.025),
-                      child: Icon(
-                        selectedIcon,
-                        size: width * 0.055,
-                      ),
-                    ),
+            Row(
+              children: [
+                if (selectedIcon != null)
                   Padding(
-                    padding: EdgeInsets.only(bottom: height * 0.005),
-                    child: MySubHeadingText(
-                      text: selectedOption,
-                      color: isGrey ? Colors.black : Colors.black,
-                      fontSize: width * 0.038,
-                      fontWeight: FontWeight.w500,
+                    padding: EdgeInsets.only(right: width * 0.025),
+                    child: Icon(
+                      selectedIcon,
+                      size: width * 0.055,
                     ),
                   ),
-                ],
-              ),
+                Padding(
+                  padding: EdgeInsets.only(bottom: height * 0.005),
+                  child: MySubHeadingText(
+                    text: selectedOption,
+                    color: isGrey ? Colors.black : Colors.black,
+                    fontSize: width * 0.038,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
             SizedBox(
               width: width * 0.01,
             ),
+
             Icon(
               widget.downIcon == null
                   ? Icons.keyboard_arrow_down_outlined

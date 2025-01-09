@@ -44,10 +44,10 @@ class CommanProfileView extends StatelessWidget {
           info: currentUserData.height.toString(),
         ),
         SizedBox(height: height * 0.01),
-        InfoRow(
-          imagePath: AppSvg.house,
-          info: currentUserData.location!,
-        ),
+        // InfoRow(
+        //   imagePath: AppSvg.house,
+        //   info: currentUserData.location!,
+        // ),
         SizedBox(height: height * 0.02),
         const DIviderWidget(),
         SizedBox(height: height * 0.015),

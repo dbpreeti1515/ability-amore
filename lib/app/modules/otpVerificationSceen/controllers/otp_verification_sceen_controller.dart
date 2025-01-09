@@ -25,13 +25,18 @@ class OtpVerificationSceenController extends GetxController {
   Future<void> verifyOTP() async {
     String otp = otpController.text.trim();
     verificationId  = data['verificationId'];
-    FirebaseAuthService().verifyOTP(otp, verificationId).then((value) {
-      MySnackBar.showSuccess(message: 'Phone verification Complete');
-      Get.to(()=>RegistrationScreenView());
-    }).catchError((e){
-      MySnackBar.showError(message: e.toString());
-    });
+    if(otpController.text.isNotEmpty) {
+      FirebaseAuthService().verifyOTP(otp, verificationId).then((value) {
+        MySnackBar.showSuccess(message: 'Phone verification Complete');
+        Get.to(() => RegistrationScreenView());
+      }).catchError((e) {
+        MySnackBar.showError(message: e.toString());
+      });
+    }
+    else{
+      MySnackBar.showWarning(message: "Please Enter The OTP");
 
+    }
 
   }
 

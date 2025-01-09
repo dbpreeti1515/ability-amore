@@ -130,34 +130,33 @@ class ProfilePictureGrid extends StatelessWidget {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
     return Padding(
+
       padding: EdgeInsets.symmetric(
           vertical: height * 0.03, horizontal: width * 0.03),
-      child: SizedBox(
-        height: height * 0.38, // Define a height
-        width: double.infinity, // Define a width
-        child: GridView.builder(
-          itemCount: 6,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            childAspectRatio: width * 0.0017,
-            crossAxisSpacing: width * 0.05,
-            mainAxisSpacing: width * 0.05,
-            crossAxisCount: 3,
-          ),
-          itemBuilder: (context, index) {
-            return Obx(() => controller.currentUserData.value!
-                    .profilePhotoUrls[index].isNotEmpty
-                ? CustomePhotoContainerWithNetworkImage(
-                    height, width, index)
-                : controller.imageList[index].value == null
-                    ? InkWell(
-                onTap: () {
-                  controller.pickImage(index);
-                },
-                child: CustomePhotoContainer(height, width))
-                    : CustomePhotoContainerWithImage(
-                        height, width, index));
-          },
+      child: GridView.builder(
+        itemCount: 6,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          childAspectRatio: width * 0.0017,
+          crossAxisSpacing: width * 0.05,
+          mainAxisSpacing: width * 0.05,
+          crossAxisCount: 3,
         ),
+        itemBuilder: (context, index) {
+          return Obx(() => controller.currentUserData.value!
+                  .profilePhotoUrls[index].isNotEmpty
+              ? CustomePhotoContainerWithNetworkImage(
+                  height, width, index)
+              : controller.imageList[index].value == null
+                  ? InkWell(
+              onTap: () {
+                controller.pickImage(index);
+              },
+              child: CustomePhotoContainer(height, width))
+                  : CustomePhotoContainerWithImage(
+                      height, width, index));
+        },
       ),
     );
   }
@@ -309,18 +308,18 @@ class ProfileEssentialsForm extends StatelessWidget {
           },
         ),
         SizedBox(height: height * 0.02),
-        Obx(() => CurrentLocationPicker(
-              hintText:
-                  (controller.currentUserData.value?.location?.isEmpty ?? true)
-                      ? 'Location'
-                      : controller.currentUserData.value!.location,
-              onAddressChanged: (address) {
-                controller.currentUserData.value = controller
-                    .currentUserData.value!
-                    .copyWith(location: address);
-              },
-              iconSize: width * 0.05, // Adjust icon size based on your design
-            )),
+        // Obx(() => CurrentLocationPicker(
+        //       hintText:
+        //           (controller.currentUserData.value?.location?.isEmpty ?? true)
+        //               ? 'Location'
+        //               : controller.currentUserData.value!.location,
+        //       onAddressChanged: (address) {
+        //         controller.currentUserData.value = controller
+        //             .currentUserData.value!
+        //             .copyWith(location: address);
+        //       },
+        //       iconSize: width * 0.05, // Adjust icon size based on your design
+        //     )),
         SizedBox(
           height: height * 0.02,
         ),

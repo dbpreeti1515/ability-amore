@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/data/services/callServiceInitializer.dart';
 import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/modules/home/views/widgets/home_content.dart';
 import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
@@ -38,7 +39,31 @@ class HomeController extends GetxController {
         pageController.jumpToPage(pageController.page!.round());
       }
     });
+    _checkOverlayPermission();
   }
+
+
+
+  var hasOverlayPermission = true.obs;
+
+
+  Future<void> _checkOverlayPermission() async {
+    bool granted = await CallServiceInitializer.checkOverlayPermission();
+    print(granted);
+    hasOverlayPermission.value = granted;
+    hasOverlayPermission.refresh();
+  }
+  void openAppSettingsToGrantPermission() async {
+    await CallServiceInitializer.openAppSettingsToGrantPermission().then((value) {
+      _checkOverlayPermission(); // Recheck after opening the settings
+      print("#################################");
+    },);
+
+  }
+
+
+
+
   void bindCurrentUser() {
     ever(userController.currentUser, (user) {
       userData.value = user;
@@ -50,7 +75,6 @@ class HomeController extends GetxController {
     });
   }
 
-
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
     matchPreferences.value = userController.matchPreferences.value;
@@ -58,12 +82,10 @@ class HomeController extends GetxController {
 
   }
 
-
   void setCanSwitchPage(bool value) {
     isStackFinish.value = value;
     update();
   }
-
 
   Future<void> fetchAllUsers() async {
     isLoading.value = true;
@@ -80,7 +102,6 @@ class HomeController extends GetxController {
       print("Error fetching all users: $e");
     }
   }
-
   bool skip = true;
 
   Future updateIsGlobalSearch() async {
@@ -175,7 +196,6 @@ class HomeController extends GetxController {
     );
   }
 
-
   Future<void> refreshUsers() async {
     isRefresh.value = true;
     isStackFinish.value = false;
@@ -244,7 +264,7 @@ class HomeController extends GetxController {
   RxString whomToConnectWidth = ''.obs;
   RxString whatAreYouSearchingFor = ''.obs;
   TextEditingController height = TextEditingController();
-  var heightFormat = 'Feet'.obs;
+  var heightFormat = 'cm'.obs;
   var smoking = ''.obs;
   var alcohol = ''.obs;
   var exercise = ''.obs;
@@ -255,17 +275,25 @@ class HomeController extends GetxController {
   void getUserMatchPreferences(var controller) async {
     if (matchPreferences != null) {
       String heightString = matchPreferences.value!.heightFormat;
-      RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
-      var match = regExp.firstMatch(heightString);
-      if (match != null) {
-        String number = match.group(1)!; // The number part
-        String unit = match.group(2)!.trim(); // The string part (unit)
-        height.text = number;
-        heightFormat.value = unit;
-      } else {
-        print("Invalid input");
-        MySnackBar.showToast(message: 'Invalid input');
+      print(heightString);
+      if(heightString.isNotEmpty) {
+        print('#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@');
+        RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
+        var match = regExp.firstMatch(heightString);
+        if (match != null) {
+          String number = match.group(1)!; // The number part
+          String unit = match.group(2)!.trim(); // The string part (unit)
+          height.text = number;
+          heightFormat.value = unit;
+        } else {
+          print("Invalid input");
+          MySnackBar.showToast(message: 'Invalid input');
+        }
       }
+      else{
+        print("###################");
+      }
+
       // String heightString = matchPreferences.value!.heightFormat;
       // RegExp regExp = RegExp(r'^(\d+)\s*(\w+)$');
       // Match? match = regExp.firstMatch(heightString);
@@ -297,7 +325,10 @@ class HomeController extends GetxController {
   void saveToFirestore() async {
     isLoading.value = true;
     try {
-      String heightString = '${height.text} ${heightFormat.value}';
+      String heightString = '';
+
+      if(height.text.isNotEmpty){
+       heightString = '${height.text} ${heightFormat.value}';}
       MatchPreferenceModel preferences = MatchPreferenceModel(
           minAgeRange: minAgeRange.value.toString(),
           maxAgeRange: maxAgeRange.value.toString(),
@@ -343,6 +374,7 @@ class HomeController extends GetxController {
     alcohol.value ='';
     exercise.value = '';
     disability.value = '';
+    height.clear();
     smoking.refresh();
   }
 
@@ -454,6 +486,7 @@ class HomeController extends GetxController {
           UserRepository().superLikeUser(usersList[i].uid);
           targetedUserForUndo.add(usersList[i].uid);
         },
+
         onSlideUpdate: (SlideRegion? region) async {
           if (region == SlideRegion.inSuperLikeRegion) {
             showStars();

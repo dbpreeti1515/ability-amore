@@ -22,7 +22,6 @@ class AlcoholScreen extends GetView<SignUpScreenController> {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     final controller = SignUpScreenController.instance;
-
     return SingleInput(
       title: 'Do You Drink Alcohol?',
       subtitle: 'Tell us about your alcohol consumption',
@@ -35,6 +34,7 @@ class AlcoholScreen extends GetView<SignUpScreenController> {
 
 
         if(controller.doYouDrinkAlcohol.isNotEmpty) {
+          controller.doYouExercise = '';
           Get.to(ExerciseScreen());
         }else{
           MySnackBar.showToast( message:  'Please select an option');

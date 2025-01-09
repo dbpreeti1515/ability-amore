@@ -19,7 +19,6 @@ class ExerciseScreen extends GetView<SignUpScreenController> {
 
 
   ExerciseScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -37,6 +36,10 @@ class ExerciseScreen extends GetView<SignUpScreenController> {
 
 
         if(controller.doYouExercise.isNotEmpty) {
+
+          controller.yourDisabilityType = '';
+          controller.describeDisabilityController.clear();
+
           Get.to(DisablityScreen());
         }else{
           MySnackBar.showToast( message:  'Please select an option');

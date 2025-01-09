@@ -95,17 +95,17 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                         controller.selectPronouns = value;
                       },
                     ),
-                    SizedBox(height: height * 0.02),
-                    Obx(() => CurrentLocationPicker(
-                          hintText: controller.selectLocation.value.isNotEmpty
-                              ? controller.selectLocation.value
-                              : 'Location',
-                          onAddressChanged: (address) {
-                            controller.selectLocation.value = address;
-                          },
-                          iconSize: width *
-                              0.05, // Adjust icon size based on your design
-                        )),
+                    // SizedBox(height: height * 0.02),
+                    // Obx(() => CurrentLocationPicker(
+                    //       hintText: controller.selectLocation.value.isNotEmpty
+                    //           ? controller.selectLocation.value
+                    //           : 'Location',
+                    //       onAddressChanged: (address) {
+                    //         controller.selectLocation.value = address;
+                    //       },
+                    //       iconSize: width *
+                    //           0.05, // Adjust icon size based on your design
+                    //     )),
                     SizedBox(height: height * 0.02),
                     CustomeDropDownWidget(
                       hint: 'Religion',
@@ -122,7 +122,9 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                           if (controller.selectedDob.isNotEmpty) {
                             if (controller.selectedGender.isNotEmpty) {
                               if (controller.selectPronouns.isNotEmpty) {
-                                if (controller.selectLocation.isNotEmpty) {
+
+
+
                                   if (controller.selectReligion.isNotEmpty) {
                                     print(controller.selectedGender);
                                     print(controller.selectPronouns);
@@ -135,10 +137,11 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                                     MySnackBar.showToast(
                                         message: "Please select your Religion");
                                   }
-                                } else {
-                                  MySnackBar.showToast(
-                                      message: "Please select your Location");
-                                }
+
+                                // else {
+                                //   MySnackBar.showToast(
+                                //       message: "Please select your Location");
+                                // }
                               } else {
                                 MySnackBar.showToast(
                                     message: "Please select your Pronouns");

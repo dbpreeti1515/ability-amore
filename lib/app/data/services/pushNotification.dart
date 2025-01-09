@@ -1,193 +1,488 @@
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
-import 'package:app_settings/app_settings.dart';
+import 'package:ability_amore/main.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
-import 'package:vibration/vibration.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:awesome_notifications/awesome_notifications.dart';
-class NotificationServices {
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
-  bool _isInitialized = false;
-  final AudioPlayer player = AudioPlayer();
+
+class NotificationService {
+  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+  static const platform = MethodChannel('com.example.app/notification');
   Rxn<UserModel?> user = Rxn<UserModel?>();
 
-  Future<void> initNotifications(BuildContext context) async {
-    if (_isInitialized) return;
+  Future<void> initialize() async {
+    print("[DEBUG] Initializing Firebase...");
+    await Firebase.initializeApp();
+    print("[DEBUG] Firebase initialized.");
+    print("[DEBUG] Requesting notification permissions...");
+    await _requestPermission();
+    print("[DEBUG] Initializing local notifications...");
+    await _initializeLocalNotifications();
+    print("[DEBUG] Setting up foreground notification handler...");
+    setupForegroundNotificationHandler();
+    print("[DEBUG] Setting up background notification handler...");
+    _setupBackgroundNotificationHandler();
+    print("[DEBUG] Setting up token refresh handler...");
+    _setupTokenRefreshHandler();
+    print("[DEBUG] Handling notifications in terminated state...");
+    _handleTerminatedNotification();
+    platform.setMethodCallHandler(_handleNotificationMethodCall);
+    print("[DEBUG] Notification service initialization complete.");
+  }
 
-    try {
-      // Initialize ZegoCloud or other notification services if needed
-      _isInitialized = true;
-      print("+++++++++++++++++++++++ Notifications Initialized");
-    } catch (e) {
-      print('Error initializing notifications: $e');
+  Future<void> _handleNotificationMethodCall(MethodCall call) async {
+    print("[DEBUG] Method channel call received: ${call.method}");
+    BuildContext context = navigatorKey.currentContext!;
+    // Handle the call if needed
+  }
+
+  Future<void> _requestPermission() async {
+    NotificationSettings settings = await _firebaseMessaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    print(
+        "[DEBUG] Notification permission status: ${settings.authorizationStatus}");
+    if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+      print("[DEBUG] User declined or has not accepted permissions.");
     }
   }
 
-  // Handle permission denial and navigate to settings
-  void _showPermissionDeniedDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Permission Denied"),
-          content: Text(
-              "Notification permission is denied. Please enable notifications in the app settings."),
-          actions: [
-            TextButton(
-              onPressed: () {
-                AwesomeNotifications().requestPermissionToSendNotifications();
-                Navigator.pop(context);
-              },
-              child: Text("Request Permission"),
-            ),
-            TextButton(
-              onPressed: () {
-                _openAppSettings();
-                Navigator.pop(context);
-              },
-              child: Text("Go to Settings"),
-            ),
-          ],
-        );
+  Future<void> _initializeLocalNotifications() async {
+    const AndroidInitializationSettings androidInitializationSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const DarwinInitializationSettings iosInitializationSettings =
+        DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+      defaultPresentAlert: true,
+      defaultPresentBadge: true,
+      defaultPresentSound: true,
+    );
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+      android: androidInitializationSettings,
+      iOS: iosInitializationSettings,
+    );
+    print("[DEBUG] Initializing FlutterLocalNotificationsPlugin...");
+    await _flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) async {
+        print("[DEBUG] Notification tapped: ${response.payload}");
+        _handleNotificationTap(response);
       },
     );
   }
 
-  // Open App Settings (Android/iOS)
-  void _openAppSettings() {
-    AppSettings.openAppSettings();
+  void setupForegroundNotificationHandler() {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      showNotification(message.data);
+    });
   }
 
-  // Fetch opponent user data from Firestore
+  void _setupBackgroundNotificationHandler() {
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  }
+
+  Future<void> _firebaseMessagingBackgroundHandler(
+      RemoteMessage message) async {
+    await Firebase.initializeApp();
+    showNotification(message.data);
+
+    print("[DEBUG] Background notification received: ${message.messageId}");
+  }
+
   Future<void> getOppUser(String userId) async {
     try {
-      print(
-          "+++++++++++++++++++++++ Fetching Opponent User Data for ID: $userId");
       UserModel? fetchedUser = await UserRepository().getUserById(userId);
       user.value = fetchedUser;
-      if (user.value != null) {
-        print(
-            "+++++++++++++++++++++++ Opponent User Data Fetched Successfully: ${user.value}");
-      } else {
-        print(
-            "+++++++++++++++++++++++ Failed to Fetch Opponent User Data: User is Null");
-      }
     } catch (e) {
       print("Error fetching user: $e");
     }
   }
 
-  // Retrieve device token
-  Future<String> getDeviceToken() async {
-    String? token = await messaging.getToken();
-    if (token == null) throw 'Failed to get device token';
-    print("+++++++++++++++++++++++ Device Token Fetched: $token");
-    return token;
-  }
-
-  Future<void> showNotification(Map<String, dynamic> message,{String? from}) async {
-    print("+++++++++++++++++++++++ Showing Notification");
-
+  Future<void> showNotification(Map<String, dynamic> message,
+      {String? from}) async {
     // Check notification type
     String notificationType = message['notificationType'] ?? 'unknown';
     String userId = message['userId'] ?? 'Unknown User';
 
-    // Fetch the user's details
     await getOppUser(userId);
-
-    String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
-        'https://your-default-image-url.com/default_avatar.png';
 
     if (notificationType == 'message') {
       String messageContent = message['messageContent'] ?? 'No Content';
       String messageTitle = user.value?.name ?? 'Unknown User';
 
-      // Use your custom notification handling for messages
-      await _createMessageNotification(
-        messageTitle,
-        messageContent,
-        profileImageUrl,
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+        'default_channel', // Channel ID
+        'Default', // Channel Name
+        channelDescription: 'Default notification channel',
+        importance: Importance.max,
+        priority: Priority.high,
+      );
+
+      // Define iOS notification details
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        sound: "default",
+      );
+
+      const NotificationDetails notificationDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
+
+      await _flutterLocalNotificationsPlugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000, // Unique ID
+        messageTitle, // Notification title
+        messageContent, // Notification body
+        notificationDetails,
       );
     }
-    // Removed Call Notification Handling
   }
 
-  Future<void> _createMessageNotification(
-      String title, String body, String? imageUrl) async {
-    print("Showing message notification with title: $title and body: $body");
+  void _handleNotificationTap(NotificationResponse response) {
+    print("[DEBUG] Handling notification tap...");
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigateToNotificationScreen();
+    });
+  }
 
-    bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
-    if (!isAllowed) {
-      bool granted = await AwesomeNotifications().requestPermissionToSendNotifications();
-      if (!granted) {
-        print("Notification permission not granted");
-        return;
-      }
+  void _navigateToNotificationScreen() {
+    final context = navigatorKey.currentContext;
+    if (context != null) {
+      print("[DEBUG] Navigating to the notification screen.");
+      // context.push(AppRoutes.NOTIFICATION_SCREEN);
+    } else {
+      print("[DEBUG] Navigator context is null, cannot navigate.");
     }
-
-    // Use a unique ID to avoid duplicate notifications
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        channelKey: 'message_channel',
-        title: title,
-        body: body,
-        largeIcon: imageUrl,
-        notificationLayout: NotificationLayout.BigPicture,
-        displayOnForeground: true,
-      ),
-    );
   }
 
-  // Setup Firebase Messaging listeners (if still using Firebase for other notifications)
-  void setUpFirebaseNotifications(BuildContext context) {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print("+++++++++++++++++++++++ Firebase OnMessage Triggered");
-      showNotification(message.data);
-    });
+  Future<String> getToken() async {
+    String token = await _firebaseMessaging.getToken() ?? '';
+    print("[DEBUG] FCM Token retrieved: $token");
+    return token;
+  }
 
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print("+++++++++++++++++++++++ Firebase OnMessageOpenedApp Triggered");
-      handleMessage(context, message.data);
+  void _setupTokenRefreshHandler() {
+    _firebaseMessaging.onTokenRefresh.listen((newToken) {
+      print("[DEBUG] Token refreshed: $newToken");
     });
+  }
 
+  void _handleTerminatedNotification() {
     FirebaseMessaging.instance
         .getInitialMessage()
         .then((RemoteMessage? message) {
       if (message != null) {
-        print("+++++++++++++++++++++++ Firebase Initial Message Triggered");
-        handleMessage(context, message.data);
+        print(
+            "[DEBUG] Notification opened from terminated state: ${message.data}");
+        _navigateToNotificationScreen();
       }
     });
   }
-
-  // Reintroduce the handleMessage method to handle message notifications
-  void handleMessage(BuildContext context, Map<String, dynamic>? payload,
-      {String action = ''}) async {
-    if (payload != null) {
-      String? roomId = payload['roomId'];
-      String? callType = payload['callType'];
-
-      print("+++++++++++++++++++++++ Handle Message with Action: $action");
-
-      // Stop vibration and ringtone
-      Vibration.cancel();
-      player.stop();
-
-      if (action == 'accept') {
-        print("+++++++++++++++++++++++ Accept Call Action Triggered");
-        Navigator.pushNamed(
-            context, callType == 'video' ? '/videoCallPage' : '/audioCallPage',
-            arguments: roomId);
-      } else if (action == 'reject') {
-        print("+++++++++++++++++++++++ Reject Call Action Triggered");
-        AwesomeNotifications().dismiss(1);
-      }
-    }
-  }
 }
+
+// Future<void> _showNotification(RemoteMessage message) async {
+//   // print("[DEBUG] Displaying notification...");
+//   // print("[DEBUG] Notification title: ${message.notification?.title}");
+//   // print("[DEBUG] Notification body: ${message.notification?.body}");
+//   const AndroidNotificationDetails androidDetails =
+//   AndroidNotificationDetails(
+//     'default_channel',
+//     'Default',
+//     importance: Importance.max,
+//     priority: Priority.high,
+//   );
+//   const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+//     sound: "default",
+//   );
+//   const NotificationDetails details = NotificationDetails(
+//     android: androidDetails,
+//     iOS: iosDetails,
+//   );
+//   await _flutterLocalNotificationsPlugin.show(
+//     message.hashCode,
+//     message.notification?.title ?? 'Notification',
+//     message.notification?.body ?? '',
+//     details,
+//   );
+// }
+
+//   Future<void> showNotification(Map<String, dynamic> message,{String? from}) async {
+//   print("+++++++++++++++++++++++ Showing Notification");
+//
+//   // Check notification type
+//   String notificationType = message['notificationType'] ?? 'unknown';
+//   String userId = message['userId'] ?? 'Unknown User';
+//   print(notificationType);
+//   print(userId);
+// await  getOppUser(userId);
+//
+//   if (notificationType == 'message') {
+//     String messageContent = message['messageContent'] ?? 'No Content';
+//     String messageTitle = user.value?.name ?? 'Unknown User';
+//     print(messageContent);
+//     print(user.value!.name);
+//     // Use your custom notification handling for messages
+//     // await _createMessageNotification(
+//     //   messageTitle,
+//     //   messageContent,
+//     //   profileImageUrl,
+//     // );
+//   }
+//
+//   // Removed Call Notification Handling
+//
+//
+//
+//
+//
+//   // Fetch the user's details
+//   // await getOppUser(userId);
+//   //
+//   // String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
+//   //     'https://your-default-image-url.com/default_avatar.png';
+//
+//   // if (notificationType == 'message') {
+//   //   String messageContent = message['messageContent'] ?? 'No Content';
+//   //   String messageTitle = user.value?.name ?? 'Unknown User';
+//   //
+//   //   // Use Awesome Notifications to show the notification
+//   //   await _createMessageNotification(
+//   //     messageTitle,
+//   //     messageContent,
+//   //     profileImageUrl,
+//   //   );
+//   // } else if (notificationType == 'call') {
+//   //   String roomId = message['roomId'] ?? 'No Room ID';
+//   //   String callType = message['callType'] ?? 'audio';
+//   //   String callTitle = user.value?.name ?? 'Unknown Caller';
+//   //   String callBody = callType == 'video' ? 'Incoming Video Call' : 'Incoming Audio Call';
+//   //
+//   //   bool isOnCall = await UserRepository().getIsOnCallStatusForCurrentUser();
+//   //
+//   //
+//   //
+//   //
+//   //
+//   //
+//   //   print('))))))))))))))))))');
+//   //   print(from);
+//   //   if (!isOnCall && from == null) {
+//   //     // Only show call notification if user is not already on a call
+//   //     Get.to(
+//   //       CallAcceptDeclinePage(
+//   //         user: user.value!,
+//   //         callType: callType == 'video' ? CallType.video : CallType.audio,
+//   //         callStatus: DuringCallStatus.ringing,
+//   //         roomId: roomId,
+//   //       ),
+//   //     );
+//   //     await UserRepository().updateIsOnCall(user.value!.uid, true);
+//   //   }
+//   //   else if(isOnCall  || from == 'back'){
+//   //     await _createCallNotification(
+//   //       roomId,
+//   //       userId,
+//   //       callType,
+//   //       callTitle,
+//   //       callBody,
+//   //       profileImageUrl,
+//   //     );
+//   //
+//   //   }
+//   // }
+// }
+
+// class NotificationServices {
+//   FirebaseMessaging messaging = FirebaseMessaging.instance;
+//   bool _isInitialized = false;
+//   final AudioPlayer player = AudioPlayer();
+//   Rxn<UserModel?> user = Rxn<UserModel?>();
+//
+//   Future<void> initNotifications(BuildContext context) async {
+//     if (_isInitialized) return;
+//
+//     try {
+//       // Initialize ZegoCloud or other notification services if needed
+//       _isInitialized = true;
+//       print("+++++++++++++++++++++++ Notifications Initialized");
+//     } catch (e) {
+//       print('Error initializing notifications: $e');
+//     }
+//   }
+//
+//   // Handle permission denial and navigate to settings
+//   void _showPermissionDeniedDialog(BuildContext context) {
+//     showDialog(
+//       context: context,
+//       builder: (context) {
+//         return AlertDialog(
+//           title: Text("Permission Denied"),
+//           content: Text(
+//               "Notification permission is denied. Please enable notifications in the app settings."),
+//           actions: [
+//             TextButton(
+//               onPressed: () {
+//                 AwesomeNotifications().requestPermissionToSendNotifications();
+//                 Navigator.pop(context);
+//               },
+//               child: Text("Request Permission"),
+//             ),
+//             TextButton(
+//               onPressed: () {
+//                 _openAppSettings();
+//                 Navigator.pop(context);
+//               },
+//               child: Text("Go to Settings"),
+//             ),
+//           ],
+//         );
+//       },
+//     );
+//   }
+//
+//   // Open App Settings (Android/iOS)
+//   void _openAppSettings() {
+//     AppSettings.openAppSettings();
+//   }
+//
+//   // Fetch opponent user data from Firestore
+//   Future<void> getOppUser(String userId) async {
+//     try {
+//       print(
+//           "+++++++++++++++++++++++ Fetching Opponent User Data for ID: $userId");
+//       UserModel? fetchedUser = await UserRepository().getUserById(userId);
+//       user.value = fetchedUser;
+//       if (user.value != null) {
+//         print(
+//             "+++++++++++++++++++++++ Opponent User Data Fetched Successfully: ${user.value}");
+//       } else {
+//         print(
+//             "+++++++++++++++++++++++ Failed to Fetch Opponent User Data: User is Null");
+//       }
+//     } catch (e) {
+//       print("Error fetching user: $e");
+//     }
+//   }
+//
+//   // Retrieve device token
+//   Future<String> getDeviceToken() async {
+//     String? token = await messaging.getToken();
+//     if (token == null) throw 'Failed to get device token';
+//     print("+++++++++++++++++++++++ Device Token Fetched: $token");
+//     return token;
+//   }
+//
+//   Future<void> showNotification(Map<String, dynamic> message,{String? from}) async {
+//     print("+++++++++++++++++++++++ Showing Notification");
+//
+//     // Check notification type
+//     String notificationType = message['notificationType'] ?? 'unknown';
+//     String userId = message['userId'] ?? 'Unknown User';
+//
+//     // Fetch the user's details
+//     await getOppUser(userId);
+//
+//     String? profileImageUrl = user.value?.profilePhotoUrls[0] ??
+//         'https://your-default-image-url.com/default_avatar.png';
+//
+//     if (notificationType == 'message') {
+//       String messageContent = message['messageContent'] ?? 'No Content';
+//       String messageTitle = user.value?.name ?? 'Unknown User';
+//
+//       // Use your custom notification handling for messages
+//       await _createMessageNotification(
+//         messageTitle,
+//         messageContent,
+//         profileImageUrl,
+//       );
+//     }
+//     // Removed Call Notification Handling
+//   }
+//
+//   Future<void> _createMessageNotification(
+//       String title, String body, String? imageUrl) async {
+//     print("Showing message notification with title: $title and body: $body");
+//
+//     bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
+//     if (!isAllowed) {
+//       bool granted = await AwesomeNotifications().requestPermissionToSendNotifications();
+//       if (!granted) {
+//         print("Notification permission not granted");
+//         return;
+//       }
+//     }
+//
+//     // Use a unique ID to avoid duplicate notifications
+//     await AwesomeNotifications().createNotification(
+//       content: NotificationContent(
+//         id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+//         channelKey: 'message_channel',
+//         title: title,
+//         body: body,
+//         largeIcon: imageUrl,
+//         notificationLayout: NotificationLayout.BigPicture,
+//         displayOnForeground: true,
+//       ),
+//     );
+//   }
+//
+//   // Setup Firebase Messaging listeners (if still using Firebase for other notifications)
+//   void setUpFirebaseNotifications(BuildContext context) {
+//     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+//       print("+++++++++++++++++++++++ Firebase OnMessage Triggered");
+//       showNotification(message.data);
+//     });
+//
+//     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+//       print("+++++++++++++++++++++++ Firebase OnMessageOpenedApp Triggered");
+//       handleMessage(context, message.data);
+//     });
+//
+//     FirebaseMessaging.instance
+//         .getInitialMessage()
+//         .then((RemoteMessage? message) {
+//       if (message != null) {
+//         print("+++++++++++++++++++++++ Firebase Initial Message Triggered");
+//         handleMessage(context, message.data);
+//       }
+//     });
+//   }
+//
+//   // Reintroduce the handleMessage method to handle message notifications
+//   void handleMessage(BuildContext context, Map<String, dynamic>? payload,
+//       {String action = ''}) async {
+//     if (payload != null) {
+//       String? roomId = payload['roomId'];
+//       String? callType = payload['callType'];
+//
+//       print("+++++++++++++++++++++++ Handle Message with Action: $action");
+//
+//       // Stop vibration and ringtone
+//       Vibration.cancel();
+//       player.stop();
+//
+//       if (action == 'accept') {
+//         print("+++++++++++++++++++++++ Accept Call Action Triggered");
+//         Navigator.pushNamed(
+//             context, callType == 'video' ? '/videoCallPage' : '/audioCallPage',
+//             arguments: roomId);
+//       } else if (action == 'reject') {
+//         print("+++++++++++++++++++++++ Reject Call Action Triggered");
+//         AwesomeNotifications().dismiss(1);
+//       }
+//     }
+//   }
+// }
 
 // class NotificationServices {
 //   FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -994,7 +1289,6 @@ class NotificationServices {
 //     profileImageUrl
 // );
 // }
-
 
 // class NotificationServices {
 //   FirebaseMessaging messaging = FirebaseMessaging.instance;

@@ -60,8 +60,9 @@ class HeightScreen extends GetView<SignUpScreenController> {
                         suffix: Container(
                             margin: EdgeInsets.only(top: height * 0.025),
                             width: width * 0.25,
+
                             child: CustomeDropDownForHeightWidget(
-                              hint: 'Feet',
+                              hint: 'cm',
                               list: CommonList.heightType,
                               onSelected: (p0, p1) {
                                 print(p0);
@@ -78,6 +79,9 @@ class HeightScreen extends GetView<SignUpScreenController> {
                       text: 'Next',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+
+
+                          controller.doYouSmoke = '';
                           Get.to(() => SmokeScreen());
                         }
                       },

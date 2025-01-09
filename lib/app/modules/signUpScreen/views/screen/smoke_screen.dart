@@ -23,6 +23,7 @@ SmokeScreen({super.key});
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
+
     return SingleInput(
       title: 'Do You Smoke?',
       subtitle: 'Tell us about your smoking habits',
@@ -35,6 +36,7 @@ SmokeScreen({super.key});
       },
       onPressed: () {
         if(controller.doYouSmoke.isNotEmpty) {
+          controller.doYouDrinkAlcohol = '';
           Get.to(AlcoholScreen());
         }else{
           MySnackBar.showToast( message:  'Please select an option');

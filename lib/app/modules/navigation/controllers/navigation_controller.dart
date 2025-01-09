@@ -27,10 +27,8 @@ class NavigationContoller extends GetxController {
     pageController = PageController(initialPage: selectedIndex.value);
     super.onInit();
   }
-
   @override
   onReady() {
-
     super.onReady();
   }
 

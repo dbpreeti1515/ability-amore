@@ -13,20 +13,18 @@ import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zego_express_engine/zego_express_engine.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import '../controllers/chate_detail_screen_controller.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 import 'package:open_filex/open_filex.dart';
-
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
   final TextEditingController addController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker(); // Image picker instance
-
   ChateDetailScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
     // var oppositeParticipant = controller.chatRoomData.value.participants!
@@ -89,72 +87,87 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
         ),
         actions: [
           Obx(
-            () => controller.initializeData.value
-                ? Shimmer.fromColors(
-                    baseColor: Colors.grey[300]!,
-                    highlightColor: Colors.grey[100]!,
-                    child: Container(
-                      width: width * 0.1,
-                      height: height * 0.05,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(width * 0.025)),
-                    ),
-                  )
-                : ZegoSendCallInvitationButton(
-                    isVideoCall: false,
-                    timeoutSeconds: 30,
-                    clickableBackgroundColor: Colors.white,
-                    buttonSize: Size(
-                      width * 0.1,
-                      height * 0.05,
-                    ),
-                    invitees: [
-                      ZegoUIKitUser(
-                        id: controller.oppositeUser.value!.uid,
-                        name: controller.oppositeUser.value!.name,
-                      ),
-                    ],
-                    iconSize: Size(width * 0.08, width * 0.08),
-                    icon: ButtonIcon(
-                      icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
-                    ),
-                  ),
+            () => !controller.isBlocked.value &&
+                    !controller.isBlockedByOppositeUser.value
+                ? controller.initializeData.value
+                    ? Shimmer.fromColors(
+                        baseColor: Colors.grey[300]!,
+                        highlightColor: Colors.grey[100]!,
+                        child: Container(
+                          width: width * 0.1,
+                          height: height * 0.05,
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.circular(width * 0.025)),
+                        ),
+                      )
+                    : ZegoSendCallInvitationButton(
+                        isVideoCall: false,
+                        timeoutSeconds: 30,
+                        clickableBackgroundColor: Colors.white,
+                        buttonSize: Size(
+                          width * 0.1,
+                          height * 0.05,
+                        ),
+                        invitees: [
+                          ZegoUIKitUser(
+                            id: controller.oppositeUser.value!.uid,
+                            name: controller.oppositeUser.value!.name,
+                          ),
+                        ],
+                        onPressed: (code, message, p2) {
+                          print('Code: $code, Message: $message, P2: $p2');
+                          ZegoExpressEngine.instance
+                              .setAudioRouteToSpeaker(false);
+                        },
+                        iconSize: Size(width * 0.08, width * 0.08),
+                        icon: ButtonIcon(
+                          icon: SvgPicture.asset(
+                              'assets/svg/icons/Call_icon.svg'),
+                        ),
+                      )
+                : const SizedBox(),
           ),
           Obx(
-            () => controller.initializeData.value
-                ? Shimmer.fromColors(
-                    baseColor: Colors.grey[300]!,
-                    highlightColor: Colors.grey[100]!,
-                    child: Container(
-                      width: width * 0.1,
-                      height: height * 0.05,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(width * 0.025)),
-                    ),
-                  )
-                : ZegoSendCallInvitationButton(
-                    isVideoCall: true,
-                    clickableBackgroundColor: Colors.white,
-                    timeoutSeconds: 30,
-                    buttonSize: Size(
-                      width * 0.1,
-                      height * 0.05,
-                    ),
-                    invitees: [
-                      ZegoUIKitUser(
-                        id: controller.oppositeUser.value!.uid,
-                        name: controller.oppositeUser.value!.name,
-                      ),
-                    ],
-                    iconSize: Size(width * 0.08, width * 0.08),
-                    icon: ButtonIcon(
-                      icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
-                    ),
-                  ),
+            () => !controller.isBlocked.value &&
+                    !controller.isBlockedByOppositeUser.value
+                ? controller.initializeData.value
+                    ? Shimmer.fromColors(
+                        baseColor: Colors.grey[300]!,
+                        highlightColor: Colors.grey[100]!,
+                        child: Container(
+                          width: width * 0.1,
+                          height: height * 0.05,
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.circular(width * 0.025)),
+                        ),
+                      )
+                    : ZegoSendCallInvitationButton(
+                        isVideoCall: true,
+                        clickableBackgroundColor: Colors.white,
+                        timeoutSeconds: 30,
+                        buttonSize: Size(
+                          width * 0.1,
+                          height * 0.05,
+                        ),
+                        invitees: [
+                          ZegoUIKitUser(
+                            id: controller.oppositeUser.value!.uid,
+                            name: controller.oppositeUser.value!.name,
+                          ),
+                        ],
+                        iconSize: Size(width * 0.08, width * 0.08),
+                        icon: ButtonIcon(
+                          icon: SvgPicture.asset(
+                              'assets/svg/icons/Video_Icon.svg'),
+                        ),
+                      )
+                : const SizedBox(),
           ),
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
@@ -278,7 +291,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                     var message = controller.messages[index];
                     bool isSent = message.senderID ==
                         FirebaseAuth.instance.currentUser?.uid;
-
                     var messageTime = DateFormat('hh:mm a')
                         .format(DateTime.parse(message.createdAt));
                     IconData statusIcon;
@@ -367,12 +379,26 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                         textAlign: TextAlign.start,
                                       ),
                                     ),
+                                    // VolumeText(
+                                    //   text: "This is",
+                                    //   holeText: "a reusable widget for text-to-speech.",
+                                    //   textSize: 18.0,
+                                    //   color: Colors.black,
+                                    //   iconColor: Colors.red,
+                                    // ),
+// VolumeText(text: "text", holeText: "holeText"),
+
+
+
+
                                     VolumeText(
                                       iconColor: isSent
                                           ? Colors.white
                                           : AppColor.appColorPurple,
                                       text: '',
                                       holeText: message.message,
+                                         textSize: 18.0,
+
                                     ),
                                     // InkWell(
                                     //   onTap: () {

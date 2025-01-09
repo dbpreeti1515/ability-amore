@@ -100,6 +100,8 @@ class DisablityScreen extends GetView<SignUpScreenController> {
                         CustomButton(
                           text: 'Next',
                           onPressed: () {
+
+                            controller.whomToConnectWidth.value = '';
                             Get.to(ConnectScreen());
 
                             // if (controller.yourDisabilityType.isNotEmpty) {

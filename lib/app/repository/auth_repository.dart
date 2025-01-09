@@ -12,7 +12,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
-import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
 class FirebaseAuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -29,7 +28,7 @@ class FirebaseAuthService {
   }
 
   Future getDeviceToken() async {
-    deviceToken = await NotificationServices().getDeviceToken();
+    deviceToken = await NotificationService().getToken();
   }
 
   Future<bool> isUserLoggedIn() async {
@@ -51,7 +50,6 @@ class FirebaseAuthService {
     try {
       await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
-
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthException(e);
     } catch (e) {
@@ -75,15 +73,30 @@ class FirebaseAuthService {
         return;
       }
       bool isVerified = false;
-      while (!isVerified) {
-        print("}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}");
-        print('Checking email verification status...');
-        await Future.delayed(
-            const Duration(seconds: 3)); // Wait before checking again
-        await user?.reload(); // Reload user data
-        user = FirebaseAuth.instance.currentUser; // Reload user object
+      // while (!isVerified) {
+      //   print("}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}");
+      //   print('Checking email verification status...');
+      //   await Future.delayed(
+      //       const Duration(seconds: 3)); // Wait before checking again
+      //   await user?.reload(); // Reload user data
+      //   user = FirebaseAuth.instance.currentUser; // Reload user object
+      //   isVerified = user?.emailVerified ?? false;
+      // }
+      int retries = 0;
+      const maxRetries = 20; // Adjust as needed
+
+      while (!isVerified && retries < maxRetries) {
+        await Future.delayed(const Duration(seconds: 3));
+        retries++;
+        await user?.reload();
+        user = FirebaseAuth.instance.currentUser;
         isVerified = user?.emailVerified ?? false;
       }
+
+      if (!isVerified) {
+        throw TimeoutException('Email verification timed out.');
+      }
+
     } catch (e) {
       throw e;
     }
@@ -116,11 +129,10 @@ class FirebaseAuthService {
       throw e;
     }
   }
-
   Future<void> verifyOTP(String otp, var verificationId) async {
     String smsCode = otp.trim();
     if (smsCode.isEmpty || smsCode.length != 6) {
-      Get.snackbar('Error', 'Please enter a valid 6-digit OTP.');
+      MySnackBar.showWarning(message: "Please Enter The OTP");
       return;
     }
     try {
@@ -159,9 +171,7 @@ class FirebaseAuthService {
       throw e;
     }
   }
-
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
   Future<void> updateFcmToken(String userId) async {
     await getDeviceToken();
     try {
@@ -179,7 +189,10 @@ class FirebaseAuthService {
     }
   }
 
-  Future<void> loginWithEmail(String email, String password,) async {
+  Future<void> loginWithEmail(
+    String email,
+    String password,
+  ) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
     }
@@ -198,8 +211,8 @@ class FirebaseAuthService {
                 false; // Check the 'profileComplete' field
             if (profileComplete) {
               updateFcmToken(user.uid);
-              CallServiceInitializer.initialize(user.uid, user.displayName!);
-
+              await CallServiceInitializer.initialize(
+                  user.uid, user.displayName?? 'Guest', forceReinitialize: true);
               // initializeCallInvitationService(user.uid, user.displayName!);
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             } else {
@@ -217,21 +230,6 @@ class FirebaseAuthService {
       throw Exception(e);
     }
   }
-
-  // Future<void> initializeCallInvitationService(
-  //     String userID, String userName) async {
-  //   ZegoUIKitPrebuiltCallInvitationService().init(
-  //     appID: 1611486029,
-  //     appSign:
-  //         "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
-  //     userID: userID,
-  //     userName: userName,
-  //     plugins: [ZegoUIKitSignalingPlugin()],
-  //   );
-  //
-  //   print('Zego Call Invitation Service initialized for user: $userName');
-  // }
-
   Future<void> sendPasswordResetEmail(String email) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
@@ -244,88 +242,6 @@ class FirebaseAuthService {
       throw Exception('An unexpected error occurred.');
     }
   }
-
-  bool _isSigningIn = false;
-
-  // Future<User?> signInWithGoogle() async {
-  //   signOutFromGoogle();
-  //   // Prevent multiple sign-in attempts
-  //   if (_isSigningIn) {
-  //     print('Sign-in is already in progress.');
-  //     return null;
-  //   }
-  //   _isSigningIn = true;
-  //
-  //   try {
-  //     print('Starting Google sign-in...');
-  //
-  //     // Initiate Google sign-in
-  //     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-  //
-  //     // Check if the user canceled the sign-in
-  //     if (googleUser == null) {
-  //       print('Google sign-in was canceled.');
-  //       _isSigningIn = false;
-  //       return null;
-  //     }
-  //
-  //     print('Google user authenticated: ${googleUser.displayName}');
-  //
-  //     // Authenticate with Firebase using Google credentials
-  //     final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-  //     final AuthCredential credential = GoogleAuthProvider.credential(
-  //       accessToken: googleAuth.accessToken,
-  //       idToken: googleAuth.idToken,
-  //     );
-  //
-  //     // Sign in to Firebase
-  //     UserCredential userCredential = await _auth.signInWithCredential(credential);
-  //     User? user = userCredential.user;
-  //
-  //     if (user != null) {
-  //       print('User signed in: ${user.email}');
-  //
-  //       // Check if the user document exists in Firestore
-  //       DocumentSnapshot userDoc = await FirebaseFirestore.instance
-  //           .collection('users')
-  //           .doc(user.uid)
-  //           .get();
-  //
-  //       if (userDoc.exists) {
-  //         // Fetch the profile completion status
-  //         bool profileComplete = userDoc['profileComplete'] ?? false;
-  //
-  //         if (profileComplete) {
-  //           print('Profile is complete. Navigating to home screen.');
-  //           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-  //         } else {
-  //           print('Profile incomplete. Navigating to registration screen.');
-  //           Get.to(() => RegistrationScreenView());
-  //         }
-  //       } else {
-  //         print('User not found in Firestore. Saving new user data.');
-  //         await saveUserToFirestore(user);
-  //         Get.to(() => RegistrationScreenView());
-  //       }
-  //     }
-  //
-  //     return user;
-  //   } on FirebaseAuthException catch (e) {
-  //     // Handle Firebase authentication errors
-  //     print('FirebaseAuthException: ${e.message}');
-  //     MySnackBar.showError(message: 'Firebase Authentication failed: ${e.message}');
-  //     throw _handleFirebaseAuthException(e);
-  //   } catch (e) {
-  //     // Handle general errors
-  //     print('Error during Google sign-in: $e');
-  //     MySnackBar.showError(message: 'Google Sign-In failed: $e');
-  //     return null;
-  //   } finally {
-  //     // Reset the sign-in state to allow future sign-ins
-  //     _isSigningIn = false;
-  //   }
-  // }
-
   Future<User?> signInWithGoogle() async {
     await getDeviceToken();
     print('dffdsdfsdfdsfsdfsdfdsfsdsffsdfdsfddSSSÈ');
@@ -334,7 +250,6 @@ class FirebaseAuthService {
       await _auth.signOut();
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       print('}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
-
       if (googleUser == null) {
         return null; // The user canceled the sign-in
       }
@@ -358,7 +273,10 @@ class FirebaseAuthService {
               false; // Fetch the profileComplete field, default to false
           if (profileComplete) {
             updateFcmToken(user.uid);
-            CallServiceInitializer.initialize(user.uid, user.displayName!);
+            print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            await CallServiceInitializer.initialize(
+                user.uid, user.displayName ?? 'Guest',
+                forceReinitialize: true);
 
             // initializeCallInvitationService(user.uid, user.displayName!);
             Get.offAllNamed(Routes.NAVIGATION_SCREEN);
@@ -454,7 +372,6 @@ class FirebaseAuthService {
 
   Future<void> removeFcmToken(String userId) async {
     try {
-      // Reference to the user document in Firestore
       DocumentReference userRef = _firestore.collection('users').doc(userId);
 
       // Update the FCM token field to an empty string
@@ -467,13 +384,13 @@ class FirebaseAuthService {
       print('Error updating FCM token: $e');
     }
   }
-
   Future<void> signOutFromGoogle() async {
     try {
       User user = _auth.currentUser!;
       await removeFcmToken(user.uid);
       await _googleSignIn.signOut();
       await _auth.signOut();
+      CallServiceInitializer.reset();
       ZegoUIKitPrebuiltCallInvitationService().uninit();
       MySnackBar.showSuccess(message: 'Signed out successfully.');
     } on FirebaseAuthException catch (e) {
@@ -482,12 +399,10 @@ class FirebaseAuthService {
       MySnackBar.showError(message: 'Sign-out failed: $e');
     }
   }
-
   bool isValidEmail(String email) {
     final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     return emailRegex.hasMatch(email);
   }
-
   Exception _handleFirebaseAuthException(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
@@ -554,6 +469,105 @@ class FirebaseAuthService {
     }
   }
 }
+
+// Future<void> initializeCallInvitationService(
+//     String userID, String userName) async {
+//   ZegoUIKitPrebuiltCallInvitationService().init(
+//     appID: 1611486029,
+//     appSign:
+//         "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
+//     userID: userID,
+//     userName: userName,
+//     plugins: [ZegoUIKitSignalingPlugin()],
+//   );
+//
+//   print('Zego Call Invitation Service initialized for user: $userName');
+// }
+
+
+
+
+// bool _isSigningIn = false;
+
+// Future<User?> signInWithGoogle() async {
+//   signOutFromGoogle();
+//   // Prevent multiple sign-in attempts
+//   if (_isSigningIn) {
+//     print('Sign-in is already in progress.');
+//     return null;
+//   }
+//   _isSigningIn = true;
+//
+//   try {
+//     print('Starting Google sign-in...');
+//
+//     // Initiate Google sign-in
+//     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+//
+//     // Check if the user canceled the sign-in
+//     if (googleUser == null) {
+//       print('Google sign-in was canceled.');
+//       _isSigningIn = false;
+//       return null;
+//     }
+//
+//     print('Google user authenticated: ${googleUser.displayName}');
+//
+//     // Authenticate with Firebase using Google credentials
+//     final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+//     final AuthCredential credential = GoogleAuthProvider.credential(
+//       accessToken: googleAuth.accessToken,
+//       idToken: googleAuth.idToken,
+//     );
+//
+//     // Sign in to Firebase
+//     UserCredential userCredential = await _auth.signInWithCredential(credential);
+//     User? user = userCredential.user;
+//
+//     if (user != null) {
+//       print('User signed in: ${user.email}');
+//
+//       // Check if the user document exists in Firestore
+//       DocumentSnapshot userDoc = await FirebaseFirestore.instance
+//           .collection('users')
+//           .doc(user.uid)
+//           .get();
+//
+//       if (userDoc.exists) {
+//         // Fetch the profile completion status
+//         bool profileComplete = userDoc['profileComplete'] ?? false;
+//
+//         if (profileComplete) {
+//           print('Profile is complete. Navigating to home screen.');
+//           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+//         } else {
+//           print('Profile incomplete. Navigating to registration screen.');
+//           Get.to(() => RegistrationScreenView());
+//         }
+//       } else {
+//         print('User not found in Firestore. Saving new user data.');
+//         await saveUserToFirestore(user);
+//         Get.to(() => RegistrationScreenView());
+//       }
+//     }
+//
+//     return user;
+//   } on FirebaseAuthException catch (e) {
+//     // Handle Firebase authentication errors
+//     print('FirebaseAuthException: ${e.message}');
+//     MySnackBar.showError(message: 'Firebase Authentication failed: ${e.message}');
+//     throw _handleFirebaseAuthException(e);
+//   } catch (e) {
+//     // Handle general errors
+//     print('Error during Google sign-in: $e');
+//     MySnackBar.showError(message: 'Google Sign-In failed: $e');
+//     return null;
+//   } finally {
+//     // Reset the sign-in state to allow future sign-ins
+//     _isSigningIn = false;
+//   }
+// }
+
 // class FirebaseAuthService {
 //   final FirebaseAuth _auth = FirebaseAuth.instance;
 //   final GoogleSignIn _googleSignIn = GoogleSignIn();

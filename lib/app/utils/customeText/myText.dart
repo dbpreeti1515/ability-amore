@@ -1,7 +1,9 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
+import 'package:ability_amore/main.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 
 class MyHeadingText extends StatelessWidget {
   final String text;
@@ -12,6 +14,7 @@ class MyHeadingText extends StatelessWidget {
   final int? maxLines;
   final TextAlign? textAlign;
   final TextDecoration? textDecoration;
+
   const MyHeadingText({
     super.key,
     required this.text,
@@ -26,23 +29,28 @@ class MyHeadingText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heights = MediaQuery.sizeOf(context).height;
-    final width = MediaQuery.sizeOf(context).width;
-    return Text(
-      text,
-      style: GoogleFonts.libreBaskerville(
-          fontSize: fontSize ?? width*0.065,
-          fontWeight: fontWeight ?? FontWeight.w700,
-          fontStyle: FontStyle.normal,
-          color: color ?? AppColor.appColorPink,
-          height: height ?? (heights > 650 ? heights / 600 : heights / 600),
-          decoration: textDecoration ?? TextDecoration.none),
-      textAlign: textAlign??TextAlign.center,
-      maxLines: maxLines ?? 2,
-      overflow: TextOverflow.ellipsis,
+    return ValueListenableBuilder<double>(
+      valueListenable: globalTextScaleFactor,
+      builder: (context, scaleFactor, child) {
+        return Text(
+          text,
+          style: GoogleFonts.libreBaskerville(
+            fontSize: fontSize ?? MediaQuery.sizeOf(context).width * 0.065,
+            fontWeight: fontWeight ?? FontWeight.w700,
+            color: color ?? AppColor.appColorPink,
+            height: height ?? 1.2,
+            decoration: textDecoration ?? TextDecoration.none,
+          ),
+          textAlign: textAlign ?? TextAlign.center,
+          maxLines: maxLines ?? 2,
+          overflow: TextOverflow.ellipsis,
+          textScaleFactor: scaleFactor,
+        );
+      },
     );
   }
 }
+
 class MySubHeadingText extends StatelessWidget {
   final String text;
   final double? fontSize;
@@ -88,6 +96,9 @@ class MySubHeadingText extends StatelessWidget {
     );
   }
 }
+
+
+
 class MyTextHelvetica extends StatelessWidget {
   final String text;
   final double? fontSize;
@@ -190,3 +201,43 @@ class MyClickableText extends StatelessWidget {
 }
 
 
+// class MyHeadingText extends StatelessWidget {
+//   final String text;
+//   final double? fontSize;
+//   final Color? color;
+//   final FontWeight? fontWeight;
+//   final double? height;
+//   final int? maxLines;
+//   final TextAlign? textAlign;
+//   final TextDecoration? textDecoration;
+//   const MyHeadingText({
+//     super.key,
+//     required this.text,
+//     this.fontSize,
+//     this.color,
+//     this.fontWeight,
+//     this.height,
+//     this.maxLines,
+//     this.textAlign,
+//     this.textDecoration,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final heights = MediaQuery.sizeOf(context).height;
+//     final width = MediaQuery.sizeOf(context).width;
+//     return Text(
+//       text,
+//       style: GoogleFonts.libreBaskerville(
+//           fontSize: fontSize ?? width*0.065,
+//           fontWeight: fontWeight ?? FontWeight.w700,
+//           fontStyle: FontStyle.normal,
+//           color: color ?? AppColor.appColorPink,
+//           height: height ?? (heights > 650 ? heights / 600 : heights / 600),
+//           decoration: textDecoration ?? TextDecoration.none),
+//       textAlign: textAlign??TextAlign.center,
+//       maxLines: maxLines ?? 2,
+//       overflow: TextOverflow.ellipsis,
+//     );
+//   }
+// }

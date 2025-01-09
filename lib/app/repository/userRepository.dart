@@ -216,7 +216,8 @@ class UserRepository {
       }
 
       // Fetch match preferences for the current user
-      MatchPreferenceModel? userPreferences = await _fetchUserPreferences(currentUserId);
+      MatchPreferenceModel? userPreferences =
+          await _fetchUserPreferences(currentUserId);
       if (userPreferences == null) {
         MySnackBar.showError(
             message: 'Error: Unable to retrieve user preferences.');
@@ -286,6 +287,7 @@ class UserRepository {
       print("Error updating global search: $e");
     }
   }
+
   Future<MatchPreferenceModel?> _fetchUserPreferences(String userId) async {
     try {
       DocumentSnapshot snapshot =
@@ -302,6 +304,7 @@ class UserRepository {
   }
 
   bool isPermissionGranted = false;
+
   Future<bool> _handleLocationPermission() async {
     bool serviceEnabled;
     LocationPermission permission;
@@ -325,16 +328,16 @@ class UserRepository {
 
     if (permission == LocationPermission.deniedForever) {
       // isGlobalSearchEnabled = true;
-   await   updateGlobalSearch();
-   _fetchUserPreferences(_auth.currentUser!.uid);
+      await updateGlobalSearch();
+      _fetchUserPreferences(_auth.currentUser!.uid);
       return false;
     }
 
-
     // isGlobalSearchEnabled = false;
-    isPermissionGranted =true;
+    isPermissionGranted = true;
     return true;
   }
+
 //   Future<bool> _handleLocationPermission() async {
 //     bool serviceEnabled;
 //     LocationPermission permission;
@@ -370,7 +373,6 @@ class UserRepository {
 //     return true;
 //   }
 
-
   // Function to get current location and convert it to an address
   Future<Position?> getCurrentUserLocation() async {
     final hasPermission = await _handleLocationPermission();
@@ -379,24 +381,22 @@ class UserRepository {
       print("Location permissions are not granted");
       return null;
     }
-
     try {
       // Get the current location
       Position position = await Geolocator.getCurrentPosition(
           desiredAccuracy: LocationAccuracy.high);
-
       print(
           "Current Location: Latitude: ${position.latitude}, Longitude: ${position.longitude}");
       return position;
-
     } catch (e) {
       print("Error getting current location or address: $e");
       return null;
     }
   }
 
-
   Future<Map<String, double>?> getCoordinatesFromAddress(String address) async {
+    print(address);
+    print("####################################################");
     final response = await http.get(Uri.parse(
         'https://maps.googleapis.com/maps/api/geocode/json?key=AIzaSyCx-cGRGxdiU0cYI0q5TdWvATXEsIXUYFY&address=$address'));
     if (response.statusCode == 200) {
@@ -429,6 +429,7 @@ class UserRepository {
     double c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return earthRadius * c; // Distance in kilometers
   }
+
   double _degreesToRadians(double degrees) {
     return degrees * (pi / 180);
   }
@@ -471,7 +472,7 @@ class UserRepository {
 
     // Calculate the distance between currentUser and user
     double distance = 0.0;
-    if (!preferences.isGlobalSearch  && isPermissionGranted) {
+    if (!preferences.isGlobalSearch && isPermissionGranted) {
       distance = calculateDistance(
         currentUserPosition.latitude,
         currentUserPosition.longitude,
@@ -480,20 +481,22 @@ class UserRepository {
       );
 
       // Parse the search radius from preferences and apply as the maximum allowed distance
-      double searchRadius = double.tryParse(preferences.distanceRange) ?? 50.0; // Default to 50 km if parsing fails
+      double searchRadius = double.tryParse(preferences.distanceRange) ??
+          50.0; // Default to 50 km if parsing fails
 
       // Filter out users who are outside the search radius
       if (distance > searchRadius) {
-        print('User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
+        print(
+            'User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
         return false;
       }
 
-      print('Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
+      print(
+          'Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
     } else {
-      print('Global search is enabled, skipping distance filter for user: ${user.uid}');
+      print(
+          'Global search is enabled, skipping distance filter for user: ${user.uid}');
     }
-
-
 
     // Parse age from dob
     int userAge = _calculateAge(user.dob);
@@ -510,14 +513,15 @@ class UserRepository {
     // "Searching For" preference (if specified, filter by it; otherwise include all)
     // bool searchingForMatches = preferences.searchingFor.isEmpty || user.whatAreYouSearchingFor == preferences.searchingFor;
     bool searchingForMatches = preferences.searchingFor.trim().isEmpty ||
-        user.whatAreYouSearchingFor.trim().toLowerCase() == preferences.searchingFor.trim().toLowerCase();
+        user.whatAreYouSearchingFor.trim().toLowerCase() ==
+            preferences.searchingFor.trim().toLowerCase() ||
+        "Explore All Options".toLowerCase() ==
+            preferences.searchingFor.trim().toLowerCase();
 
     // Height preference (include users with height <= preference height)
     double userHeight = _parseHeight(user.height);
     double prefHeight = _parseHeight(preferences.heightFormat);
-    bool heightMatches = userHeight == prefHeight;
-
-
+    bool heightMatches = userHeight == prefHeight || prefHeight == 0.0;
 
     // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
     bool smokeMatches =
@@ -526,8 +530,10 @@ class UserRepository {
         user.doYouDrinkAlcohol == preferences.alcohol;
     bool exerciseMatches = preferences.exercise.isEmpty ||
         user.doYouExercise == preferences.exercise;
+
     bool disabilityMatches = preferences.disability.isEmpty ||
-        user.yourDisabilityType == preferences.disability;
+        user.yourDisabilityType == preferences.disability ||
+        preferences.disability == 'Non Disabled';
 
     print(user.name);
     // Print values for debugging
@@ -587,9 +593,11 @@ class UserRepository {
 
       if (normalizedHeight.contains("cm")) {
         // Extract numeric part and convert from cm to feet
-        double heightInCm = double.parse(normalizedHeight.split(' ').first.trim());
+        double heightInCm =
+            double.parse(normalizedHeight.split(' ').first.trim());
         return heightInCm / 30.48; // Convert cm to feet (1 foot = 30.48 cm)
-      } else if (normalizedHeight.contains("feet") || normalizedHeight.contains("ft")) {
+      } else if (normalizedHeight.contains("feet") ||
+          normalizedHeight.contains("ft")) {
         // Extract numeric part assuming it's already in feet
         return double.parse(normalizedHeight.split(' ').first.trim());
       } else {
@@ -602,7 +610,6 @@ class UserRepository {
     }
   }
 
-
   int _parseToInt(String value, {int defaultValue = 0}) {
     try {
       // Try parsing as double first, then convert to int
@@ -612,8 +619,6 @@ class UserRepository {
       return defaultValue;
     }
   }
-
-
 
   Future<void> addCommentToImage({
     required String
@@ -681,7 +686,6 @@ class UserRepository {
     }
   }
 
-
   Future<void> likeUser(String likedUserId) async {
     try {
       String? currentUserId = _auth.currentUser?.uid;
@@ -705,6 +709,7 @@ class UserRepository {
       print("Error liking user: $e");
     }
   }
+
   Future<void> superLikeUser(String superLikedUserId) async {
     try {
       // Get the current user's ID
@@ -785,7 +790,6 @@ class UserRepository {
       print("Error disliking user: $e");
     }
   }
-
 
   Future<void> undoActionWithoutTracking(String targetUserId) async {
     try {

@@ -23,21 +23,23 @@ class SocialIconsWidget extends StatelessWidget {
             radius: 0,
             onTap: () {
               try {
-                Get.find<LoginWithEmailScreenController>().isLoading.value =
-                    true;
+                // Check if the controller exists, if not, create it
+                final controller = Get.isRegistered<LoginWithEmailScreenController>()
+                    ? Get.find<LoginWithEmailScreenController>()
+                    : Get.put(LoginWithEmailScreenController());
+
+                controller.isLoading.value = true;
+
                 FirebaseAuthService().signInWithGoogle().then((value) {
-                  print('Google Sign In Success${value}');
-                  Get.find<LoginWithEmailScreenController>().isLoading.value =
-                      false;
+                  print('Google Sign In Success $value');
+                  controller.isLoading.value = false;
                 }).catchError((e) {
                   MySnackBar.showError(message: e.toString());
-                  Get.find<LoginWithEmailScreenController>().isLoading.value =
-                      false;
+                  controller.isLoading.value = false;
                 });
               } catch (e) {
                 MySnackBar.showError(message: e.toString());
-                Get.find<LoginWithEmailScreenController>().isLoading.value =
-                    false;
+                Get.find<LoginWithEmailScreenController>().isLoading.value = false;
               }
             },
             child: Container(
@@ -66,6 +68,52 @@ class SocialIconsWidget extends StatelessWidget {
               ),
             ),
           ),
+
+          // InkWell(
+          //   radius: 0,
+          //   onTap: () {
+          //     try {
+          //       Get.find<LoginWithEmailScreenController>().isLoading.value = true;
+          //       FirebaseAuthService().signInWithGoogle().then((value) {
+          //         print('Google Sign In Success${value}');
+          //         Get.find<LoginWithEmailScreenController>().isLoading.value =
+          //             false;
+          //       }).catchError((e) {
+          //         MySnackBar.showError(message: e.toString());
+          //         Get.find<LoginWithEmailScreenController>().isLoading.value =
+          //             false;
+          //       });
+          //     } catch (e) {
+          //       MySnackBar.showError(message: e.toString());
+          //       Get.find<LoginWithEmailScreenController>().isLoading.value = false;
+          //     }
+          //   },
+          //   child: Container(
+          //     padding: EdgeInsets.symmetric(
+          //         horizontal: width * 0.08, vertical: width * 0.025),
+          //     decoration: BoxDecoration(
+          //       border: Border.all(width: 1, color: AppColor.appColorDartPink),
+          //       borderRadius: BorderRadius.circular(width * 0.1),
+          //     ),
+          //     child: Row(
+          //       children: [
+          //         SvgPicture.asset(
+          //           AppSvg.googleIcon,
+          //           width: width * 0.05,
+          //         ),
+          //         SizedBox(
+          //           width: width * 0.02,
+          //         ),
+          //         MySubHeadingText(
+          //           text: 'Connect With Google',
+          //           color: Colors.black,
+          //           fontWeight: FontWeight.w600,
+          //           fontSize: width * 0.032,
+          //         )
+          //       ],
+          //     ),
+          //   ),
+          // ),
           // IconButton(
           //     onPressed: () {
           //       FirebaseAuthService().signInWithGoogle();

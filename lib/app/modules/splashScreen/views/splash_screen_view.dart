@@ -1,14 +1,11 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-
 import '../../../utils/constants/app_image.dart';
 import '../controllers/splash_screen_controller.dart';
-
 class SplashScreenView extends GetView<SplashScreenController> {
   const SplashScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -22,7 +19,7 @@ class SplashScreenView extends GetView<SplashScreenController> {
               width: width,
               color: AppColor.appColorPurple.withOpacity(0.85),
             ),
-            Center(child: Image.asset(AppImage.logo,width: width*0.8,height: height*0.08,fit: BoxFit.contain
+            Center(child: SvgPicture.asset(AppImage.logo,width: width*0.8,height: height*0.08,fit: BoxFit.contain
               ,)),
            Obx(() =>  AnimatedOpacity(
              opacity: controller.opacity.value,

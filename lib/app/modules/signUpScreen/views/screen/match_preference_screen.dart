@@ -110,6 +110,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                             AppText.height,
                             style: TextStyle(color: Colors.pink, fontSize: 16),
                           ),
+
                           Obx(
                             () => Form(
                               key: formKey,
@@ -126,7 +127,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                                       hint: controller
                                               .heightFormat.value.isNotEmpty
                                           ? controller.heightFormat.value
-                                          : 'Feet',
+                                          : 'cm',
                                       list: CommonList.heightType,
                                       onSelected: (p0, p1) {
                                         print(p0);
@@ -212,38 +213,40 @@ class MatchPreferencesScreen extends StatelessWidget {
                                       .whomToConnectWidth.value.isNotEmpty) {
                                     if (controller.whatAreYouSearchingFor.value
                                         .isNotEmpty) {
-                                      if (formKey.currentState!.validate()) {
-                                        controller.isProfileComplete = true;
-                                        controller.saveToFirestore();
-                                        // if (controller.smoking.value.isNotEmpty) {
-                                        //
-                                        //
-                                        //
-                                        //   if (controller.alcohol.value.isNotEmpty) {
-                                        //     if (controller
-                                        //         .exercise.value.isNotEmpty) {
-                                        //       if (controller.disability.value.isNotEmpty) {
-                                        //         // controller.isProfileComplete = true;
-                                        //         // controller.saveToFirestore();
-                                        //       } else {
-                                        //         MySnackBar.showToast(
-                                        //             message:
-                                        //                 'Please select Disability');
-                                        //       }
-                                        //     } else {
-                                        //       MySnackBar.showToast(
-                                        //           message:
-                                        //               'Please select Exercise');
-                                        //     }
-                                        //   } else {
-                                        //     MySnackBar.showToast(
-                                        //         message: 'Please select Alcohol');
-                                        //   }
-                                        // } else {
-                                        //   MySnackBar.showToast(
-                                        //       message: 'Please select Smoking');
-                                        // }
-                                      }
+
+                                      controller.isProfileComplete = true;
+                                      controller.saveToFirestore();
+                                      // if (formKey.currentState!.validate()) {
+                                      //
+                                      //   // if (controller.smoking.value.isNotEmpty) {
+                                      //   //
+                                      //   //
+                                      //   //
+                                      //   //   if (controller.alcohol.value.isNotEmpty) {
+                                      //   //     if (controller
+                                      //   //         .exercise.value.isNotEmpty) {
+                                      //   //       if (controller.disability.value.isNotEmpty) {
+                                      //   //         // controller.isProfileComplete = true;
+                                      //   //         // controller.saveToFirestore();
+                                      //   //       } else {
+                                      //   //         MySnackBar.showToast(
+                                      //   //             message:
+                                      //   //                 'Please select Disability');
+                                      //   //       }
+                                      //   //     } else {
+                                      //   //       MySnackBar.showToast(
+                                      //   //           message:
+                                      //   //               'Please select Exercise');
+                                      //   //     }
+                                      //   //   } else {
+                                      //   //     MySnackBar.showToast(
+                                      //   //         message: 'Please select Alcohol');
+                                      //   //   }
+                                      //   // } else {
+                                      //   //   MySnackBar.showToast(
+                                      //   //       message: 'Please select Smoking');
+                                      //   // }
+                                      // }
                                     } else {
                                       MySnackBar.showToast(
                                           message:

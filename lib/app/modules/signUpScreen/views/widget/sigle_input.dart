@@ -66,7 +66,6 @@ class SingleInput extends StatelessWidget {
                     hint: hintText,
                     list: list,
                     onSelected: (String value, IconData? icon) {
-                      // Use the onSelected callback to pass the selected value
                       onSelected(value);
                     },
                   ),

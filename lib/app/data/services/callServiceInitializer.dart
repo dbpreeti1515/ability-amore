@@ -3,18 +3,17 @@ import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
-import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
 class CallServiceInitializer {
   static bool _isInitialized = false; // To prevent re-initialization
 
   /// Initialize the call invitation service
-  static Future<void> initialize(String userID, String userName) async {
-    if (_isInitialized) {
+  static Future<void> initialize(String userID, String userName,{bool forceReinitialize = false}) async {
+    // if (_isInitialized) {
+    //   print('Call Service already initialized.');
+    //   return;
+    // }
+    if (!forceReinitialize && _isInitialized) {
       print('Call Service already initialized.');
       return;
     }
@@ -25,7 +24,7 @@ class CallServiceInitializer {
     }
 
     try {
-      bool hasOverlayPermission = await _checkOverlayPermission();
+      bool hasOverlayPermission = await checkOverlayPermission();
 
       if (hasOverlayPermission) {
         _initializeService(userID, userName);
@@ -33,7 +32,7 @@ class CallServiceInitializer {
         print('Overlay permission denied. Requesting permission...');
         await _requestOverlayPermission();
 
-        bool grantedAfterRequest = await _checkOverlayPermission();
+        bool grantedAfterRequest = await checkOverlayPermission();
         if (grantedAfterRequest) {
           _initializeService(userID, userName);
         } else {
@@ -63,12 +62,10 @@ class CallServiceInitializer {
       print('Failed to initialize Zego Call Invitation Service: $e');
     }
   }
-
   /// Check if overlay permission is granted
-  static Future<bool> _checkOverlayPermission() async {
+  static Future<bool> checkOverlayPermission() async {
     return await Permission.systemAlertWindow.isGranted;
   }
-
   /// Request overlay permission if not granted
   static Future<void> _requestOverlayPermission() async {
     try {
@@ -87,6 +84,7 @@ class CallServiceInitializer {
   static Future<void> openAppSettingsToGrantPermission() async {
     bool isOpened = await openAppSettings();
     if (isOpened) {
+      print("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
       print('Opened app settings successfully.');
     } else {
       print('Failed to open app settings.');

@@ -17,9 +17,6 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
-import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
-
 import '../../../data/services/callServiceInitializer.dart';
 
 class SignUpScreenController extends GetxController {
@@ -109,7 +106,7 @@ class SignUpScreenController extends GetxController {
   //   }
   // }
   TextEditingController heightController = TextEditingController();
-  var heightType = 'Feet'.obs;
+  var heightType = 'cm'.obs;
   String doYouSmoke = '';
   String doYouDrinkAlcohol = '';
   String doYouExercise = '';
@@ -144,7 +141,7 @@ class SignUpScreenController extends GetxController {
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
   TextEditingController height = TextEditingController();
-  var heightFormat = 'Feet'.obs;
+  var heightFormat = 'cm'.obs;
   var smoking = ''.obs;
   var alcohol = ''.obs;
   var exercise = ''.obs;
@@ -223,7 +220,7 @@ class SignUpScreenController extends GetxController {
   // }
 
   Future<void> saveToFirestore() async {
-    String deviceToken = await NotificationServices().getDeviceToken();
+    String? deviceToken = await NotificationService().getToken();
     print(
         "________________________________________________________________________");
     print(deviceToken);
@@ -256,6 +253,9 @@ class SignUpScreenController extends GetxController {
             existingUserData != null && existingUserData['email'] != null
                 ? existingUserData['email'] as String
                 : emailController.text.trim();
+
+        print("######################################");
+        print(email);
         UserModel userModel = UserModel(
             uid: user.uid,
             email: email,
@@ -284,7 +284,7 @@ class SignUpScreenController extends GetxController {
             profileVerification: false,
             profileVisibility: true,
             isOnCall: false,
-            fcmToken: deviceToken,
+            fcmToken: deviceToken ?? '',
             disLikedUsers: [],
             likedBy: [],
             likedUsers: [],
@@ -306,8 +306,11 @@ class SignUpScreenController extends GetxController {
         isLoading.value = false;
         if (isProfileComplete) {
           // initializeCallInvitationService(user.uid, user.displayName!);
-          CallServiceInitializer.initialize(user.uid, user.displayName!);
 
+
+
+
+          CallServiceInitializer.initialize(user.uid, nameController.text.trim());
           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           MySnackBar.showSuccess(
               message: 'User information saved successfully!');
@@ -318,6 +321,7 @@ class SignUpScreenController extends GetxController {
         isLoading.value = false;
       }
     } catch (e) {
+      print(e.toString());
       print('Error saving user data: $e');
       MySnackBar.showError(message: 'Error saving user data: $e');
       isLoading.value = false;

@@ -1,5 +1,8 @@
+import 'package:ability_amore/app/data/services/callServiceInitializer.dart';
 import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/modules/navigation/controllers/nav_controller.dart';
+import 'package:ability_amore/app/modules/navigation/controllers/navigation_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_preference_screen.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -24,11 +27,52 @@ class SwipeCardWidget extends GetView<HomeController> {
     final width = size.width;
 
     return Obx(
-      () => controller.isLoading.value
-          ? const Center(child: CircularProgressIndicator())
-          : Scaffold(
-              appBar: _buildAppBar(height, width),
-              body: !controller.isStackFinish.value
+      () => Scaffold(
+        appBar: _buildAppBar(height, width),
+        body: Column(
+          children: [
+            YourScreen(),
+            // Obx(() {
+            //   if (!controller.hasOverlayPermission.value) {
+            //     return GestureDetector(
+            //       onTap: () {
+            //         controller.openAppSettingsToGrantPermission();
+            //       },
+            //       child: Container(
+            //
+            //
+            //         padding: EdgeInsets.all(width*0.02),
+            //         margin: EdgeInsets.only(left:  width*0.05,right: width*0.05,top: height*0.02),
+            //         decoration: BoxDecoration(
+            //           color: Colors.white,
+            //           borderRadius: BorderRadius.circular(8),
+            //           border: Border.all(color: AppColor.yellow)
+            //         ),
+            //         child: Row(
+            //           mainAxisAlignment: MainAxisAlignment.center,
+            //           children: [
+            //             Icon(Icons.warning, color: Colors.yellow),
+            //             SizedBox(width: width*0.02),
+            //             SizedBox(
+            //                 width: width * 0.75,
+            //                 child: MySubHeadingText(
+            //                   text:
+            //                       'Overlay permission needed. To accepct the calls.',
+            //                   maxLines: 3,
+            //                   color: AppColor.yellow,
+            //                   textAlign: TextAlign.start,
+            //                   fontSize: width*0.03,
+            //                 )),
+            //           ],
+            //         ),
+            //       ),
+            //     );
+            //   } else {
+            //     return Container(); // No banner if permission is granted
+            //   }
+            // }),
+            Expanded(
+              child: !controller.isStackFinish.value
                   ? Stack(
                       children: [
                         _buildSwipeCards(context),
@@ -45,6 +89,9 @@ class SwipeCardWidget extends GetView<HomeController> {
                     )
                   : _buildEmptyState(context, height, width),
             ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -60,7 +107,6 @@ class SwipeCardWidget extends GetView<HomeController> {
             fontWeight: FontWeight.bold,
           ),
           SizedBox(height: height * 0.02),
-
           ElevatedButton(
               onPressed: () {
                 // controller.isRefresh.value = true;
@@ -74,13 +120,11 @@ class SwipeCardWidget extends GetView<HomeController> {
                 ),
               )),
           SizedBox(height: height * 0.01),
-
           MySubHeadingText(
             text: 'Expand Search Criteria',
             color: Colors.blue,
             fontSize: width * 0.03,
           )
-
         ],
       ),
     );
@@ -160,7 +204,6 @@ class SwipeCardWidget extends GetView<HomeController> {
       ),
     );
   }
-
   // Hearts animation as a separate method
   Widget _buildHeartsAnimation(double height, double width) {
     return Obx(
@@ -176,7 +219,6 @@ class SwipeCardWidget extends GetView<HomeController> {
           : const SizedBox(),
     );
   }
-
   Widget _buildStarsAnimation(double height, double width) {
     return Obx(
       () => controller.showingStars.value
@@ -191,7 +233,6 @@ class SwipeCardWidget extends GetView<HomeController> {
           : const SizedBox(),
     );
   }
-
   // Extracted AppBar as it's static and can be reused
   PreferredSizeWidget _buildAppBar(double height, double width) {
     return PreferredSize(
@@ -212,15 +253,17 @@ class SwipeCardWidget extends GetView<HomeController> {
           ),
           child: AppBar(
             automaticallyImplyLeading: false,
-            title: _buildAppBarTitle(height, width),
+            title: InkWell(
+                onTap: () {
+                  Get.find<NavController>().changeTabIndex(3);
+                },
+                child: _buildAppBarTitle(height, width)),
             actions: _buildAppBarActions(width, height),
           ),
         ),
       ),
     );
   }
-
-
   Widget _buildAppBarTitle(double height, double width) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: width * 0.02),
@@ -258,7 +301,6 @@ class SwipeCardWidget extends GetView<HomeController> {
       ),
     );
   }
-
   List<Widget> _buildAppBarActions(double width, double height) {
     return [
       InkWell(
@@ -293,12 +335,9 @@ class SwipeCardWidget extends GetView<HomeController> {
     ];
   }
 }
-
 class HomeContentWidget extends GetView<HomeController> {
   const HomeContentWidget({super.key, required this.index});
-
   final int index;
-
   @override
   Widget build(BuildContext context) {
     controller.iniliatizePage(controller.usersList[index]);
@@ -315,7 +354,6 @@ class HomeContentWidget extends GetView<HomeController> {
       color: AppColor.white,
       fontWeight: FontWeight.w400,
     );
-
     return Stack(
       children: [
         _buildProfileCard(
@@ -324,7 +362,6 @@ class HomeContentWidget extends GetView<HomeController> {
       ],
     );
   }
-
 // Method to build the profile card
   Widget _buildProfileCard(UserModel user, double width, double height,
       TextStyle? userNameTextStyle, TextStyle? userLocationTextStyle) {
@@ -340,7 +377,6 @@ class HomeContentWidget extends GetView<HomeController> {
         borderRadius: BorderRadius.circular(25),
         color: AppColor.grey,
         // color: Colors.red,
-
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
@@ -411,7 +447,7 @@ class HomeContentWidget extends GetView<HomeController> {
               padding: EdgeInsets.symmetric(
                   horizontal: width * 0.05, vertical: height * 0.05),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(25),
                       bottomRight: Radius.circular(25)),
                   gradient: LinearGradient(
@@ -471,7 +507,6 @@ class HomeContentWidget extends GetView<HomeController> {
       ),
     );
   }
-
   Widget _buildSwipeIndicator(double width, double height) {
     return Obx(
       () {
@@ -509,6 +544,91 @@ class HomeContentWidget extends GetView<HomeController> {
           ),
         );
       },
+    );
+  }
+}
+class YourScreen extends StatefulWidget {
+  const YourScreen({super.key});
+  @override
+  _YourScreenState createState() => _YourScreenState();
+}
+class _YourScreenState extends State<YourScreen> with WidgetsBindingObserver {
+  var hasOverlayPermission = true.obs;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this); // Observe app lifecycle changes
+    _checkOverlayPermission(); // Initial check for overlay permission
+  }
+  @override
+  void dispose() {
+    WidgetsBinding.instance
+        .removeObserver(this); // Remove observer to avoid memory leaks
+    super.dispose();
+  }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkOverlayPermission(); // Recheck permissions when app resumes
+    }
+  }
+  Future<void> _checkOverlayPermission() async {
+    bool granted = await CallServiceInitializer.checkOverlayPermission();
+    print(granted);
+    hasOverlayPermission.value = granted;
+  }
+  void openAppSettingsToGrantPermission() async {
+    await CallServiceInitializer.openAppSettingsToGrantPermission();
+    _checkOverlayPermission(); // Recheck after returning from settings
+    print("#################################");
+  }
+  @override
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+    final double height = MediaQuery.of(context).size.height;
+    return Column(
+      children: [
+        Obx(() {
+          if (!hasOverlayPermission.value) {
+            return GestureDetector(
+              onTap: () {
+                openAppSettingsToGrantPermission();
+              },
+              child: Container(
+                padding: EdgeInsets.all(width * 0.02),
+                margin: EdgeInsets.only(
+                    left: width * 0.05,
+                    right: width * 0.05,
+                    top: height * 0.02),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColor.yellow),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.warning, color: Colors.yellow),
+                    SizedBox(width: width * 0.02),
+                    SizedBox(
+                      width: width * 0.75,
+                      child: MySubHeadingText(
+                        text: 'Overlay permission needed. To accept the calls.',
+                        maxLines: 3,
+                        color: AppColor.yellow,
+                        textAlign: TextAlign.start,
+                        fontSize: width * 0.03,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          } else {
+            return Container(); // No banner if permission is granted
+          }
+        }),
+      ],
     );
   }
 }

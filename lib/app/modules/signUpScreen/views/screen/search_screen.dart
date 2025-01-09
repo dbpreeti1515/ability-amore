@@ -1,18 +1,14 @@
 import 'dart:ffi';
 
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
-import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
-import 'package:ability_amore/app/utils/customeText/myText.dart';
-import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
+
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../utils/constants/list.dart';
 import '../widget/sigle_input.dart';
-import 'excercise_screen.dart';
 import 'match_preference_screen.dart';
-import 'personality_tags_screen_view.dart';
 
 class SearchScreen extends GetView<SignUpScreenController> {
   SearchScreen({super.key});
