@@ -89,6 +89,7 @@ class ChatRepository {
   //     return null;
   //   }
   // }
+
   Future<ChatRoomModel?> createChatRoom(String secondUserId) async {
     try {
       User? currentUser = FirebaseAuth.instance.currentUser;
@@ -104,8 +105,11 @@ class ChatRepository {
           .doc(currentUserId)
           .get();
 
-      List<String> currentUserChatRooms =
-          List<String>.from(currentUserDoc['chatRoomsIdList'] ?? []);
+
+
+      List<String> currentUserChatRooms = List<String>.from(currentUserDoc['chatRoomsIdList'] ?? []);
+
+
 
       // Step 2: Check each chat room to see if both users are participants
       for (String chatRoomId in currentUserChatRooms) {
@@ -328,6 +332,7 @@ class ChatRepository {
   //     return null;
   //   }
   // }
+
   Future<void> sendMessage({
     required String chatRoomId,
     required String textMessage,
@@ -335,7 +340,7 @@ class ChatRepository {
     String? audioFilePath,
     String? audioDuration,
     required MessageType messageType,
-    // Optional audio file
+    String? giftImageUrl, // Optional custom gift image URL
   }) async {
     try {
       User? currentUser = FirebaseAuth.instance.currentUser;
@@ -362,30 +367,52 @@ class ChatRepository {
           .collection('messages')
           .doc(); // Auto-generate message ID
 
-      // Create the messagep
-      print(audioDuration);
-      print('{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{');
+      // Determine message content (whether text, image, audio, or gift)
+      String attachmentUrl = '';
+      if (giftImageUrl != null && giftImageUrl.isNotEmpty) {
+        attachmentUrl = giftImageUrl; // If it's a gift, use its URL directly
+      } else if (imageFilePath != null) {
+        // Upload the image file
+        String fileName = imageFilePath.path.split('/').last;
+        Reference storageRef = FirebaseStorage.instance
+            .ref()
+            .child('chat_images/$chatRoomId/$fileName');
+        UploadTask uploadTask = storageRef.putFile(imageFilePath);
+        TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+        attachmentUrl = await taskSnapshot.ref.getDownloadURL(); // Get the image URL
+      } else if (audioFilePath != null) {
+        // Handle audio file upload
+        String fileName = audioFilePath.split('/').last;
+        Reference storageRef = FirebaseStorage.instance
+            .ref()
+            .child('chat_audio/$chatRoomId/$fileName');
+        UploadTask uploadTask = storageRef.putFile(File(audioFilePath));
+        TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+        attachmentUrl = await taskSnapshot.ref.getDownloadURL(); // Get the audio URL
+      }
+
+      // Create the message object
       MessageModel message = MessageModel(
         messageId: messageRef.id,
         createdAt: DateTime.now().toIso8601String(),
         message: textMessage,
         senderID: currentUserId,
         isSeenBy: isSeenBy,
-        attachmentUrl: '',
-        // Set if there's a file
-        audioUrl: '',
+        attachmentUrl: attachmentUrl, // Include the image URL (whether it's a regular image or gift)
+        audioUrl: attachmentUrl.isEmpty ? '' : attachmentUrl, // If it's an audio, use the same URL
         audioDuration: audioDuration ?? '',
         messageType: messageType,
       );
 
+      // Perform Firestore transaction
       await FirebaseFirestore.instance.runTransaction((transaction) async {
         transaction.set(messageRef, message.toMap());
         // Update last message in the chat room
         String lastMessage = textMessage.isNotEmpty
             ? textMessage
             : (imageFilePath != null
-                ? 'Sent a file'
-                : (audioFilePath != null ? 'Sent a voice message' : ''));
+            ? 'Sent an image'
+            : (audioFilePath != null ? 'Sent a voice message' : 'Sent a gift'));
 
         transaction.update(
             FirebaseFirestore.instance.collection('chatRooms').doc(chatRoomId),
@@ -400,63 +427,144 @@ class ChatRepository {
             });
       });
 
-      if (messageType == MessageType.audio && audioFilePath != null) {
-        // Upload the audio file
-
-        File audioFile = File(audioFilePath);
-        String fileName = audioFile.path.split('/').last;
-        Reference storageRef = FirebaseStorage.instance
-            .ref()
-            .child('chat_audio/$chatRoomId/$fileName');
-        UploadTask uploadTask = storageRef.putFile(audioFile);
-        TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
-        String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-        // String fileName = 'audio_${DateTime.now().millisecondsSinceEpoch}.aac';
-        // Reference storageRef = FirebaseStorage.instance
-        //     .ref()
-        //     .child('chat_audio/$chatRoomId/$fileName');
-        //
-        // UploadTask uploadTask = storageRef.putFile(File(audioFilePath));
-        // TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
-        // String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-
-        // Update the message with the audio URL after upload
-        await messageRef.update({
-          'audioUrl': downloadUrl,
-        });
-
-        print('Audio uploaded and message updated successfully.');
-      } else if (messageType == MessageType.image && imageFilePath != null) {
-        // Upload the file
-        String fileName = imageFilePath.path.split('/').last;
-        Reference storageRef = FirebaseStorage.instance
-            .ref()
-            .child('chat_images/$chatRoomId/$fileName');
-        UploadTask uploadTask = storageRef.putFile(imageFilePath);
-        TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
-        String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-        // String fileName = 'file_${DateTime.now().millisecondsSinceEpoch}';
-        // Reference storageRef = FirebaseStorage.instance
-        //     .ref()
-        //     .child('chat_files/$chatRoomId/$fileName');
-        //
-        // UploadTask uploadTask = storageRef.putFile(File(imageFilePath));
-        // TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
-        // String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-
-        // Update the message with the file URL after upload
-        await messageRef.update({
-          'attachmentUrl': downloadUrl,
-        });
-
-        print('File uploaded and message updated successfully.');
-      }
-
       print('Message sent successfully.');
+
     } catch (e) {
       print('Error sending message: $e');
     }
   }
+
+
+  // Future<void> sendMessage({
+  //   required String chatRoomId,
+  //   required String textMessage,
+  //   File? imageFilePath, // Optional file attachment
+  //   String? audioFilePath,
+  //   String? audioDuration,
+  //   required MessageType messageType,
+  //   // Optional audio file
+  // }) async
+  // {
+  //   try {
+  //     User? currentUser = FirebaseAuth.instance.currentUser;
+  //     if (currentUser == null) {
+  //       throw Exception('No current user found.');
+  //     }
+  //     String currentUserId = currentUser.uid;
+  //
+  //     // Fetch participants
+  //     DocumentSnapshot chatRoomSnapshot = await FirebaseFirestore.instance
+  //         .collection('chatRooms')
+  //         .doc(chatRoomId)
+  //         .get();
+  //     List<dynamic> participants = chatRoomSnapshot['participants'];
+  //     List<String> participantIds = participants.map((p) => p['userId'].toString()).toList();
+  //
+  //     Map<String, bool> isSeenBy = {
+  //       for (String id in participantIds) id: false
+  //     };
+  //
+  //     DocumentReference messageRef = FirebaseFirestore.instance
+  //         .collection('chatRooms')
+  //         .doc(chatRoomId)
+  //         .collection('messages')
+  //         .doc(); // Auto-generate message ID
+  //
+  //     // Create the messagep
+  //     print(audioDuration);
+  //     print('{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{');
+  //     MessageModel message = MessageModel(
+  //       messageId: messageRef.id,
+  //       createdAt: DateTime.now().toIso8601String(),
+  //       message: textMessage,
+  //       senderID: currentUserId,
+  //       isSeenBy: isSeenBy,
+  //       attachmentUrl: '',
+  //       // Set if there's a file
+  //       audioUrl: '',
+  //       audioDuration: audioDuration ?? '',
+  //       messageType: messageType,
+  //     );
+  //
+  //     await FirebaseFirestore.instance.runTransaction((transaction) async {
+  //       transaction.set(messageRef, message.toMap());
+  //       // Update last message in the chat room
+  //       String lastMessage = textMessage.isNotEmpty
+  //           ? textMessage
+  //           : (imageFilePath != null
+  //               ? 'Sent a file'
+  //               : (audioFilePath != null ? 'Sent a voice message' : ''));
+  //
+  //       transaction.update(
+  //           FirebaseFirestore.instance.collection('chatRooms').doc(chatRoomId),
+  //           {
+  //             'lastMessage': {
+  //               'message': lastMessage,
+  //               'createdAt': message.createdAt,
+  //               'senderID': currentUserId,
+  //               'messageId': messageRef.id,
+  //               'isSeenBy': isSeenBy,
+  //             },
+  //           });
+  //     });
+  //
+  //     if (messageType == MessageType.audio && audioFilePath != null) {
+  //       // Upload the audio file
+  //
+  //       File audioFile = File(audioFilePath);
+  //       String fileName = audioFile.path.split('/').last;
+  //       Reference storageRef = FirebaseStorage.instance
+  //           .ref()
+  //           .child('chat_audio/$chatRoomId/$fileName');
+  //       UploadTask uploadTask = storageRef.putFile(audioFile);
+  //       TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+  //       String downloadUrl = await taskSnapshot.ref.getDownloadURL();
+  //       // String fileName = 'audio_${DateTime.now().millisecondsSinceEpoch}.aac';
+  //       // Reference storageRef = FirebaseStorage.instance
+  //       //     .ref()
+  //       //     .child('chat_audio/$chatRoomId/$fileName');
+  //       //
+  //       // UploadTask uploadTask = storageRef.putFile(File(audioFilePath));
+  //       // TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+  //       // String downloadUrl = await taskSnapshot.ref.getDownloadURL();
+  //
+  //       // Update the message with the audio URL after upload
+  //       await messageRef.update({
+  //         'audioUrl': downloadUrl,
+  //       });
+  //
+  //       print('Audio uploaded and message updated successfully.');
+  //     } else if (messageType == MessageType.image && imageFilePath != null) {
+  //       // Upload the file
+  //       String fileName = imageFilePath.path.split('/').last;
+  //       Reference storageRef = FirebaseStorage.instance
+  //           .ref()
+  //           .child('chat_images/$chatRoomId/$fileName');
+  //       UploadTask uploadTask = storageRef.putFile(imageFilePath);
+  //       TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+  //       String downloadUrl = await taskSnapshot.ref.getDownloadURL();
+  //       // String fileName = 'file_${DateTime.now().millisecondsSinceEpoch}';
+  //       // Reference storageRef = FirebaseStorage.instance
+  //       //     .ref()
+  //       //     .child('chat_files/$chatRoomId/$fileName');
+  //       //
+  //       // UploadTask uploadTask = storageRef.putFile(File(imageFilePath));
+  //       // TaskSnapshot taskSnapshot = await uploadTask.whenComplete(() => null);
+  //       // String downloadUrl = await taskSnapshot.ref.getDownloadURL();
+  //
+  //       // Update the message with the file URL after upload
+  //       await messageRef.update({
+  //         'attachmentUrl': downloadUrl,
+  //       });
+  //
+  //       print('File uploaded and message updated successfully.');
+  //     }
+  //
+  //     print('Message sent successfully.');
+  //   } catch (e) {
+  //     print('Error sending message: $e');
+  //   }
+  // }
 
   // Future<void> sendMessage(String chatRoomId, String messageText) async {
   //   try {

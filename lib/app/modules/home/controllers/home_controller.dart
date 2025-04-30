@@ -7,6 +7,9 @@ import 'package:ability_amore/app/modules/signUpScreen/views/screen/match_prefer
 import 'package:ability_amore/app/modules/userDetailScreen/views/user_detail_screen_view.dart';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
+import 'package:ability_amore/app/routes/app_pages.dart';
+import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,14 +24,21 @@ class HomeController extends GetxController {
   RxBool isLoading = false.obs;
   RxBool isRefresh = false.obs;
   RxBool isStackFinish = false.obs;
-  final UserRepository _userRepository = UserRepository(); // Initialize UserRepository
+  final UserRepository _userRepository =
+      UserRepository(); // Initialize UserRepository
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
-  RxList<UserModel> usersList = RxList<UserModel>([]); // Observable list of users
+  RxList<UserModel> usersList =
+      RxList<UserModel>([]); // Observable list of users
   List<String> targetedUserForUndo = [];
   GlobalUserController userController = Get.find<GlobalUserController>();
   Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
+  final RxInt remainingLikes = 0.obs;
+  final RxInt totalLikesPerDay = 0.obs;
+  final RxInt totalSuperLikesPerDay = 0.obs;
+  final RxInt remainingSuperLikes = 0.obs;
+  RxBool isReachedMaxLimitOfLike = false.obs;
+  RxBool isReachedMaxLimitOfSuperLike = false.obs;
   @override
   void onInit() async {
     super.onInit();
@@ -39,34 +49,80 @@ class HomeController extends GetxController {
         pageController.jumpToPage(pageController.page!.round());
       }
     });
-    _checkOverlayPermission();
   }
 
+  // var hasOverlayPermission = true.obs;
 
+  // Future<void> _checkOverlayPermission() async {
+  //   bool granted = await CallServiceInitializer.checkOverlayPermission();
+  //   print(granted);
+  //   hasOverlayPermission.value = granted;
+  //   hasOverlayPermission.refresh();
+  // }
+  // void openAppSettingsToGrantPermission() async {
+  //   await CallServiceInitializer.openAppSettingsToGrantPermission().then((value) {
+  //     _checkOverlayPermission(); // Recheck after opening the settings
+  //     print("#################################");
+  //   },);
+  // }
 
-  var hasOverlayPermission = true.obs;
-
-
-  Future<void> _checkOverlayPermission() async {
-    bool granted = await CallServiceInitializer.checkOverlayPermission();
-    print(granted);
-    hasOverlayPermission.value = granted;
-    hasOverlayPermission.refresh();
+  Future<void> refreshUsers() async {
+    isRefresh.value = true;
+    isStackFinish.value = false;
+    try {
+      List<UserModel> fetchedUsers =
+          await _userRepository.getAllUsersWithCompletedProfiles();
+      usersList.assignAll(fetchedUsers); // Update observable user list
+      if (fetchedUsers.isEmpty) {
+        isStackFinish.value = true;
+      }
+      swipeItems.clear();
+      initializeSwipeItems();
+      index.value = 0;
+      isRefresh.value = false;
+    } catch (e) {
+      print("Error fetching all users: $e");
+      isRefresh.value = false;
+    }
   }
-  void openAppSettingsToGrantPermission() async {
-    await CallServiceInitializer.openAppSettingsToGrantPermission().then((value) {
-      _checkOverlayPermission(); // Recheck after opening the settings
-      print("#################################");
-    },);
 
+  Future<void> fetchUserData() async {
+    userData.value = userController.currentUser.value;
+    matchPreferences.value = userController.matchPreferences.value;
+    bindCurrentUser();
   }
-
-
-
 
   void bindCurrentUser() {
     ever(userController.currentUser, (user) {
       userData.value = user;
+      remainingLikes.value = userData.value?.remainingLikes ?? 0;
+      totalLikesPerDay.value = userData.value?.totalLikesPerDay ?? 0;
+      totalSuperLikesPerDay.value = userData.value?.totalSuperLikesPerDay ?? 0;
+      remainingSuperLikes.value = userData.value?.remainingSuperLikes ?? 0;
+
+
+      isReachedMaxLimitOfLike.value = (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum)
+          ? remainingLikes <= 0
+          : false;
+
+      // if (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum) {
+      //   if (remainingLikes <= 0) {
+      //     isReachedMaxLimitOfLike.value = true;
+      //   }
+      //   else{
+      //     isReachedMaxLimitOfLike.value = false;
+      //   }
+      // }else{
+      //   isReachedMaxLimitOfLike.value = false;
+      // }
+      isReachedMaxLimitOfSuperLike.value = remainingSuperLikes <= 0;
+
+      // if (remainingSuperLikes <= 0) {
+      //   isReachedMaxLimitOfSuperLike.value = true;
+      // }else{
+      //   isReachedMaxLimitOfSuperLike.value = false;
+      // }
+
       userData.refresh();
     });
     ever(userController.matchPreferences, (user) {
@@ -74,60 +130,55 @@ class HomeController extends GetxController {
       matchPreferences.refresh();
     });
   }
-
-  Future<void> fetchUserData() async {
-    userData.value = userController.currentUser.value;
-    matchPreferences.value = userController.matchPreferences.value;
-    bindCurrentUser();
-
-  }
-
   void setCanSwitchPage(bool value) {
     isStackFinish.value = value;
     update();
   }
 
-  Future<void> fetchAllUsers() async {
+  Future<void> fetchAllUsers({String? userId}) async {
     isLoading.value = true;
     try {
-      List<UserModel> fetchedUsers =
-          await _userRepository.getAllUsersWithCompletedProfiles();
-      usersList.assignAll(fetchedUsers); // Update observable user list
+
+      List<UserModel> fetchedUsers = await _userRepository.getAllUsersWithCompletedProfiles();
+
+
+        usersList.assignAll(fetchedUsers); // Update observable user list
+
+
+
       if (usersList.isEmpty) {
         isStackFinish.value = true;
       }
-      _initializeSwipeItems();
+      initializeSwipeItems();
       isLoading.value = false;
     } catch (e) {
       print("Error fetching all users: $e");
     }
   }
+
   bool skip = true;
 
   Future updateIsGlobalSearch() async {
     skip = true;
     User? user = await FirebaseAuthService().getCurrentUser();
-    if(matchPreferences.value!.isGlobalSearch){
-   skip =  await  _handleLocationPermission();
+    if (matchPreferences.value!.isGlobalSearch) {
+      skip = await _handleLocationPermission();
     }
 
-   if(skip){
-     print("&&&&&&&&&&&&&&&&&&&&");
-     print(skip);
-     matchPreferences.value = matchPreferences.value!
-         .copyWith(isGlobalSearch: !matchPreferences.value!.isGlobalSearch);
-     // matchPreferences.refresh();
-     try {
-       await _firestore
-           .collection('match_preferences')
-           .doc(user!.uid)
-           .set(matchPreferences.value!.toMap());
-       userController.loadUserMatchPreferences();
-       refreshUsers();
-     } catch (e) {
-       MySnackBar.showToast();
-     }
-   }
+    if (skip) {
+      matchPreferences.value = matchPreferences.value!
+          .copyWith(isGlobalSearch: !matchPreferences.value!.isGlobalSearch);
+      try {
+        await _firestore
+            .collection('match_preferences')
+            .doc(user!.uid)
+            .set(matchPreferences.value!.toMap());
+        userController.loadUserMatchPreferences();
+        refreshUsers();
+      } catch (e) {
+        MySnackBar.showToast();
+      }
+    }
   }
 
   Future<bool> _handleLocationPermission() async {
@@ -159,8 +210,6 @@ class HomeController extends GetxController {
       return false;
     }
 
-
-
     // isGlobalSearchEnabled = false;
     // isPermissionGranted =true;
     return true;
@@ -172,8 +221,8 @@ class HomeController extends GetxController {
       builder: (context) {
         return AlertDialog(
           title: Text('Location Permission Denied'),
-          content: Text(
-              'Please grant location permission to access your location.'),
+          content:
+              Text('Please grant location permission to access your location.'),
           actions: [
             TextButton(
               onPressed: () async {
@@ -194,28 +243,6 @@ class HomeController extends GetxController {
         );
       },
     );
-  }
-
-  Future<void> refreshUsers() async {
-    isRefresh.value = true;
-    isStackFinish.value = false;
-    try {
-      List<UserModel> fetchedUsers =
-          await _userRepository.getAllUsersWithCompletedProfiles();
-      usersList.assignAll(fetchedUsers); // Update observable user list
-
-      if (fetchedUsers.isEmpty) {
-        isStackFinish.value = true;
-      }
-      swipeItems.clear();
-      _initializeSwipeItems();
-      index.value = 0;
-
-      isRefresh.value = false;
-    } catch (e) {
-      print("Error fetching all users: $e");
-      isRefresh.value = false;
-    }
   }
 
   Future likeUser(String userId) async {
@@ -256,8 +283,6 @@ class HomeController extends GetxController {
     }
   }
 
-
-
   var minAgeRange = 24.0.obs;
   var maxAgeRange = 28.0.obs;
   var distanceRange = 10.0.obs;
@@ -275,9 +300,7 @@ class HomeController extends GetxController {
   void getUserMatchPreferences(var controller) async {
     if (matchPreferences != null) {
       String heightString = matchPreferences.value!.heightFormat;
-      print(heightString);
-      if(heightString.isNotEmpty) {
-        print('#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@');
+      if (heightString.isNotEmpty) {
         RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
         var match = regExp.firstMatch(heightString);
         if (match != null) {
@@ -289,11 +312,7 @@ class HomeController extends GetxController {
           print("Invalid input");
           MySnackBar.showToast(message: 'Invalid input');
         }
-      }
-      else{
-        print("###################");
-      }
-
+      } else {}
       // String heightString = matchPreferences.value!.heightFormat;
       // RegExp regExp = RegExp(r'^(\d+)\s*(\w+)$');
       // Match? match = regExp.firstMatch(heightString);
@@ -314,21 +333,22 @@ class HomeController extends GetxController {
       exercise.value = matchPreferences.value!.exercise;
       disability.value = matchPreferences.value!.disability;
       isGlobalSearch = matchPreferences.value!.isGlobalSearch;
-
-      Get.to(MatchPreferencesScreen(controller: controller));
+      Get.to(MatchPreferencesScreen(
+        controller: controller,
+        fromWhere: 'HOME',
+      ));
     } else {
       print('No match preferences found.');
     }
   }
 
-
   void saveToFirestore() async {
     isLoading.value = true;
     try {
       String heightString = '';
-
-      if(height.text.isNotEmpty){
-       heightString = '${height.text} ${heightFormat.value}';}
+      if (height.text.isNotEmpty) {
+        heightString = '${height.text} ${heightFormat.value}';
+      }
       MatchPreferenceModel preferences = MatchPreferenceModel(
           minAgeRange: minAgeRange.value.toString(),
           maxAgeRange: maxAgeRange.value.toString(),
@@ -353,32 +373,27 @@ class HomeController extends GetxController {
         MySnackBar.showError(message: 'Failed to update preferences: $e');
         isLoading.value = false;
       });
-
-
       UserModel updatedUser = userController.currentUser.value!.copyWith(
-        whatAreYouSearchingFor: whatAreYouSearchingFor.value, // Update this field
+        whatAreYouSearchingFor:
+            whatAreYouSearchingFor.value, // Update this field
       );
-
-
-
-      // Update Firestore with the new model data
-      await _firestore.collection('users').doc(updatedUser.uid).update(updatedUser.toMap());
+      await _firestore
+          .collection('users')
+          .doc(updatedUser.uid)
+          .update(updatedUser.toMap());
     } catch (e) {
       MySnackBar.showError(message: 'Failed to update preferences: $e');
       isLoading.value = false;
     }
   }
-
-  void clearData(){
-    smoking.value ='';
-    alcohol.value ='';
+  void clearData() {
+    smoking.value = '';
+    alcohol.value = '';
     exercise.value = '';
     disability.value = '';
     height.clear();
     smoking.refresh();
   }
-
-
   void updateRange(double min, double max) {
     minAgeRange.value = min;
     maxAgeRange.value = max;
@@ -392,10 +407,8 @@ class HomeController extends GetxController {
   var selectedIndex = 0.obs;
   PageController pageController = PageController();
   RxDouble currentPage = 0.0.obs;
-
   List<SwipeItem> swipeItems = [];
   var swipeValue = ''.obs;
-
   void goToFirstPage({String? from, String? userId}) {
     pageController.jumpToPage(0);
     if (from != null && userId != null) {
@@ -410,22 +423,19 @@ class HomeController extends GetxController {
       });
     }
   }
-
   void goToSecondPage() {
     pageController.jumpToPage(1);
   }
-
   List pageSections = [
-    const SwipeCardWidget(),
+    SwipeCardWidget(),
     UserDetailScreenView(
       from: 'fromHome',
     )
   ];
 
-
   void iniliatizePage(UserModel userDetail) {
     pageSections = [
-      const SwipeCardWidget(),
+      SwipeCardWidget(),
       UserDetailScreenView(
         from: 'fromHome',
         userData: userDetail,
@@ -433,46 +443,54 @@ class HomeController extends GetxController {
     ];
   }
 
-  // void nextCard() {
-  //   index.value++;
-  // }
-
   @override
   void onClose() {
     pageController?.dispose();
     super.onClose();
   }
-
-  // final List<String> images = [
-  //   'assets/images/user_image.png',
-  //   'assets/images/a.png',
-  //   'assets/images/b.png',
-  //   'assets/images/c.png',
-  //   'assets/dummyImages/Frame 48095569.png',
-  //   'assets/images/user_image.png',
-  //   'assets/images/a.png',
-  //   'assets/images/b.png',
-  //   'assets/images/c.png',
-  //   'assets/dummyImages/Frame 48095569.png','assets/images/user_image.png',
-  //   'assets/images/a.png',
-  //   'assets/images/b.png',
-  //   'assets/images/c.png',
-  //   'assets/dummyImages/Frame 48095569.png'
-  // ];
-  // List.generate(28, (_) => );
   late MatchEngine matchEngine;
-
-  void _initializeSwipeItems() {
+  void initializeSwipeItems() {
+    if (usersList.isEmpty) {
+      // showNoMoreUsersMessage();
+      return;
+    }
     for (int i = 0; i < usersList.length; i++) {
+      // refresh when user buy subscription or when plan changes
       swipeItems.add(SwipeItem(
         content: usersList[i],
         likeAction: () {
+          // For non-platinum users
+          if (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum) {
+            remainingLikes.value--; // First, reduce the like count
+            if (remainingLikes.value <= 0) {
+              remainingLikes.value = 0; // prevent it from going negative
+              isReachedMaxLimitOfLike.value = true;
+              _userRepository.updateRemainingLikes(remainingLikes.value);
+              return;
+            }
+            _userRepository.updateRemainingLikes(remainingLikes.value);
+          }
+
+          // Proceed with the like action for all plans
           showHearts();
           swipeValue.value = 'Like';
           swipeValue.value = '';
           UserRepository().likeUser(usersList[i].uid);
           targetedUserForUndo.add(usersList[i].uid);
         },
+
+        // likeAction: () {
+        //     showHearts();
+        //     swipeValue.value = 'Like';
+        //     swipeValue.value = '';
+        //     UserRepository().likeUser(usersList[i].uid);
+        //     targetedUserForUndo.add(usersList[i].uid);
+        //     remainingLikes.value--; // Increment the like co
+        //     _userRepository.updateRemainingLikes(remainingLikes.value);
+        //     if (remainingLikes <= 0) {
+        //       isReachedMaxLimitOfLike.value = true;
+        //     }
+        // },
         nopeAction: () {
           swipeValue.value = 'Dislike';
           swipeValue.value = '';
@@ -480,14 +498,65 @@ class HomeController extends GetxController {
           targetedUserForUndo.add(usersList[i].uid);
         },
         superlikeAction: () {
+          targetedUserForUndo.add(usersList[i].uid);
+          if (remainingSuperLikes <= 0) {
+            showSuperLikeLimitSheet();
+            UserRepository()
+                .undoActionWithoutTracking(targetedUserForUndo.last)
+                .then((value) {
+              targetedUserForUndo.removeLast();
+              matchEngine.rewindMatch();
+              userData.refresh();
+            });
+            return;
+          }
           showStars();
           swipeValue.value = 'Super Like';
           swipeValue.value = '';
           UserRepository().superLikeUser(usersList[i].uid);
-          targetedUserForUndo.add(usersList[i].uid);
+          remainingSuperLikes.value--; // Increment the like counter
+          _userRepository.updateRemainingSuperLikes(remainingSuperLikes.value);
         },
 
+        // onSlideUpdate: (SlideRegion? region) async {
+        //
+
+        //   if (region == SlideRegion.inSuperLikeRegion) {
+        //     if (remainingSuperLikes > 0) {
+        //       print("*******************************");
+        //       showStars();
+        //       swipeValue.value = 'Super Like';
+        //       swipeValue.value = '';
+        //     } else {
+        //
+        //       print("!!!!!!!!!!!!!!!!!!");
+        //       UserRepository()
+        //           .undoActionWithoutTracking(
+        //           targetedUserForUndo.last)
+        //           .then((value) {
+        //         targetedUserForUndo.removeLast();
+        //         matchEngine.rewindMatch();
+        //       });
+        //
+        //     }
+        //   } else if (region == SlideRegion.inLikeRegion) {
+        //     swipeValue.value = 'Like';
+        //     showHearts();
+        //   } else if (region == SlideRegion.inNopeRegion) {
+        //     swipeValue.value = 'Dislike';
+        //   } else if (region == null) {
+        //     swipeValue.value = '';
+        //   }
+        // }
+
         onSlideUpdate: (SlideRegion? region) async {
+          print("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+          if (region != null) {
+            print("Slide region: $region");
+          } else {
+            print("Swipe not in any region yet");
+          }
+          print(region);
           if (region == SlideRegion.inSuperLikeRegion) {
             showStars();
             swipeValue.value = 'Super Like';
@@ -503,9 +572,182 @@ class HomeController extends GetxController {
         },
       ));
     }
+
     matchEngine = MatchEngine(swipeItems: swipeItems);
   }
 
+  void showSuperLikeLimitSheet() {
+    showModalBottomSheet(
+      context: Get.context!,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      backgroundColor: Colors.white,
+      builder: (context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+
+        return Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.05,
+            vertical: screenHeight * 0.03,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.star,
+                color: Colors.amber,
+                size: screenWidth * 0.1, // adaptive icon size
+              ),
+              SizedBox(height: screenHeight * 0.015),
+              MySubHeadingText(
+                text: 'Superlike to Stand Out!',
+                fontSize: screenWidth * 0.05,
+                color: Colors.black,
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              MySubHeadingText(
+                text:
+                    'Send a Superlike and show them you’re really interested.\nIt’s the best way to get noticed instantly.',
+                fontSize: screenWidth * 0.03,
+                color: Colors.black,
+              ),
+              SizedBox(height: screenHeight * 0.03),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  CustomButton(
+                    text: "Maybe Later",
+                    onPressed: () {
+                      Get.back();
+                    },
+                    transparent: true,
+                  ),
+                  CustomButton(
+                      text: "Upgrade Plan",
+                      onPressed: () {
+                        Get.back();
+                        Get.toNamed(
+                          Routes.SUBSCRIPTION_SCREEN,
+                        );
+                      }),
+                  // Expanded(
+                  //   child: OutlinedButton(
+                  //     onPressed: () => Navigator.pop(context),
+                  //     style: OutlinedButton.styleFrom(
+                  //       shape: RoundedRectangleBorder(
+                  //         borderRadius:
+                  //             BorderRadius.circular(screenWidth * 0.1),
+                  //       ),
+                  //       side: const BorderSide(color: Colors.pink),
+                  //     ),
+                  //     child: Text(
+                  //       "Maybe Later",
+                  //       style: TextStyle(
+                  //         color: Colors.pink,
+                  //         fontSize: screenWidth * 0.04,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // SizedBox(width: screenWidth * 0.03),
+                  // Expanded(
+                  //   child: ElevatedButton(
+                  //     onPressed: () {
+                  //       Navigator.pop(context);
+                  //       Get.toNamed('/subscription');
+                  //     },
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: Colors.pink,
+                  //       shape: RoundedRectangleBorder(
+                  //         borderRadius:
+                  //             BorderRadius.circular(screenWidth * 0.1),
+                  //       ),
+                  //     ),
+                  //     child: Text(
+                  //       "Explore Plan",
+                  //       style: TextStyle(
+                  //         fontSize: screenWidth * 0.04,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void showMaxLikesMessage() {
+    // Show a dialog indicating that the user has reached the max likes
+
+    MySnackBar.showToast(
+        message: "You've reached the maximum number of likes allowed.");
+
+    // showDialog(
+    //   context: context,
+    //   builder: (context) => AlertDialog(
+    //     title: Text("Like Limit Reached"),
+    //     content: Text("You've reached the maximum number of likes allowed."),
+    //     actions: <Widget>[
+    //       TextButton(
+    //         child: Text('OK'),
+    //         onPressed: () {
+    //           Navigator.of(context).pop();
+    //         },
+    //       ),
+    //     ],
+    //   ),
+    // );
+  }
+
+  // void _initializeSwipeItems() {
+  //   for (int i = 0; i < usersList.length; i++) {
+  //     swipeItems.add(SwipeItem(
+  //       content: usersList[i],
+  //       likeAction: () {
+  //         showHearts();
+  //         swipeValue.value = 'Like';
+  //         swipeValue.value = '';
+  //         UserRepository().likeUser(usersList[i].uid);
+  //         targetedUserForUndo.add(usersList[i].uid);
+  //       },
+  //       nopeAction: () {
+  //         swipeValue.value = 'Dislike';
+  //         swipeValue.value = '';
+  //         UserRepository().dislikeUser(usersList[i].uid);
+  //         targetedUserForUndo.add(usersList[i].uid);
+  //       },
+  //       superlikeAction: () {
+  //         showStars();
+  //         swipeValue.value = 'Super Like';
+  //         swipeValue.value = '';
+  //         UserRepository().superLikeUser(usersList[i].uid);
+  //         targetedUserForUndo.add(usersList[i].uid);
+  //       },
+  //       onSlideUpdate: (SlideRegion? region) async {
+  //         if (region == SlideRegion.inSuperLikeRegion) {
+  //           showStars();
+  //           swipeValue.value = 'Super Like';
+  //           swipeValue.value = '';
+  //         } else if (region == SlideRegion.inLikeRegion) {
+  //           swipeValue.value = 'Like';
+  //           showHearts();
+  //         } else if (region == SlideRegion.inNopeRegion) {
+  //           swipeValue.value = 'Dislike';
+  //         } else if (region == null) {
+  //           swipeValue.value = '';
+  //         }
+  //       },
+  //     ));
+  //   }
+  //   matchEngine = MatchEngine(swipeItems: swipeItems);
+  // }
   var showingStars = false.obs;
   var showingHearts = false.obs;
 
@@ -538,3 +780,23 @@ class HomeController extends GetxController {
 //   // Handle errors if needed
 //   print("Error fetching user data: $e");
 // }
+// final List<String> images = [
+//   'assets/images/user_image.png',
+//   'assets/images/a.png',
+//   'assets/images/b.png',
+//   'assets/images/c.png',
+//   'assets/dummyImages/Frame 48095569.png',
+//   'assets/images/user_image.png',
+//   'assets/images/a.png',
+//   'assets/images/b.png',
+//   'assets/images/c.png',
+//   'assets/dummyImages/Frame 48095569.png','assets/images/user_image.png',
+//   'assets/images/a.png',
+//   'assets/images/b.png',
+//   'assets/images/c.png',
+//   'assets/dummyImages/Frame 48095569.png'
+// ];
+// List.generate(28, (_) => );
+// Variable to track number of likes
+// int superLikeSwipeUpCount = 0;
+// int maxFreeSwipeUps = 2;

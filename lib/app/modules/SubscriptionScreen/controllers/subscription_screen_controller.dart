@@ -1,23 +1,127 @@
+import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
+import 'package:ability_amore/app/modules/home/controllers/home_controller.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 class SubscriptionScreenController extends GetxController {
-  //TODO: Implement SubscriptionScreenController
+  Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
+  GlobalUserController userController = Get.find<GlobalUserController>();
 
-  final count = 0.obs;
   @override
-  void onInit() {
+  onInit() {
     super.onInit();
+    fetchUserData();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
+  Future<void> fetchUserData() async {
+    userData.value = userController.currentUser.value;
+    bindCurrentUser();
   }
 
-  @override
-  void onClose() {
-    super.onClose();
+  void bindCurrentUser() {
+    ever(userController.currentUser, (user) {
+      userData.value = user;
+
+      userData.refresh();
+    });
   }
 
-  void increment() => count.value++;
+  Future<void> updateUserSubscription({
+    required SubscriptionPlan plan, // Enum for "basic", "gold", or "platinum"
+  }) async
+  {
+    // Get the current user's ID
+    final userId = userData.value?.uid;
+
+    try {
+      final now = DateTime.now();
+      final startDate = now;
+      final endDate = startDate.add(Duration(days: 30)); // 30 days from now
+
+      int totalLikesPerDay = 0;
+      int totalSuperLikesPerDay = 0;
+
+      // Assign likes and super likes per plan
+      switch (plan) {
+        case SubscriptionPlan.Basic:
+          totalLikesPerDay = 2;
+          totalSuperLikesPerDay = 0;
+          break;
+        case SubscriptionPlan.Gold:
+          totalLikesPerDay = 3;
+          totalSuperLikesPerDay = 0;
+          break;
+        case SubscriptionPlan.Platinum:
+          totalLikesPerDay = 1000000; // Use a large number for unlimited likes
+          totalSuperLikesPerDay = 5; // Adjust as per your plan for platinum
+          boostUserProfile();
+          break;
+      }
+
+      // Create a reference to the user's Firestore document
+      final userRef =
+          FirebaseFirestore.instance.collection('users').doc(userId);
+
+      // Update the user's subscription details
+      await userRef.update({
+        'subscriptionPlan': plan.name,
+        // Store the plan as a string
+        'subscriptionStartDate': startDate.toIso8601String(),
+        'subscriptionEndDate': endDate.toIso8601String(),
+        'isSubscriptionActive': true,
+        'totalLikesPerDay': totalLikesPerDay,
+        'totalSuperLikesPerDay': totalSuperLikesPerDay,
+        'remainingLikes': totalLikesPerDay,
+        // Reset remaining likes to max
+        'remainingSuperLikes': totalSuperLikesPerDay,
+        // Reset remaining super likes to max
+      });
+
+      Get.find<GlobalUserController>().loadCurrentUser();
+      Get.find<HomeController>().initializeSwipeItems();
+
+      print("✅ Subscription updated successfully!");
+    } catch (e) {
+      print("❌ Error updating subscription: $e");
+    }
+  }
+
+  Future<void> boostUserProfile() async {
+    final firestore = FirebaseFirestore.instance;
+    final auth = FirebaseAuth.instance;
+
+    // Get the current user's ID
+    final userId = userData.value?.uid;
+
+    if (userId == null) {
+      throw Exception("No user is logged in");
+    }
+
+    // Check if the user is already boosted
+    final boostedDoc =
+        await firestore.collection('boosted_profiles').doc(userId).get();
+
+    if (boostedDoc.exists) {
+      // User is already boosted, don't allow boosting again
+      print("Profile is already boosted.");
+      return;
+    }
+
+    // Add to boosted_profiles collection with purchase timestamp
+    final purchaseTimestamp = DateTime.now();
+
+    await firestore.collection('boosted_profiles').doc(userId).set({
+      'userId': userId,
+      'purchaseTimestamp': purchaseTimestamp, // Add the timestamp
+    });
+
+    // Update isProfileBoost in users collection
+    await firestore.collection('users').doc(userId).update({
+      'isProfileBoost': true,
+    });
+
+    print("Profile boosted successfully.");
+  }
 }

@@ -11,10 +11,11 @@ import 'package:get/get.dart';
 class UplodePhotoScreenView extends GetView<SignUpScreenController> {
   UplodePhotoScreenView({super.key});
 
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   @override
   Widget build(BuildContext context) {
+    controller.printAllData();
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Stack(
@@ -158,7 +159,7 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
             child: Image.file(
               File(controller.imageList[index].value!.path),
               // width: width * 0.25,
-              fit: BoxFit.fill,
+              fit: BoxFit.cover,
               height: height * 0.2,
               width: width * 0.3,
             ),

@@ -7,12 +7,12 @@ import 'package:get/get.dart';
 
 class PersonalityTagsScreenView extends GetView<SignUpScreenController> {
   @override
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   PersonalityTagsScreenView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    controller.printAllData();
     return HobbiesTagsWidget(
       hobbies: controller.hobbiesList,
       selectedHobbies: controller.selectedHobbies,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ability_amore/app/commanModels/gift_model.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
@@ -19,14 +20,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
 import 'package:http/http.dart' as http;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:zego_express_engine/zego_express_engine.dart';
-import 'package:zego_uikit/zego_uikit.dart';
 
 
 class ChateDetailScreenController extends GetxController {
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
   var userName = ''.obs;
-  RxList<MessageModel> messages = <MessageModel>[].obs; // For storing and updating messages
+  RxList<MessageModel> messages =
+      <MessageModel>[].obs; // For storing and updating messages
   var selectedImage = Rxn<File>(); // Use Rxn for nullable reactive
   var isUploading = false.obs; // Observing upload status
   final ChatRepository chatRepository = ChatRepository();
@@ -52,20 +52,22 @@ class ChateDetailScreenController extends GetxController {
   Rx<UserModel?> userData = Rx<UserModel?>(null);
   RxBool isImageUploading = false.obs;
 
-
-
   Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
   RxBool initializeData = true.obs;
   RxBool isBlocked = false.obs;
   RxBool isBlockedByOppositeUser = false.obs;
   var isListening = false.obs;
   final stt.SpeechToText _speech = stt.SpeechToText();
-
+  RxList<GiftModel> giftsList = <GiftModel>[].obs;
 
   @override
   void onInit() async {
     initializeData.value = true;
     super.onInit();
+    giftsList.value = await UserRepository().fetchGiftsFromFirestore();
+
+    print(giftsList);
+    print("#####################");
     var arguments = Get.arguments;
     fetchUserData();
     if (arguments != null && arguments is Map) {
@@ -96,12 +98,6 @@ class ChateDetailScreenController extends GetxController {
     // _listenForIncomingCalls();
     initializeData.value = false;
   }
-
-
-
-
-
-
 
   void bindCurrentUser() {
     ever(userController.currentUser, (user) {
@@ -320,6 +316,17 @@ class ChateDetailScreenController extends GetxController {
     } catch (e) {
       print('Error uploading image: $e');
     }
+  }
+
+  void sendGift(String chatRoomId, String giftUrl) async {
+    Get.back();
+    Get.back();
+    await ChatRepository().sendMessage(
+      chatRoomId: chatRoomId,
+      textMessage: '',
+      messageType: MessageType.image, // Use "image" or "gift"
+      giftImageUrl: giftUrl, // Use the image URL of the selected gift
+    );
   }
 
   Future<void> fetchCurrentUser() async {

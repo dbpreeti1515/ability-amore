@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 class LoginWithEmailScreenController extends GetxController {
   var isLoading = false.obs;
-  final formKey = GlobalKey<FormState>();
 
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();

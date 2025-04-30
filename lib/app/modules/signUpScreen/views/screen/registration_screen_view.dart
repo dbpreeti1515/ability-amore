@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
+import 'package:ability_amore/app/modules/signUpScreen/views/screen/introvideoScreen.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/uplode_photo_screen_view.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -14,13 +15,20 @@ import '../../../../utils/constants/list.dart';
 class RegistrationScreenView extends GetView<SignUpScreenController> {
   RegistrationScreenView({super.key});
 
-  SignUpScreenController controller = Get.put(SignUpScreenController());
   final formKey = GlobalKey<FormState>();
+
+
+
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.sizeOf(context).height;
-    var width = MediaQuery.sizeOf(context).width;
+    controller.printAllData();
+    var height = MediaQuery
+        .sizeOf(context)
+        .height;
+    var width = MediaQuery
+        .sizeOf(context)
+        .width;
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -52,7 +60,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                           SizedBox(height: height * 0.02),
                           const MySubHeadingText(
                             text:
-                                "Complete your basic details to enhance your profile ",
+                            "Complete your basic details to enhance your profile ",
                             color: Colors.black,
                             fontWeight: FontWeight.w500,
                           ),
@@ -66,7 +74,8 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                       controller: controller.nameController,
                     ),
                     SizedBox(height: height * 0.02),
-                    Obx(() => CustomDatePicker(
+                    Obx(() =>
+                        CustomDatePicker(
                           hintText: controller.selectedDob.value.isNotEmpty
                               ? controller.selectedDob.value
                               : 'Birthday',
@@ -95,17 +104,18 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                         controller.selectPronouns = value;
                       },
                     ),
-                    // SizedBox(height: height * 0.02),
-                    // Obx(() => CurrentLocationPicker(
-                    //       hintText: controller.selectLocation.value.isNotEmpty
-                    //           ? controller.selectLocation.value
-                    //           : 'Location',
-                    //       onAddressChanged: (address) {
-                    //         controller.selectLocation.value = address;
-                    //       },
-                    //       iconSize: width *
-                    //           0.05, // Adjust icon size based on your design
-                    //     )),
+                    SizedBox(height: height * 0.02),
+                    Obx(() =>
+                        CurrentLocationPicker(
+                          hintText: controller.selectLocation.value.isNotEmpty
+                              ? controller.selectLocation.value
+                              : 'Location',
+                          onAddressChanged: (address) {
+                            controller.selectLocation.value = address;
+                          },
+                          iconSize: width *
+                              0.05, // Adjust icon size based on your design
+                        )),
                     SizedBox(height: height * 0.02),
                     CustomeDropDownWidget(
                       hint: 'Religion',
@@ -122,9 +132,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                           if (controller.selectedDob.isNotEmpty) {
                             if (controller.selectedGender.isNotEmpty) {
                               if (controller.selectPronouns.isNotEmpty) {
-
-
-
+                                if (controller.selectLocation.isNotEmpty) {
                                   if (controller.selectReligion.isNotEmpty) {
                                     print(controller.selectedGender);
                                     print(controller.selectPronouns);
@@ -132,16 +140,19 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                                     print(controller.selectReligion);
                                     print(controller.selectedDob);
                                     print(controller.nameController.text);
-                                    Get.to(UplodePhotoScreenView());
+
+                                    // Get.to(UplodePhotoScreenView());
+                                    Get.to(SimpleVideoPlayer());
                                   } else {
                                     MySnackBar.showToast(
                                         message: "Please select your Religion");
                                   }
+                                }
 
-                                // else {
-                                //   MySnackBar.showToast(
-                                //       message: "Please select your Location");
-                                // }
+                                else {
+                                  MySnackBar.showToast(
+                                      message: "Please select your Location");
+                                }
                               } else {
                                 MySnackBar.showToast(
                                     message: "Please select your Pronouns");

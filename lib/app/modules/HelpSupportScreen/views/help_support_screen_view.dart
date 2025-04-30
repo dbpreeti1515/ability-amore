@@ -182,7 +182,6 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
       ),
     );
   }
-
   void _showCommentInputBottomSheet(BuildContext context) {
     showModalBottomSheet(
       backgroundColor: AppColor.chatScreenBlue,
@@ -206,7 +205,6 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
       },
     );
   }
-
   // Comment input widget
   Widget _buildCommentInput() {
     return Padding(
@@ -238,42 +236,34 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
       ),
     );
   }
-
   // Function to handle sending the message
   Future<void> _sendMessageToContact() async {
     String message = controller.supportChatController.text.trim();
-
     if (message.isNotEmpty) {
       try {
         // Fetch the current user ID from the controller (assuming it’s available)
         String userId = controller.userController.currentUser.value?.uid ?? '';
-
         // Reference to the Firestore collection
         CollectionReference supportMessages =
             FirebaseFirestore.instance.collection('supportMessages');
-
         // Save the message with user ID and timestamp
         await supportMessages.add({
           'userId': userId,
           'message': message,
           'timestamp': FieldValue.serverTimestamp(),
         });
-
         // Clear the text field after sending
         controller.supportChatController.clear();
-
         // Close the bottom sheet and show a success message
         Get.back();
         MySnackBar.showSuccess(
             message: 'Your message has been sent successfully.');
         // Get.snackbar('Message Sent', 'Your message has been sent successfully.', snackPosition: SnackPosition.BOTTOM);
       } catch (error) {
-        // Show an error message if the send fails
         Get.snackbar('Error', 'Failed to send the message. Please try again.',
             snackPosition: SnackPosition.BOTTOM);
       }
     } else {
-      // Notify user if the input field is empty
       Get.snackbar('Error', 'Please enter a message before sending.',
           snackPosition: SnackPosition.BOTTOM);
     }

@@ -1,6 +1,6 @@
-
-
 import 'package:ability_amore/app/data/services/pushNotification.dart';
+import 'package:ability_amore/app/data/services/userPrefrences.dart';
+import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import 'app/routes/app_pages.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 // @pragma('vm:entry-point')
 // Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -28,8 +29,6 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 //     // await notificationServices.showNotification(message.data,from: 'back');
 //   }
 // }
-
-
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -41,27 +40,35 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     // context.push(AppRoutes.NOTIFICATION_SCREEN);
   }
 }
+
 Future<void> initializeSharedPreferences() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  // Use prefs as needed
 }
+
 FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-final ValueNotifier<double> globalTextScaleFactor = ValueNotifier(1.0); // Global textScaleFactor
+final ValueNotifier<double> globalTextScaleFactor =
+    ValueNotifier(1.0); // Global textScaleFactor
+Future<void> loadTextScaleFactor() async {
+  double? savedValue = await UserPreferenceStorage.getTextScaleFactor();
+  if (savedValue != null) {
+    globalTextScaleFactor.value = savedValue;
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   await initializeSharedPreferences();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
   final notificationService = NotificationService();
   notificationService.initialize();
   notificationService.getToken();
-
+  loadTextScaleFactor();
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]).then((_) {
+    Get.put(SignUpScreenController());
     runApp(
       ValueListenableBuilder<double>(
         valueListenable: globalTextScaleFactor,
@@ -77,9 +84,9 @@ void main() async {
             initialRoute: AppPages.INITIAL,
             getPages: AppPages.routes,
             builder: (context, child) {
-              // Override textScaleFactor globally
               return MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaleFactor: scaleFactor),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaleFactor: scaleFactor),
                 child: child!,
               );
             },
@@ -87,9 +94,8 @@ void main() async {
         },
       ),
     );
-
     // Delay the initialization of Zego to avoid conflicts
-    Future.delayed(Duration(milliseconds: 500), () {
+    Future.delayed(const Duration(milliseconds: 500), () {
       ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
       ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
         [ZegoUIKitSignalingPlugin()],
@@ -165,7 +171,6 @@ void main() async {
 //     );
 //   });
 // }
-
 
 //
 // final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

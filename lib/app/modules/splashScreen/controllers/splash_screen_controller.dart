@@ -40,7 +40,7 @@ class SplashScreenController extends GetxController {
               // If profile is complete, navigate to the main app
               // await userController.loadCurrentUser();
               updateFcmToken(user!.uid);
-              CallServiceInitializer.initialize(
+            await  CallServiceInitializer.initialize(
                   user.uid, user.displayName ?? "Gust");
 
               // await initializeCallInvitationService(

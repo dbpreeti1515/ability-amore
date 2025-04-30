@@ -9,6 +9,7 @@ import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/cupertino.dart';
@@ -26,6 +27,47 @@ class SignUpScreenController extends GetxController {
   RxBool isLoading = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
+
+  void printAllData() {
+    print("========= SIGN UP CONTROLLER DATA =========");
+    print("Email: ${emailController.text}");
+    print("Phone: ${phoneController.text}");
+    print("Password: ${passwordController.text}");
+    print("Complete Phone: $completePhoneNumber");
+    print("Is Profile Complete: $isProfileComplete");
+
+    print("Name: ${nameController.text}");
+    print("DOB: ${selectedDob.value}");
+    print("Gender: $selectedGender");
+    print("Pronouns: $selectPronouns");
+    print("Location: ${selectLocation.value}");
+    print("Religion: $selectReligion");
+
+    print("Who Are You: ${whoAreYouController.text}");
+    print("Height: ${heightController.text} ${heightType.value}");
+    print("Do you Smoke: $doYouSmoke");
+    print("Do you Drink Alcohol: $doYouDrinkAlcohol");
+    print("Do you Exercise: $doYouExercise");
+    print("Disability Type: $yourDisabilityType");
+    print("Describe Disability: ${describeDisabilityController.text}");
+
+    print("Min Age Range: ${minAgeRange.value}");
+    print("Max Age Range: ${maxAgeRange.value}");
+    print("Distance Range: ${distanceRange.value}");
+
+    print("Height Format: ${heightFormat.value}");
+    print("Smoking: ${smoking.value}");
+    print("Alcohol: ${alcohol.value}");
+    print("Exercise: ${exercise.value}");
+    print("Disability: ${disability.value}");
+
+    print("Whom to Connect With: ${whomToConnectWidth.value}");
+    print("What are you searching for: ${whatAreYouSearchingFor.value}");
+
+    print("Photos: $photoUrls");
+    print("Video URL: ${videoUrl.value}");
+    print("==========================================");
+  }
 
   Future<void> registerUser() {
     String phoneNumber = completePhoneNumber.trim();
@@ -71,40 +113,6 @@ class SignUpScreenController extends GetxController {
 
   TextEditingController whoAreYouController = TextEditingController();
 
-  // RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
-  // RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
-
-  // Future<void> fetchHobbies() async {
-  //   try {
-  //     QuerySnapshot<Map<String, dynamic>> snapshot =
-  //         await FirebaseFirestore.instance.collection('hobbies').get();
-  //     hobbies.clear();
-  //     for (var doc in snapshot.docs) {
-  //       if (doc.data().containsKey('Hobbies') &&
-  //           doc.data()['Hobbies'] is List) {
-  //         List<dynamic> hobbiesArray = doc.data()['Hobbies'];
-  //
-  //         for (var hobby in hobbiesArray) {
-  //           if (hobby is Map<String, dynamic>) {
-  //             hobbies.add({
-  //               'id': doc.id,
-  //               'HobbiesName': hobby['HobbiesName'] ?? '',
-  //               'url': hobby['url'] ?? '',
-  //             });
-  //           }
-  //         }
-  //       }
-  //     }
-  //     hobbies.forEach((hobby) {
-  //       print('Hobby Name: ${hobby['HobbiesName']}');
-  //       print('Icon Link: ${hobby['url']}');
-  //     });
-  //
-  //     print('Hobbies length: ${hobbies.length}');
-  //   } catch (e) {
-  //     print('Error fetching hobbies data: $e');
-  //   }
-  // }
   TextEditingController heightController = TextEditingController();
   var heightType = 'cm'.obs;
   String doYouSmoke = '';
@@ -119,10 +127,12 @@ class SignUpScreenController extends GetxController {
   var minAgeIndex = 0.0.obs;
   var maxAgeIndex = 3.0.obs;
 
-  // void updateRange(double min, double max) {
-  //   minAgeIndex.value = min;
-  //   maxAgeIndex.value = max;
-  // }
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    Get.delete<SignUpScreenController>();
+  }
 
   void clearData() {
     smoking.value = '';
@@ -146,11 +156,6 @@ class SignUpScreenController extends GetxController {
   var alcohol = ''.obs;
   var exercise = ''.obs;
   var disability = ''.obs;
-
-  // void updateAgeRange(double minAge, double maxAge) {
-  //   minAgeRange.value = minAge;
-  //   maxAgeRange.value = maxAge;
-  // }
 
   void updateDistanceRange(double value) {
     distanceRange.value = value;
@@ -218,6 +223,7 @@ class SignUpScreenController extends GetxController {
   //
   //   return photoUrls;
   // }
+  Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
 
   Future<void> saveToFirestore() async {
     String? deviceToken = await NotificationService().getToken();
@@ -225,6 +231,10 @@ class SignUpScreenController extends GetxController {
         "________________________________________________________________________");
     print(deviceToken);
     isLoading.value = true;
+    String prefCompleteHeight = '';
+    if (height.text.isNotEmpty) {
+      prefCompleteHeight = '${height.text.trim()} ${heightFormat.value}';
+    }
     try {
       User? user = FirebaseAuth.instance.currentUser;
       if (user != null) {
@@ -235,8 +245,7 @@ class SignUpScreenController extends GetxController {
             gender: whomToConnectWidth.value,
             searchingFor: whatAreYouSearchingFor.value,
             // Example input
-            heightFormat:
-                '${heightController.text.trim()} ${heightFormat.value}',
+            heightFormat: prefCompleteHeight,
             smoking: smoking.value,
             alcohol: alcohol.value,
             exercise: exercise.value,
@@ -254,8 +263,28 @@ class SignUpScreenController extends GetxController {
                 ? existingUserData['email'] as String
                 : emailController.text.trim();
 
-        print("######################################");
+        print(
+            "######################################_________________________________________________________");
         print(email);
+        print(nameController.text.trim());
+        print(phoneController.text.trim());
+        print(selectedDob.value);
+        print(selectedGender);
+        print(selectPronouns);
+        print(selectLocation.value);
+        print(selectReligion);
+        print(whoAreYouController.text.trim());
+        print(selectedHobbies.value);
+        print(heightController.text.trim());
+        print(heightType.value);
+        print(doYouSmoke);
+        print(doYouDrinkAlcohol);
+        print(doYouExercise);
+        print(yourDisabilityType);
+        print(describeDisabilityController.text.trim());
+        print(photoUrls);
+        print(isProfileComplete);
+        print(whatAreYouSearchingFor.value);
         UserModel userModel = UserModel(
             uid: user.uid,
             email: email,
@@ -278,12 +307,14 @@ class SignUpScreenController extends GetxController {
             profileComplete: isProfileComplete,
             whatAreYouSearchingFor: whatAreYouSearchingFor.value,
             whomToConnectWidth: whomToConnectWidth.value,
+            introVideoUrl: videoUrl.value,
             messageNotification: true,
             newMatchNotification: true,
             pushNotification: true,
             profileVerification: false,
             profileVisibility: true,
             isOnCall: false,
+            isProfileBoosted: false,
             fcmToken: deviceToken ?? '',
             disLikedUsers: [],
             likedBy: [],
@@ -293,7 +324,17 @@ class SignUpScreenController extends GetxController {
             chatRoomsIdList: [],
             matchedUserList: [],
             blockedUsers: [],
-            newConnectionList: []);
+            newConnectionList: [],
+            //Subscription
+            isSubscriptionActive: false,
+            profileVisitCount: 0,
+            subscriptionStartDate: '',
+            subscriptionEndDate: '',
+            subscriptionPlan: SubscriptionPlan.Basic,
+            remainingLikes: 3,
+            remainingSuperLikes: 0,
+            totalLikesPerDay: 3,
+            totalSuperLikesPerDay: 0);
         await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -303,14 +344,13 @@ class SignUpScreenController extends GetxController {
             .doc(user.uid)
             .set(matchPreference.toMap()); // Save user data
         print('User information saved successfully!');
+        userData.value = userModel;
         isLoading.value = false;
         if (isProfileComplete) {
           // initializeCallInvitationService(user.uid, user.displayName!);
 
-
-
-
-          CallServiceInitializer.initialize(user.uid, nameController.text.trim());
+          CallServiceInitializer.initialize(
+              user.uid, nameController.text.trim());
           Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           MySnackBar.showSuccess(
               message: 'User information saved successfully!');
@@ -371,6 +411,7 @@ class SignUpScreenController extends GetxController {
       print("Image picker is already active.");
       return; // Exit if already picking images
     }
+
     try {
       _isImagePickerActive = true; // Set the flag to true
       // Count how many images have already been selected (i.e., are not null)
@@ -408,54 +449,53 @@ class SignUpScreenController extends GetxController {
     }
   }
 
-  // Future<void> pickMultipleImages() async {
-  //   // Check if image picker is already active
-  //   if (_isImagePickerActive) {
-  //     print("Image picker is already active.");
-  //     return; // Exit if already picking images
-  //   }
-  //
-  //   try {
-  //     _isImagePickerActive = true; // Set the flag to true
-  //
-  //     // Count how many images have already been selected (i.e., are not null)
-  //     int selectedImagesCount = imageList.where((element) => element.value != null).length;
-  //
-  //     // Calculate how many more images can be selected
-  //     int remainingSlots = 6 - selectedImagesCount;
-  //
-  //     if (remainingSlots <= 0) {
-  //       print("You can only select a maximum of 6 images.");
-  //       MySnackBar.showToast(message: "You can only select a maximum of 6 images");
-  //       return;
-  //     }
-  //
-  //     // Pick multiple images with the limit of remaining slots
-  //     final List<XFile>? pickedImages = await picker.pickMultiImage();
-  //
-  //     if (pickedImages != null && pickedImages.isNotEmpty) {
-  //       // If the user picks more than the allowed number of remaining slots, restrict it
-  //       if (pickedImages.length > remainingSlots) {
-  //         print("You can only select $remainingSlots more images.");
-  //         MySnackBar.showToast(message: "You can only select $remainingSlots more images");
-  //         return;
-  //       }
-  //
-  //       // Add the selected images to the list
-  //       int index = 0;
-  //       for (int i = 0; i < imageList.length; i++) {
-  //         if (imageList[i].value == null && index < pickedImages.length) {
-  //           imageList[i].value = pickedImages[index];
-  //           index++;
-  //         }
-  //       }
-  //     }
-  //   } catch (e) {
-  //     print("Error picking images: $e");
-  //   } finally {
-  //     _isImagePickerActive = false; // Reset the flag after image picking is done
-  //   }
-  // }
+  RxString videoUrl = ''.obs;
+  RxBool isVideoUploading = false.obs;
+  Rx<File?> selectedVideoFile = Rx<File?>(null);
+
+  Future<void> pickVideoFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(type: FileType.video);
+      if (result == null || result.files.single.path == null) {
+        selectedVideoFile.value = null; // User canceled the picker
+        return;
+      }
+      final file = File(result.files.single.path!);
+      if (!file.existsSync()) {
+        print('Picked file does not exist: ${file.path}');
+        return;
+      }
+      selectedVideoFile.value = file;
+      print('Selected video file: ${selectedVideoFile.value?.path}');
+    } catch (e) {
+      selectedVideoFile.value = null; // Handle error
+      print('Error picking video: $e');
+    }
+  }
+
+  Future<String?> uploadVideoToFirebase(File videoFile) async {
+    isVideoUploading.value = true;
+    try {
+      final fileName = videoFile.path.split('/').last;
+
+      // Upload video to Firebase Storage
+      final storageRef =
+          FirebaseStorage.instance.ref().child('videos/$fileName');
+      final uploadTask = storageRef.putFile(videoFile);
+
+      // Wait for upload to complete
+      final snapshot = await uploadTask.whenComplete(() {});
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+      isVideoUploading.value = false;
+      videoUrl.value = downloadUrl;
+      print('Video uploaded! URL: $downloadUrl');
+      return downloadUrl; // Return the video URL
+    } catch (e) {
+      isVideoUploading.value = false;
+      print('Error uploading video: $e');
+      return null;
+    }
+  }
 
   void changeSelectedItems(
     var selectedItems,
@@ -468,6 +508,91 @@ class SignUpScreenController extends GetxController {
     }
   }
 }
+
+// RxString videoUrl = ''.obs;
+//
+// RxBool isVideoUploading = false.obs;
+//
+//
+// Future<String?> uploadVideoToFirebase() async {
+//   isVideoUploading.value = true;
+//   try {
+//     // Pick a video file
+//     final result = await FilePicker.platform.pickFiles(type: FileType.video);
+//     if (result == null || result.files.single.path == null) {
+//       return null; // User canceled the picker
+//     }
+//
+//     final filePath = result.files.single.path!;
+//     final fileName = result.files.single.name;
+//
+//     // Upload video to Firebase Storage
+//     final storageRef =
+//         FirebaseStorage.instance.ref().child('videos/$fileName');
+//     final uploadTask = storageRef.putFile(File(filePath));
+//
+//     // Wait for upload to complete
+//     final snapshot = await uploadTask.whenComplete(() {});
+//     final downloadUrl = await snapshot.ref.getDownloadURL();
+//     isVideoUploading.value = false;
+//     videoUrl.value = downloadUrl;
+//     print('Video uploaded! URL: $downloadUrl');
+//     return downloadUrl; // Return the video URL
+//   } catch (e) {
+//     isVideoUploading.value = false;
+//     print('Error uploading video: $e');
+//     return null;
+//   }
+// }
+
+// Future<void> pickMultipleImages() async {
+//   // Check if image picker is already active
+//   if (_isImagePickerActive) {
+//     print("Image picker is already active.");
+//     return; // Exit if already picking images
+//   }
+//
+//   try {
+//     _isImagePickerActive = true; // Set the flag to true
+//
+//     // Count how many images have already been selected (i.e., are not null)
+//     int selectedImagesCount = imageList.where((element) => element.value != null).length;
+//
+//     // Calculate how many more images can be selected
+//     int remainingSlots = 6 - selectedImagesCount;
+//
+//     if (remainingSlots <= 0) {
+//       print("You can only select a maximum of 6 images.");
+//       MySnackBar.showToast(message: "You can only select a maximum of 6 images");
+//       return;
+//     }
+//
+//     // Pick multiple images with the limit of remaining slots
+//     final List<XFile>? pickedImages = await picker.pickMultiImage();
+//
+//     if (pickedImages != null && pickedImages.isNotEmpty) {
+//       // If the user picks more than the allowed number of remaining slots, restrict it
+//       if (pickedImages.length > remainingSlots) {
+//         print("You can only select $remainingSlots more images.");
+//         MySnackBar.showToast(message: "You can only select $remainingSlots more images");
+//         return;
+//       }
+//
+//       // Add the selected images to the list
+//       int index = 0;
+//       for (int i = 0; i < imageList.length; i++) {
+//         if (imageList[i].value == null && index < pickedImages.length) {
+//           imageList[i].value = pickedImages[index];
+//           index++;
+//         }
+//       }
+//     }
+//   } catch (e) {
+//     print("Error picking images: $e");
+//   } finally {
+//     _isImagePickerActive = false; // Reset the flag after image picking is done
+//   }
+// }
 // List<TagModel> listOfTage = [
 //   TagModel(text: 'Reading', image: "assets/icons/insta_icon.svg"),
 //   TagModel(text: 'Gardening', image: "assets/icons/insta_icon.svg"),
@@ -489,3 +614,45 @@ class SignUpScreenController extends GetxController {
 //   TagModel(text: 'Trading', image: "assets/icons/insta_icon.svg"),
 // ];
 // List<TagModel> listOfTage =
+// RxList<Map<String, dynamic>> selectedHobbies = <Map<String, dynamic>>[].obs;
+// RxList<Map<String, dynamic>> hobbies = <Map<String, dynamic>>[].obs;
+
+// Future<void> fetchHobbies() async {
+//   try {
+//     QuerySnapshot<Map<String, dynamic>> snapshot =
+//         await FirebaseFirestore.instance.collection('hobbies').get();
+//     hobbies.clear();
+//     for (var doc in snapshot.docs) {
+//       if (doc.data().containsKey('Hobbies') &&
+//           doc.data()['Hobbies'] is List) {
+//         List<dynamic> hobbiesArray = doc.data()['Hobbies'];
+//
+//         for (var hobby in hobbiesArray) {
+//           if (hobby is Map<String, dynamic>) {
+//             hobbies.add({
+//               'id': doc.id,
+//               'HobbiesName': hobby['HobbiesName'] ?? '',
+//               'url': hobby['url'] ?? '',
+//             });
+//           }
+//         }
+//       }
+//     }
+//     hobbies.forEach((hobby) {
+//       print('Hobby Name: ${hobby['HobbiesName']}');
+//       print('Icon Link: ${hobby['url']}');
+//     });
+//
+//     print('Hobbies length: ${hobbies.length}');
+//   } catch (e) {
+//     print('Error fetching hobbies data: $e');
+//   }
+// }
+// void updateRange(double min, double max) {
+//   minAgeIndex.value = min;
+//   maxAgeIndex.value = max;
+// }
+// void updateAgeRange(double minAge, double maxAge) {
+//   minAgeRange.value = minAge;
+//   maxAgeRange.value = maxAge;
+// }

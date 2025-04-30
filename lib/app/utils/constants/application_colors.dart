@@ -1,8 +1,6 @@
-
-
 import 'dart:ui';
 
-class AppColor{
+class AppColor {
   static const Color appColorPink = Color(0xFFFF4081);
   static const Color appColorDartPink = Color(0xFFFA0D69);
   static const Color chatPink = Color(0xFFFF69B4);
@@ -21,5 +19,12 @@ class AppColor{
   static const Color yellow = Color(0xFFFACC15);
   static const Color yellowDark = Color(0xFFFFD83F);
   static const Color grey = Color(0xFFE0E0E0);
+  static const Color subCard1Dark = Color(0xFFFFDADE);
+  static const Color subCard1Light = Color(0xFFFFF9FA);
+  static const Color subCard2Light = Color(0xFFFFA2DA);
+  static const Color subCard2Dark = Color(0xFFFF72B4);
+  static const Color subCard3Dark = Color(0xFFAE82FF);
+  static const Color subCard3Light = Color(0xFFFF7DCB);
 
+//gradiend color
 }

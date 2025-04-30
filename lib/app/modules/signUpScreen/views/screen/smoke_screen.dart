@@ -13,7 +13,6 @@ import 'alcohol_screen.dart';
 import 'personality_tags_screen_view.dart';
 
 class SmokeScreen extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
 
 
@@ -23,6 +22,7 @@ SmokeScreen({super.key});
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
+    controller.printAllData();
 
     return SingleInput(
       title: 'Do You Smoke?',

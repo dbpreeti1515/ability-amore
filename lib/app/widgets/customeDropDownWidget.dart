@@ -439,7 +439,7 @@ class _CustomeDropDownForHeightWidgetState
             .toList();
       },
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+        padding: EdgeInsets.symmetric(horizontal: width * 0.03),
         width: width,
         decoration: BoxDecoration(
             // Add additional decoration or styling as needed

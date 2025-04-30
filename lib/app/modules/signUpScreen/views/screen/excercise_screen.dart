@@ -14,7 +14,6 @@ import 'disability_type.dart';
 import 'personality_tags_screen_view.dart';
 
 class ExerciseScreen extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
 
 
@@ -23,6 +22,8 @@ class ExerciseScreen extends GetView<SignUpScreenController> {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
+    controller.printAllData();
+
     return SingleInput(
       title: 'Do You Exercise?',
       subtitle: 'Customise Your Workout Preferences',

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/modules/userDetailScreen/widget/volume_text.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -20,11 +21,13 @@ import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 import 'package:open_filex/open_filex.dart';
+
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
   final TextEditingController addController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _imagePicker = ImagePicker(); // Image picker instance
   ChateDetailScreenView({super.key});
+
   @override
   Widget build(BuildContext context) {
     // var oppositeParticipant = controller.chatRoomData.value.participants!
@@ -36,6 +39,11 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     // controller.getOppUser(oppositeParticipant.userId);
+
+    bool platinum = true;
+
+    platinum = controller.userData.value?.subscriptionPlan ==
+        SubscriptionPlan.Platinum;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -86,89 +94,91 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                 ),
         ),
         actions: [
-          Obx(
-            () => !controller.isBlocked.value &&
-                    !controller.isBlockedByOppositeUser.value
-                ? controller.initializeData.value
-                    ? Shimmer.fromColors(
-                        baseColor: Colors.grey[300]!,
-                        highlightColor: Colors.grey[100]!,
-                        child: Container(
-                          width: width * 0.1,
-                          height: height * 0.05,
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius:
-                                  BorderRadius.circular(width * 0.025)),
-                        ),
-                      )
-                    : ZegoSendCallInvitationButton(
-                        isVideoCall: false,
-                        timeoutSeconds: 30,
-                        clickableBackgroundColor: Colors.white,
-                        buttonSize: Size(
-                          width * 0.1,
-                          height * 0.05,
-                        ),
-                        invitees: [
-                          ZegoUIKitUser(
-                            id: controller.oppositeUser.value!.uid,
-                            name: controller.oppositeUser.value!.name,
+          if (platinum) ...[
+            Obx(
+              () => !controller.isBlocked.value &&
+                      !controller.isBlockedByOppositeUser.value
+                  ? controller.initializeData.value
+                      ? Shimmer.fromColors(
+                          baseColor: Colors.grey[300]!,
+                          highlightColor: Colors.grey[100]!,
+                          child: Container(
+                            width: width * 0.1,
+                            height: height * 0.05,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                    BorderRadius.circular(width * 0.025)),
                           ),
-                        ],
-                        onPressed: (code, message, p2) {
-                          print('Code: $code, Message: $message, P2: $p2');
-                          ZegoExpressEngine.instance
-                              .setAudioRouteToSpeaker(false);
-                        },
-                        iconSize: Size(width * 0.08, width * 0.08),
-                        icon: ButtonIcon(
-                          icon: SvgPicture.asset(
-                              'assets/svg/icons/Call_icon.svg'),
-                        ),
-                      )
-                : const SizedBox(),
-          ),
-          Obx(
-            () => !controller.isBlocked.value &&
-                    !controller.isBlockedByOppositeUser.value
-                ? controller.initializeData.value
-                    ? Shimmer.fromColors(
-                        baseColor: Colors.grey[300]!,
-                        highlightColor: Colors.grey[100]!,
-                        child: Container(
-                          width: width * 0.1,
-                          height: height * 0.05,
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius:
-                                  BorderRadius.circular(width * 0.025)),
-                        ),
-                      )
-                    : ZegoSendCallInvitationButton(
-                        isVideoCall: true,
-                        clickableBackgroundColor: Colors.white,
-                        timeoutSeconds: 30,
-                        buttonSize: Size(
-                          width * 0.1,
-                          height * 0.05,
-                        ),
-                        invitees: [
-                          ZegoUIKitUser(
-                            id: controller.oppositeUser.value!.uid,
-                            name: controller.oppositeUser.value!.name,
+                        )
+                      : ZegoSendCallInvitationButton(
+                          isVideoCall: false,
+                          timeoutSeconds: 30,
+                          clickableBackgroundColor: Colors.white,
+                          buttonSize: Size(
+                            width * 0.1,
+                            height * 0.05,
                           ),
-                        ],
-                        iconSize: Size(width * 0.08, width * 0.08),
-                        icon: ButtonIcon(
-                          icon: SvgPicture.asset(
-                              'assets/svg/icons/Video_Icon.svg'),
-                        ),
-                      )
-                : const SizedBox(),
-          ),
+                          invitees: [
+                            ZegoUIKitUser(
+                              id: controller.oppositeUser.value!.uid,
+                              name: controller.oppositeUser.value!.name,
+                            ),
+                          ],
+                          onPressed: (code, message, p2) {
+                            print('Code: $code, Message: $message, P2: $p2');
+                            ZegoExpressEngine.instance
+                                .setAudioRouteToSpeaker(false);
+                          },
+                          iconSize: Size(width * 0.08, width * 0.08),
+                          icon: ButtonIcon(
+                            icon: SvgPicture.asset(
+                                'assets/svg/icons/Call_icon.svg'),
+                          ),
+                        )
+                  : const SizedBox(),
+            ),
+            Obx(
+              () => !controller.isBlocked.value &&
+                      !controller.isBlockedByOppositeUser.value
+                  ? controller.initializeData.value
+                      ? Shimmer.fromColors(
+                          baseColor: Colors.grey[300]!,
+                          highlightColor: Colors.grey[100]!,
+                          child: Container(
+                            width: width * 0.1,
+                            height: height * 0.05,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius:
+                                    BorderRadius.circular(width * 0.025)),
+                          ),
+                        )
+                      : ZegoSendCallInvitationButton(
+                          isVideoCall: true,
+                          clickableBackgroundColor: Colors.white,
+                          timeoutSeconds: 30,
+                          buttonSize: Size(
+                            width * 0.1,
+                            height * 0.05,
+                          ),
+                          invitees: [
+                            ZegoUIKitUser(
+                              id: controller.oppositeUser.value!.uid,
+                              name: controller.oppositeUser.value!.name,
+                            ),
+                          ],
+                          iconSize: Size(width * 0.08, width * 0.08),
+                          icon: ButtonIcon(
+                            icon: SvgPicture.asset(
+                                'assets/svg/icons/Video_Icon.svg'),
+                          ),
+                        )
+                  : const SizedBox(),
+            ),
+          ],
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
             onSelected: (String result) {
@@ -278,7 +288,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                   }
                 });
                 ChatRepository().markMessagesAsSeen(
-                    controller.chatRoomData.value.chatRoomId!);
+                    controller.chatRoomData.value.chatRoomId?? '');
                 return ListView.separated(
                   controller: _scrollController,
                   padding: EdgeInsets.symmetric(
@@ -388,17 +398,13 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                     // ),
 // VolumeText(text: "text", holeText: "holeText"),
 
-
-
-
                                     VolumeText(
                                       iconColor: isSent
                                           ? Colors.white
                                           : AppColor.appColorPurple,
                                       text: '',
                                       holeText: message.message,
-                                         textSize: 18.0,
-
+                                      textSize: 18.0,
                                     ),
                                     // InkWell(
                                     //   onTap: () {
@@ -429,8 +435,8 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                         BorderRadius.circular(width * 0.02),
                                     child: CachedNetworkImage(
                                       imageUrl: message.attachmentUrl!,
-                                      fit: BoxFit.fill,
-                                      height: height * 0.25,
+                                      fit: BoxFit.contain,
+                                      height: height * 0.22,
                                       width: width * 0.36,
                                       placeholder: (context, url) =>
                                           Shimmer.fromColors(
@@ -438,7 +444,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                                         highlightColor: Colors.grey[100]!,
                                         child: Container(
                                           color: Colors.white,
-                                          height: height * 0.25,
+                                          height: height * 0.22,
                                           width: width * 0.36,
                                         ),
                                       ),
@@ -1036,7 +1042,8 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
   }
 
   void _showAttachmentOptions(
-      BuildContext context, double width, String chatRoomId) {
+      BuildContext context, double width, String chatRoomId)
+  {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -1053,6 +1060,18 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
               // _buildAttachmentOption(context, Icons.insert_drive_file, 'Document', Colors.red, chatRoomId),
               _buildAttachmentOption(
                   context, Icons.photo, 'Gallery', Colors.blue, chatRoomId),
+
+
+              IconButton(
+                icon: const Icon(
+                  Icons.gif_box_outlined,
+                  color: Colors.orange,
+                  size: 30,
+                ),
+                onPressed: () {
+                  showGiftSelectionBottomSheet(context, chatRoomId);
+                }
+              )
               // _buildAttachmentOption(context, Icons.audiotrack, 'Audio', Colors.orange, chatRoomId),
             ],
           ),
@@ -1159,6 +1178,72 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
       print('Error opening file: $e');
     }
   }
+
+
+  void showGiftSelectionBottomSheet( BuildContext context, String chatRoomId) {
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Select a Gift",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 20),
+              // Use Obx to make the UI reactive
+              Obx(() {
+                if (controller.giftsList.isEmpty) {
+                  return Center(child: Text("No gifts available"));
+                } else {
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3, // 3 items in each row
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                    ),
+                    itemCount: controller.giftsList.length,
+                    itemBuilder: (context, index) {
+                      final gift = controller.giftsList[index];
+                      return GestureDetector(
+                        onTap: () {
+                          // Handle gift selection here, e.g., sending gift in chat
+
+                          controller.sendGift(chatRoomId, gift.imageUrl);
+                          // print("Selected gift: ${gift.id}");
+                        },
+
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.grey),
+                          ),
+                          child: gift.active
+                              ? Image.network(
+                            gift.imageUrl,
+                            fit: BoxFit.cover,
+                          )
+                              : Center(child: Text("Inactive")),
+                        ),
+                      );
+                    },
+                  );
+                }
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
 }
 
 class FullScreenImageViewLocalImage

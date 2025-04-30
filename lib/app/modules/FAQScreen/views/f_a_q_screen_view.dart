@@ -3,10 +3,8 @@ import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/f_a_q_screen_controller.dart';
-
 class FAQScreenView extends GetView<FAQScreenController> {
   const FAQScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
@@ -14,21 +12,27 @@ class FAQScreenView extends GetView<FAQScreenController> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {Get.back();},
+          onPressed: () {
+            Get.back();
+          },
           icon: Icon(
             Icons.arrow_back_ios_new_outlined,
             size: width * 0.05,
           ),
         ),
         centerTitle: true,
-        title:  Text('FAQ',style: TextStyle(fontSize: width*0.045,fontWeight: FontWeight.w600),),
+        title: Text(
+          'FAQ',
+          style:
+              TextStyle(fontSize: width * 0.045, fontWeight: FontWeight.w600),
+        ),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: width * 0.05),
         child: ListView.builder(
           itemCount: controller.expandedTile.length,
           itemBuilder: (context, index) {
-            return Obx(() => FAQContainer(width, height,index)
+            return Obx(() => FAQContainer(width, height, index)
                 //     ExpansionTile(
                 //   title: Text(
                 //     "Lorem ipsum dolor sit amet consectetur.",
@@ -66,9 +70,10 @@ class FAQScreenView extends GetView<FAQScreenController> {
     );
   }
 
-  Widget FAQContainer(double width, double height, int index ) {
+  Widget FAQContainer(double width, double height, int index) {
     return Padding(
-      padding:  EdgeInsets.symmetric(horizontal: width*0.01, vertical: height* 0.01),
+      padding: EdgeInsets.symmetric(
+          horizontal: width * 0.01, vertical: height * 0.01),
       child: Column(
         children: [
           Container(
@@ -79,37 +84,52 @@ class FAQScreenView extends GetView<FAQScreenController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding:  EdgeInsets.only(left: width*0.02),
-                  child: MySubHeadingText(
-                    text: 'Lorem ipsum dolor sit amet consectetur.',
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: width*0.038,
+                  padding: EdgeInsets.only(left: width * 0.02),
+                  child: SizedBox(
+                    width: width * 0.72,
+                    child: MySubHeadingText(
+                      text: 'Lorem ipsum dolor sit amet consectetur.',
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                      fontSize: width * 0.038,
+                      maxLines: 500,
+                      textAlign: TextAlign.start,
+                    ),
                   ),
                 ),
                 IconButton(
                     onPressed: () {
-
                       controller.toggleTile(index);
-                    }, icon: controller.expandedTile.value[index]?Icon(Icons.keyboard_arrow_up):Icon(Icons.keyboard_arrow_down))
+                    },
+                    icon: controller.expandedTile.value[index]
+                        ? Icon(Icons.keyboard_arrow_up)
+                        : Icon(Icons.keyboard_arrow_down))
               ],
             )),
             decoration: BoxDecoration(
                 color: AppColor.appColorPink.withOpacity(0.05),
-                border:
-                    Border(bottom: BorderSide(color: AppColor.appColorDartPink,width: width*0.005))),
+                border: Border(
+                    bottom: BorderSide(
+                        color: AppColor.appColorDartPink,
+                        width: width * 0.005))),
           ),
-          controller.expandedTile.value[index]?
-          Padding(
-            padding: EdgeInsets.symmetric(
-                horizontal: width * 0.03, vertical: height * 0.01),
-            child: MySubHeadingText(
-              text: 'Stang collects user data, including personal information, to provide and improve our services.',
-              color: Colors.black,
-              textAlign: TextAlign.start,
-              fontSize: width*0.034,
-            ),
-          ):SizedBox()
+          controller.expandedTile.value[index]
+              ? Padding(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.03, vertical: height * 0.01),
+                  child: SizedBox(
+                    width: width,
+                    child: MySubHeadingText(
+                      text:
+                          'Stang collects user data, including personal information, to provide and improve our services.',
+                      color: Colors.black,
+                      textAlign: TextAlign.start,
+                      fontSize: width * 0.034,
+                      maxLines: 500,
+                    ),
+                  ),
+                )
+              : SizedBox()
         ],
       ),
     );

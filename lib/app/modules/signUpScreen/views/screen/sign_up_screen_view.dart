@@ -1,4 +1,3 @@
-import 'package:ability_amore/app/modules/loginWithEmailScreen/controllers/login_with_email_screen_controller.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
@@ -14,9 +13,10 @@ import '../../controllers/sign_up_screen_controller.dart';
 
 class SignUpScreenView extends GetView<SignUpScreenController> {
   final formKey = GlobalKey<FormState>();
-
   @override
   Widget build(BuildContext context) {
+    controller.printAllData();
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Stack(

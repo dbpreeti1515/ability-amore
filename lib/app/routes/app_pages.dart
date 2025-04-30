@@ -284,7 +284,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.SUBSCRIPTION_SCREEN,
-      page: () => const SubscriptionScreenView(),
+      page: () =>  SubscriptionScreenView(),
       binding: SubscriptionScreenBinding(),
     ),
     // GetPage(
@@ -309,7 +309,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.CONGRATS_SCREEN,
-      page: () =>  CongratsScreenView(),
+      page: () => CongratsScreenView(),
       binding: CongratsScreenBinding(),
     ),
     GetPage(
@@ -317,5 +317,6 @@ class AppPages {
       page: () => const EamilVerifactionScreenView(),
       binding: EamilVerifactionScreenBinding(),
     ),
+
   ];
 }

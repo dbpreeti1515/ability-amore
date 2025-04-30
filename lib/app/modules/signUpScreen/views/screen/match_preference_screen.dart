@@ -1,3 +1,5 @@
+import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/global_controllers/globalUserController.dart';
 import 'package:ability_amore/app/utils/constants/app_text.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +13,12 @@ import '../../../../utils/customeTextField/myTextField.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
 
 class MatchPreferencesScreen extends StatelessWidget {
+  String fromWhere = '';
+
   MatchPreferencesScreen({
     Key? key,
-    required this.controller, // Accept controller dynamically
+    required this.controller,
+    required this.fromWhere, // Accept controller dynamically
   }) : super(key: key);
 
   // MatchPreferencesScreen({super.key});
@@ -22,8 +27,16 @@ class MatchPreferencesScreen extends StatelessWidget {
 
   // final GlobalKey<FormState> formKey;
   final dynamic controller; // Dynamic controller type
+
   @override
   Widget build(BuildContext context) {
+    bool goldAndPlatinum = true;
+    if (fromWhere == 'HOME') {
+      goldAndPlatinum = controller.userData.value?.subscriptionPlan ==
+              SubscriptionPlan.Platinum ||
+          controller.userData.value?.subscriptionPlan == SubscriptionPlan.Gold;
+    }
+    // subscriptionPlan.value = controller.userData.value?.subscriptionPlan;
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     // final controller = SignUpScreenController.instance;
@@ -63,14 +76,16 @@ class MatchPreferencesScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Obx(() => buildRangeSlider(
-                      'Age Range',
-                      controller.minAgeRange.value,
-                      controller.maxAgeRange.value,
-                      (min, max) {
-                        controller.updateRange(min, max);
-                      },
-                    )),
+                if (goldAndPlatinum) ...[
+                  Obx(() => buildRangeSlider(
+                        'Age Range',
+                        controller.minAgeRange.value,
+                        controller.maxAgeRange.value,
+                        (min, max) {
+                          controller.updateRange(min, max);
+                        },
+                      )),
+                ],
                 SizedBox(height: height * 0.025),
                 Obx(() => buildSlider(
                       'Distance Range In km',
@@ -96,16 +111,19 @@ class MatchPreferencesScreen extends StatelessWidget {
                               controller.whomToConnectWidth.value = value;
                             },
                           ),
-                          Obx(() => buildDropdown(
-                                AppText.searchingFor,
-                                CommonList.searchTypeList,
-                                controller.whatAreYouSearchingFor.value,
-                                (String value, IconData? icon) {
-                                  print(value);
-                                  controller.whatAreYouSearchingFor.value =
-                                      value;
-                                },
-                              )),
+
+                          if (goldAndPlatinum) ...[
+                            Obx(() => buildDropdown(
+                                  AppText.searchingFor,
+                                  CommonList.searchTypeList,
+                                  controller.whatAreYouSearchingFor.value,
+                                  (String value, IconData? icon) {
+                                    print(value);
+                                    controller.whatAreYouSearchingFor.value =
+                                        value;
+                                  },
+                                )),
+                          ],
                           Text(
                             AppText.height,
                             style: TextStyle(color: Colors.pink, fontSize: 16),
@@ -179,15 +197,19 @@ class MatchPreferencesScreen extends StatelessWidget {
                                   controller.exercise.value = value;
                                 },
                               )),
-                          Obx(() => buildDropdown(
-                                AppText.disability,
-                                CommonList.disabilityTypeList,
-                                controller.disability.value,
-                                (String value, IconData? icon) {
-                                  print(value);
-                                  controller.disability.value = value;
-                                },
-                              )),
+
+                          if (goldAndPlatinum) ...[
+                            Obx(() => buildDropdown(
+                                  AppText.disability,
+                                  CommonList.disabilityTypeList,
+                                  controller.disability.value,
+                                  (String value, IconData? icon) {
+                                    print(value);
+                                    controller.disability.value = value;
+                                  },
+                                )),
+                          ],
+
                           SizedBox(height: height * 0.01),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -213,7 +235,6 @@ class MatchPreferencesScreen extends StatelessWidget {
                                       .whomToConnectWidth.value.isNotEmpty) {
                                     if (controller.whatAreYouSearchingFor.value
                                         .isNotEmpty) {
-
                                       controller.isProfileComplete = true;
                                       controller.saveToFirestore();
                                       // if (formKey.currentState!.validate()) {
@@ -479,7 +500,7 @@ class DividerRange extends StatelessWidget {
 Widget buildDropdown(String label, List<CustomDropdownModel> items,
     String? value, Function(String, IconData?) onSelected) {
   print("${label}...");
-print(value!.isNotEmpty);
+  print(value!.isNotEmpty);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [

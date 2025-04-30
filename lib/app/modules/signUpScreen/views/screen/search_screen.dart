@@ -17,7 +17,7 @@ class SearchScreen extends GetView<SignUpScreenController> {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
-    final controller = SignUpScreenController.instance;
+    controller.printAllData();
 
     return SingleInput(
       title: 'What Are You Searching For?',
@@ -29,7 +29,7 @@ class SearchScreen extends GetView<SignUpScreenController> {
       onPressed: () {
         if (controller.whatAreYouSearchingFor.isNotEmpty) {
           print(controller.whatAreYouSearchingFor);
-          Get.to(MatchPreferencesScreen(controller: controller,));
+          Get.to(MatchPreferencesScreen(controller: controller,fromWhere: 'SIGNUP',));
         } else {
           MySnackBar.showToast(message: 'Please select an option');
         }

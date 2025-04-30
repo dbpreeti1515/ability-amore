@@ -6,6 +6,10 @@ import 'package:get/get.dart';
 import '../controllers/account_and_security_screen_controller.dart';
 class AccountAndSecurityScreenView extends GetView<AccountAndSecurityScreenController> {
   const AccountAndSecurityScreenView({super.key});
+
+
+
+
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;

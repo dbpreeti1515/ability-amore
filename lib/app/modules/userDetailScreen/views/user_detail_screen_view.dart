@@ -19,12 +19,9 @@ import '../controllers/user_detail_screen_controller.dart';
 class UserDetailScreenView extends GetView<UserDetailScreenController> {
   String? from;
   UserModel? userData;
-
   UserDetailScreenView({super.key, this.from, this.userData});
-
   @override
   UserDetailScreenController controller = Get.put(UserDetailScreenController());
-
   @override
   Widget build(BuildContext context) {
     if (userData != null && from == 'fromHome') {
@@ -131,7 +128,6 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                   CommanProfileView(
                       currentUserData: controller.currentUserData.value!,
                       isAllowComment: true),
-
                   Align(
                       alignment: Alignment.bottomCenter,
                       child: Padding(
@@ -216,7 +212,6 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                                   .currentUserProfileImage
                                                   .value,
                                             });
-
                                         controller.sendNotification(
                                             fcmToken: controller.currentUserData
                                                 .value!.fcmToken,
@@ -224,7 +219,6 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
                                                 controller.logInUser.value!.uid,
                                             messageContent:
                                                 "New Match Found with ${controller.logInUser.value!.name}");
-
                                         Get.find<MatchController>()
                                             .getLikedUsersList();
                                         Get.find<ChatController>()

@@ -33,9 +33,9 @@ dependencies:
   connectivity_plus: ^6.0.5
   file_picker: ^8.0.6
   url_launcher: ^6.3.1
-  open_filex: ^4.1.0
+  open_filex: ^4.7.0
   path_provider: ^2.1.4
-  flutter_sound:
+  flutter_sound: 9.28.0
   pull_to_refresh:
   permission_handler: ^11.0.1
   just_audio: ^0.9.40
@@ -48,17 +48,23 @@ dependencies:
   vibration: ^1.7.3
   awesome_notifications: ^0.9.3+1
   firebase_analytics:  # Check for the latest version
-  sound_mode: ^3.0.0
   flutter_email_sender: ^6.0.3
   proximity_sensor: ^1.2.1
   wakelock_plus: ^1.2.8
   rxdart: ^0.27.0  # Make sure you use the latest version available
   speech_to_text: ^6.3.0
   zego_uikit_prebuilt_call: ^4.16.15
-  zego_uikit_signaling_plugin: 2.8.8  # Signaling plugin for invitations
+  zego_uikit_signaling_plugin: 2.8.11  # Signaling plugin for invitations
   zego_express_engine: ^3.18.0  # Or the latest version
-
-
+  fl_chart: ^0.30.0
+  video_player: ^2.5.0
+  dotted_border: ^2.0.0
+  screen_brightness: ^2.1.1
+#  sound_mode:
+#    git:
+#      url: git@github.com:trilokshivhare/sound_mode.git
+#      ref: main
+#
   flutter:
     sdk: flutter
 

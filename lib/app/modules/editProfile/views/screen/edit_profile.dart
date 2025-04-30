@@ -19,6 +19,7 @@ import '../../../../utils/constants/application_colors.dart';
 import '../../../../utils/constants/list.dart';
 import '../../../../utils/customeTextField/myTextField.dart';
 import '../../../../widgets/customeDropDownWidget.dart';
+import 'widgets/editIntroVideo.dart';
 import 'widgets/personality_tags_screen_view.dart';
 
 class EditProfileScreen extends GetView<EditProfileController> {
@@ -60,6 +61,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ProfilePictureGrid(),
+                  SizedBox(height: height * 0.02),
+                  const EditIntroVideo(),
+                  SizedBox(height: height * 0.02),
                   ProfileEssentialsForm(),
                   SizedBox(height: height * 0.02),
                   HobbiesInterestsTags(),
@@ -308,18 +312,18 @@ class ProfileEssentialsForm extends StatelessWidget {
           },
         ),
         SizedBox(height: height * 0.02),
-        // Obx(() => CurrentLocationPicker(
-        //       hintText:
-        //           (controller.currentUserData.value?.location?.isEmpty ?? true)
-        //               ? 'Location'
-        //               : controller.currentUserData.value!.location,
-        //       onAddressChanged: (address) {
-        //         controller.currentUserData.value = controller
-        //             .currentUserData.value!
-        //             .copyWith(location: address);
-        //       },
-        //       iconSize: width * 0.05, // Adjust icon size based on your design
-        //     )),
+        Obx(() => CurrentLocationPicker(
+              hintText:
+                  (controller.currentUserData.value?.location?.isEmpty ?? true)
+                      ? 'Location'
+                      : controller.currentUserData.value!.location,
+              onAddressChanged: (address) {
+                controller.currentUserData.value = controller
+                    .currentUserData.value!
+                    .copyWith(location: address);
+              },
+              iconSize: width * 0.05, // Adjust icon size based on your design
+            )),
         SizedBox(
           height: height * 0.02,
         ),
@@ -482,6 +486,7 @@ class HobbiesInterestsTags extends StatelessWidget {
   }
 }
 
+
 class AboutBio extends GetView<EditProfileController> {
   const AboutBio({super.key});
 
@@ -526,6 +531,54 @@ class AboutBio extends GetView<EditProfileController> {
           ),
         ),
         SizedBox(height: height * 0.02),
+      ],
+    );
+  }
+}
+class EditIntroVideo extends GetView<EditProfileController> {
+  const EditIntroVideo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final width = MediaQuery.sizeOf(context).width;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const DIviderWidget(),
+        SizedBox(height: height * 0.02),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            MySubHeadingText(
+              text: 'Edit Intro video',
+              color: Colors.black,
+              fontWeight: FontWeight.w600,
+              fontSize: width * 0.052,
+            ),
+            SvgPicture.asset('assets/svg/icons/Edit.svg'),
+            InkWell(
+                onTap: () {
+                  Get.to(const EditintrovideoScreen());
+                },
+                child: SvgPicture.asset(
+                  'assets/svg/icons/Edit.svg',
+                  color: AppColor.appColorPurple,
+                  width: width * 0.06,
+                )),
+          ],
+        ),
+        SizedBox(height: height * 0.01),
+        // Obx(
+        //   () => MySubHeadingText(
+        //     text: controller.currentUserData.value!.whoAreYou,
+        //     color: Colors.black,
+        //     fontWeight: FontWeight.w500,
+        //     textAlign: TextAlign.start,
+        //     fontSize: width * 0.042,
+        //   ),
+        // ),
+        // SizedBox(height: height * 0.02),
       ],
     );
   }

@@ -14,12 +14,13 @@ import 'alcohol_screen.dart';
 import 'personality_tags_screen_view.dart';
 
 class ConnectScreen extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   ConnectScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    controller.printAllData();
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return SingleInput(

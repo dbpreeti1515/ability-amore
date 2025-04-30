@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'personality_tags_screen_view.dart';
 class BioScreenView extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   final formKey = GlobalKey<FormState>();
 
@@ -15,6 +14,8 @@ class BioScreenView extends GetView<SignUpScreenController> {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
+    controller.printAllData();
+
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(

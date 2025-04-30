@@ -4,6 +4,7 @@ import 'package:ability_amore/app/data/services/pushNotification.dart';
 import 'package:ability_amore/app/exception/exception.dart';
 import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:ability_amore/app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
 import 'package:ability_amore/app/modules/signUpScreen/views/screen/registration_screen_view.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
@@ -96,7 +97,6 @@ class FirebaseAuthService {
       if (!isVerified) {
         throw TimeoutException('Email verification timed out.');
       }
-
     } catch (e) {
       throw e;
     }
@@ -129,6 +129,7 @@ class FirebaseAuthService {
       throw e;
     }
   }
+
   Future<void> verifyOTP(String otp, var verificationId) async {
     String smsCode = otp.trim();
     if (smsCode.isEmpty || smsCode.length != 6) {
@@ -171,18 +172,18 @@ class FirebaseAuthService {
       throw e;
     }
   }
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   Future<void> updateFcmToken(String userId) async {
     await getDeviceToken();
     try {
       // Reference to the user document in Firestore
       DocumentReference userRef = _firestore.collection('users').doc(userId);
-
       // Update the FCM token field in the document
       await userRef.update({
         'fcmToken': deviceToken,
       });
-
       print('FCM token updated successfully!');
     } catch (e) {
       print('Error updating FCM token: $e');
@@ -212,7 +213,8 @@ class FirebaseAuthService {
             if (profileComplete) {
               updateFcmToken(user.uid);
               await CallServiceInitializer.initialize(
-                  user.uid, user.displayName?? 'Guest', forceReinitialize: true);
+                  user.uid, user.displayName ?? 'Guest',
+                  forceReinitialize: true);
               // initializeCallInvitationService(user.uid, user.displayName!);
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             } else {
@@ -230,6 +232,7 @@ class FirebaseAuthService {
       throw Exception(e);
     }
   }
+
   Future<void> sendPasswordResetEmail(String email) async {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
@@ -242,14 +245,13 @@ class FirebaseAuthService {
       throw Exception('An unexpected error occurred.');
     }
   }
+
   Future<User?> signInWithGoogle() async {
     await getDeviceToken();
-    print('dffdsdfsdfdsfsdfsdfdsfsdsffsdfdsfddSSSÈ');
     try {
       await _googleSignIn.signOut();
       await _auth.signOut();
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      print('}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
       if (googleUser == null) {
         return null; // The user canceled the sign-in
       }
@@ -267,13 +269,11 @@ class FirebaseAuthService {
             .collection('users')
             .doc(user.uid)
             .get();
-        print('}}}}}}}}}}}}}}}{{{{{{{))))))))))))))))))))))))))))))))))))))');
         if (userDoc.exists) {
           bool profileComplete = userDoc['profileComplete'] ??
               false; // Fetch the profileComplete field, default to false
           if (profileComplete) {
             updateFcmToken(user.uid);
-            print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             await CallServiceInitializer.initialize(
                 user.uid, user.displayName ?? 'Guest',
                 forceReinitialize: true);
@@ -285,13 +285,12 @@ class FirebaseAuthService {
           }
         } else {
           await saveUserToFirestore(user);
+
           Get.to(() => RegistrationScreenView());
         }
       }
       return user;
     } on FirebaseAuthException catch (e) {
-      print('tttttttttttttttttttt');
-      print(e.toString());
       throw _handleFirebaseAuthException(e);
     } catch (e) {
       MySnackBar.showError(message: 'Google Sign-In failed: $e');
@@ -336,6 +335,7 @@ class FirebaseAuthService {
         profilePhotoUrls: [],
         whomToConnectWidth: '',
         whatAreYouSearchingFor: '',
+        introVideoUrl: '',
         fcmToken: deviceToken,
         isOnCall: false,
         messageNotification: true,
@@ -343,6 +343,7 @@ class FirebaseAuthService {
         pushNotification: true,
         profileVerification: false,
         profileVisibility: true,
+        isProfileBoosted: false,
         likedUsers: [],
         likedBy: [],
         superLike: [],
@@ -353,6 +354,15 @@ class FirebaseAuthService {
         blockedUsers: [],
         newConnectionList: [],
         profileComplete: false,
+        isSubscriptionActive: false,
+        profileVisitCount: 0,
+        subscriptionStartDate: '',
+        subscriptionEndDate: '',
+        subscriptionPlan: SubscriptionPlan.Basic,
+        totalSuperLikesPerDay: 0,
+        totalLikesPerDay: 3,
+        remainingSuperLikes: 0,
+        remainingLikes: 3,
       );
       await FirebaseFirestore.instance
           .collection('users')
@@ -373,17 +383,16 @@ class FirebaseAuthService {
   Future<void> removeFcmToken(String userId) async {
     try {
       DocumentReference userRef = _firestore.collection('users').doc(userId);
-
       // Update the FCM token field to an empty string
       await userRef.update({
         'fcmToken': '',
       });
-
       print('FCM token replaced with an empty string successfully!');
     } catch (e) {
       print('Error updating FCM token: $e');
     }
   }
+
   Future<void> signOutFromGoogle() async {
     try {
       User user = _auth.currentUser!;
@@ -393,16 +402,20 @@ class FirebaseAuthService {
       CallServiceInitializer.reset();
       ZegoUIKitPrebuiltCallInvitationService().uninit();
       MySnackBar.showSuccess(message: 'Signed out successfully.');
+      Get.delete<SignUpScreenController>();
+      Get.deleteAll();
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthException(e);
     } catch (e) {
       MySnackBar.showError(message: 'Sign-out failed: $e');
     }
   }
+
   bool isValidEmail(String email) {
     final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     return emailRegex.hasMatch(email);
   }
+
   Exception _handleFirebaseAuthException(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
@@ -483,9 +496,6 @@ class FirebaseAuthService {
 //
 //   print('Zego Call Invitation Service initialized for user: $userName');
 // }
-
-
-
 
 // bool _isSigningIn = false;
 

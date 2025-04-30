@@ -45,7 +45,6 @@ class DefaultFirebaseOptions {
         );
     }
   }
-
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyCwWRNEnydJ6rOGwvwBAtB8KX1_Cgyfuhw',
     appId: '1:78190814480:web:c394e8c9a60b523687b195',
@@ -55,7 +54,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'abilityamore-c9ad6.appspot.com',
     measurementId: 'G-CKNHXG3WJR',
   );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w',
     appId: '1:78190814480:android:bbf0c13d48e1e4a187b195',
@@ -63,7 +61,6 @@ class DefaultFirebaseOptions {
     projectId: 'abilityamore-c9ad6',
     storageBucket: 'abilityamore-c9ad6.appspot.com',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBBhCL8g5B9SkACs0yx1KRRmCeFtbLaWHc',
     appId: '1:78190814480:ios:85a10cabff3d12bb87b195',
@@ -72,5 +69,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'abilityamore-c9ad6.appspot.com',
     iosBundleId: 'com.ability.abilityAmore',
   );
-
 }

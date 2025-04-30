@@ -1,8 +1,9 @@
+import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/app_svg.dart';
 import 'package:ability_amore/app/utils/customImage/custom_image_view.dart';
+import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/widgets/commanProfileView/common_Profile_view.dart';
-import 'package:ability_amore/main.dart';
 import 'package:ability_amore/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -22,6 +23,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -31,44 +33,55 @@ class ProfileScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         leadingWidth: width * 0.3,
-        leading: InkWell(
-          onTap: () {
-            Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+        leading: Obx(
+          () {
+            if (controller.isUserPlatinum.value) {
+              return SizedBox();
+            } else {
+              return InkWell(
+                onTap: () {
+                  Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+                },
+                child: Container(
+                  margin: EdgeInsets.only(
+                    top: height * 0.015,
+                    bottom: height * 0.015,
+                    left: width * 0.06,
+                  ),
+                  decoration: BoxDecoration(
+                      color: AppColor.yellow,
+                      borderRadius: BorderRadius.circular(width * 0.55)),
+                  child: Center(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomImageView(
+                          imagePath: AppSvg.star,
+                          color: Colors.black,
+                          height: height * 0.03,
+                          width: width * 0.03,
+                        ),
+                        SizedBox(
+                          width: width * 0.015,
+                        ),
+                        MySubHeadingText(
+                          text: 'Upgrade',
+                          color: Colors.black,
+                          fontSize: width * 0.03,
+                        )
+                        // Text(
+                        //   'Upgrade',
+                        //   style: theme.textTheme.labelMedium!
+                        //       .copyWith(fontWeight: FontWeight.bold),
+                        // )
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
           },
-          child: Container(
-            margin: EdgeInsets.only(
-              top: height * 0.015,
-              bottom: height * 0.015,
-              left: width * 0.06,
-            ),
-            padding: EdgeInsets.symmetric(
-                horizontal: width * 0.035, vertical: height * 0.001),
-            decoration: BoxDecoration(
-                color: AppColor.yellow,
-                borderRadius: BorderRadius.circular(15)),
-            child: Center(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomImageView(
-                    imagePath: AppSvg.star,
-                    color: Colors.black,
-                    height: height * 0.03,
-                    width: width * 0.03,
-                  ),
-                  SizedBox(
-                    width: width * 0.015,
-                  ),
-                  Text(
-                    'Upgrade',
-                    style: theme.textTheme.labelMedium!
-                        .copyWith(fontWeight: FontWeight.bold),
-                  )
-                ],
-              ),
-            ),
-          ),
         ),
         centerTitle: true,
         titleTextStyle: GoogleFonts.libreBaskerville(
@@ -99,29 +112,42 @@ class ProfileScreen extends StatelessWidget {
                     currentUserData: controller.currentUserData.value!,
                     isAllowComment: false,
                   ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      globalTextScaleFactor.value = (globalTextScaleFactor.value - 0.1).clamp(1.0, 3.0);
-                    },
-                    icon: Icon(Icons.remove),
-                    tooltip: 'Decrease Magnification',
-                  ),
-                  SizedBox(width: 10),
-                  IconButton(
-                    onPressed: () {
-                      globalTextScaleFactor.value = (globalTextScaleFactor.value + 0.1).clamp(1.0, 3.0);
-                    },
-                    icon: Icon(Icons.add),
-                    tooltip: 'Increase Magnification',
-                  ),
-                ],
-              )
 
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     IconButton(
+                  //       onPressed: () {
+                  //         globalTextScaleFactor.value =
+                  //             (globalTextScaleFactor.value - 0.1).clamp(1.0, 1.3); // Set max to 1.3
+                  //       },
+                  //       icon: Icon(Icons.remove),
+                  //       tooltip: 'Decrease Magnification',
+                  //     ),
+                  //     SizedBox(width: 10),
+                  //     // Display the current value of globalTextScaleFactor
+                  //     ValueListenableBuilder<double>(
+                  //       valueListenable: globalTextScaleFactor,
+                  //       builder: (context, value, child) {
+                  //         return Text(
+                  //           value.toStringAsFixed(1), // Display value with one decimal place
+                  //           style: TextStyle(fontSize: 16),
+                  //         );
+                  //       },
+                  //     ),
+                  //     SizedBox(width: 10),
+                  //     IconButton(
+                  //       onPressed: () {
+                  //         globalTextScaleFactor.value =
+                  //             (globalTextScaleFactor.value + 0.1).clamp(1.0, 1.3); // Set max to 1.3
+                  //       },
+                  //       icon: Icon(Icons.add),
+                  //       tooltip: 'Increase Magnification',
+                  //     ),
+                  //   ],
+                  // )
 
-              // _buildProfileCard(),
+                  // _buildProfileCard(),
                 ],
               ),
             ),
@@ -133,7 +159,8 @@ class ProfileScreen extends StatelessWidget {
         child: FloatingActionButton(
           shape: const CircleBorder(),
           onPressed: () {
-            Get.toNamed(Routes.EDIT_PROFILE_SCREEN, arguments: controller.currentUserData.value);
+            Get.toNamed(Routes.EDIT_PROFILE_SCREEN,
+                arguments: controller.currentUserData.value);
           },
           backgroundColor: AppColor.darkblue,
           child: CustomImageView(
@@ -144,9 +171,6 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
 
   Widget _buildProfileCompletion() {
     final height = MediaQuery.sizeOf(Get.context!).height;
@@ -304,6 +328,7 @@ class ProfileScreen extends StatelessWidget {
       );
     });
   }
+
   // Widget _buildProfileCard() {
   //   final height = MediaQuery.sizeOf(Get.context!).height;
   //   final width = MediaQuery.sizeOf(Get.context!).width;

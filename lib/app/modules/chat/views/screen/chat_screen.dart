@@ -17,6 +17,10 @@ class ChatScreen extends GetView<ChatController> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
+
+
+
+
     controller.loadChatRoomsInRealTime();
     return Stack(
       children: [

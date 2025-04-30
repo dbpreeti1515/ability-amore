@@ -1,4 +1,5 @@
 import 'package:ability_amore/app/commanModels/hobbiesModel.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserModel {
   final String uid;
@@ -31,17 +32,26 @@ class UserModel {
   final List<String> chatRoomsIdList;
   final List<String> matchedUserList;
   final bool profileComplete;
-
   final bool profileVisibility;
   final bool profileVerification;
   final bool newMatchNotification;
   final bool messageNotification;
   final bool pushNotification;
-
-  // New blocked users list
+  final bool isProfileBoosted;
   final List<String> blockedUsers;
-  final List<String> newConnectionList; // New field for connections
+  final List<String> newConnectionList;
+  final String introVideoUrl;
 
+  // Subscription and Profile Features
+  final SubscriptionPlan subscriptionPlan;
+  final String subscriptionStartDate;
+  final String subscriptionEndDate;
+  final bool isSubscriptionActive;
+  final int profileVisitCount; // Number of profile visits
+  final int totalLikesPerDay;
+  final int totalSuperLikesPerDay;
+  final int remainingLikes;
+  final int remainingSuperLikes;
 
   UserModel({
     required this.uid,
@@ -64,7 +74,8 @@ class UserModel {
     required this.whomToConnectWidth,
     required this.whatAreYouSearchingFor,
     required this.fcmToken,
-    required this.profileComplete,
+    required this.isOnCall,
+    required this.profilePhotoUrls,
     required this.likedUsers,
     required this.likedBy,
     required this.superLike,
@@ -72,16 +83,25 @@ class UserModel {
     required this.disLikedUsers,
     required this.chatRoomsIdList,
     required this.matchedUserList,
-    required this.isOnCall,
+    required this.profileComplete,
     required this.profileVisibility,
     required this.profileVerification,
     required this.newMatchNotification,
     required this.messageNotification,
     required this.pushNotification,
-    required this.profilePhotoUrls,
-    required this.blockedUsers, // New field
-    required this.newConnectionList, // Initialize the new field
-
+    required this.isProfileBoosted,
+    required this.blockedUsers,
+    required this.newConnectionList,
+    required this.introVideoUrl,
+    required this.subscriptionPlan,
+    required this.subscriptionStartDate,
+    required this.subscriptionEndDate,
+    required this.isSubscriptionActive,
+    required this.profileVisitCount,
+    required this.totalLikesPerDay,
+    required this.totalSuperLikesPerDay,
+    required this.remainingLikes,
+    required this.remainingSuperLikes,
   });
 
   // Factory constructor to create a UserModel from Firestore data
@@ -97,7 +117,6 @@ class UserModel {
       location: map['location'] ?? '',
       religion: map['religion'] ?? '',
       whoAreYou: map['whoAreYou'] ?? '',
-      isOnCall: map['isOnCall'] ?? false,
       hobbies: List<Hobby>.from(
           map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ??
               []),
@@ -110,6 +129,7 @@ class UserModel {
       whomToConnectWidth: map['whomToConnectWidth'] ?? '',
       whatAreYouSearchingFor: map['whatAreYouSearchingFor'] ?? '',
       fcmToken: map['fcmToken'] ?? '',
+      isOnCall: map['isOnCall'] ?? false,
       profilePhotoUrls: List<String>.from(map['profilePhotoUrls'] ?? []),
       profileComplete: map['profileComplete'] ?? false,
       likedUsers: List<String>.from(map['likedUsers'] ?? []),
@@ -124,10 +144,22 @@ class UserModel {
       newMatchNotification: map['newMatchNotification'] ?? true,
       messageNotification: map['messageNotification'] ?? true,
       pushNotification: map['pushNotification'] ?? true,
-      blockedUsers: List<String>.from(
-          map['blockedUsers'] ?? []), // Initialize blockedUsers
-      newConnectionList: List<String>.from(map['newConnectionList'] ?? []), // Initialize newConnectionList
+      isProfileBoosted: map['isProfileBoosted'] ?? false,
+      blockedUsers: List<String>.from(map['blockedUsers'] ?? []),
+      newConnectionList: List<String>.from(map['newConnectionList'] ?? []),
+      introVideoUrl: map['introVideoUrl'] ?? '',
 
+      // Subscription and Profile Features
+      subscriptionPlan: SubscriptionPlanExtension.fromString(
+          map['subscriptionPlan'] ?? 'Basic'),
+      subscriptionStartDate: map['subscriptionStartDate'] ?? ' ',
+      subscriptionEndDate: map['subscriptionEndDate'] ?? ' ',
+      isSubscriptionActive: map['isSubscriptionActive'] ?? false,
+      profileVisitCount: map['profileVisitCount'] ?? 0, // Default to 0
+      totalLikesPerDay: map['totalLikesPerDay'] ?? 0, // Default to 0
+      totalSuperLikesPerDay: map['totalSuperLikesPerDay'] ?? 0, // Default to 0
+      remainingLikes: map['remainingLikes'] ?? 0, // Default to 0
+      remainingSuperLikes: map['remainingSuperLikes'] ?? 0, // Default to 0
     );
   }
 
@@ -152,10 +184,10 @@ class UserModel {
       'yourDisabilityType': yourDisabilityType,
       'describeDisability': describeDisability,
       'whomToConnectWidth': whomToConnectWidth,
+      'whatAreYouSearchingFor': whatAreYouSearchingFor,
       'fcmToken': fcmToken,
       'isOnCall': isOnCall,
       'profilePhotoUrls': profilePhotoUrls,
-      'whatAreYouSearchingFor': whatAreYouSearchingFor,
       'profileComplete': profileComplete,
       'likedUsers': likedUsers,
       'likedBy': likedBy,
@@ -169,13 +201,25 @@ class UserModel {
       'newMatchNotification': newMatchNotification,
       'messageNotification': messageNotification,
       'pushNotification': pushNotification,
-      'blockedUsers': blockedUsers, // Add blockedUsers to the map
-      'newConnectionList': newConnectionList, // Add to map
+      'isProfileBoosted': isProfileBoosted,
+      'blockedUsers': blockedUsers,
+      'newConnectionList': newConnectionList,
+      'introVideoUrl': introVideoUrl,
 
+      // Subscription and Profile Features
+      'subscriptionPlan': subscriptionPlan.name,
+      'subscriptionStartDate': subscriptionStartDate,
+      'subscriptionEndDate': subscriptionEndDate,
+      'isSubscriptionActive': isSubscriptionActive,
+      'profileVisitCount': profileVisitCount,
+      'totalLikesPerDay': totalLikesPerDay,
+      'totalSuperLikesPerDay': totalSuperLikesPerDay,
+      'remainingLikes': remainingLikes,
+      'remainingSuperLikes': remainingSuperLikes,
     };
   }
 
-  // Add copyWith method
+  // CopyWith method for making a new instance of UserModel with updated fields
   UserModel copyWith({
     String? uid,
     String? email,
@@ -212,9 +256,19 @@ class UserModel {
     bool? newMatchNotification,
     bool? messageNotification,
     bool? pushNotification,
-    List<String>? blockedUsers, // New parameter in copyWith
-    List<String>? newConnectionList, // Add to copyWith parameters
-
+    bool? isProfileBoosted,
+    List<String>? blockedUsers,
+    List<String>? newConnectionList,
+    String? introVideoUrl,
+    SubscriptionPlan? subscriptionPlan,
+    String? subscriptionStartDate,
+    String? subscriptionEndDate,
+    bool? isSubscriptionActive,
+    int? profileVisitCount,
+    int? totalLikesPerDay,
+    int? totalSuperLikesPerDay,
+    int? remainingLikes,
+    int? remainingSuperLikes,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -253,10 +307,55 @@ class UserModel {
       newMatchNotification: newMatchNotification ?? this.newMatchNotification,
       messageNotification: messageNotification ?? this.messageNotification,
       pushNotification: pushNotification ?? this.pushNotification,
-      blockedUsers:
-          blockedUsers ?? List.from(this.blockedUsers), // New field in copyWith
-      newConnectionList: newConnectionList ?? List.from(this.newConnectionList)
+      isProfileBoosted: isProfileBoosted ?? this.isProfileBoosted,
+      blockedUsers: blockedUsers ?? List.from(this.blockedUsers),
+      newConnectionList: newConnectionList ?? List.from(this.newConnectionList),
+      introVideoUrl: introVideoUrl ?? this.introVideoUrl,
+      subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,
+      subscriptionStartDate:
+          subscriptionStartDate ?? this.subscriptionStartDate,
+      // String date
+      subscriptionEndDate: subscriptionEndDate ?? this.subscriptionEndDate,
+      // String date
+      isSubscriptionActive: isSubscriptionActive ?? this.isSubscriptionActive,
+      profileVisitCount: profileVisitCount ?? this.profileVisitCount,
+      totalLikesPerDay: totalLikesPerDay ?? this.totalLikesPerDay,
+      totalSuperLikesPerDay: totalSuperLikesPerDay ?? this.totalSuperLikesPerDay,
+      remainingLikes: remainingLikes ?? this.remainingLikes,
+      remainingSuperLikes: remainingSuperLikes ?? this.remainingSuperLikes,
     );
+  }
+}
+
+enum SubscriptionPlan {
+  Basic,
+  Gold,
+  Platinum,
+}
+
+extension SubscriptionPlanExtension on SubscriptionPlan {
+  String get name {
+    switch (this) {
+      case SubscriptionPlan.Basic:
+        return "Basic";
+      case SubscriptionPlan.Gold:
+        return "Gold";
+      case SubscriptionPlan.Platinum:
+        return "Platinum";
+    }
+  }
+
+  static SubscriptionPlan fromString(String plan) {
+    switch (plan) {
+      case "Basic":
+        return SubscriptionPlan.Basic;
+      case "Gold":
+        return SubscriptionPlan.Gold;
+      case "Platinum":
+        return SubscriptionPlan.Platinum;
+      default:
+        return SubscriptionPlan.Basic; // Default to Basic
+    }
   }
 }
 
@@ -271,7 +370,7 @@ class UserModel {
 //   final String location;
 //   final String religion;
 //   final String whoAreYou;
-//   final List<Hobby> hobbies; // Updated to List<Hobby>
+//   final List<Hobby> hobbies;
 //   final String height;
 //   final String doYouSmoke;
 //   final String doYouDrinkAlcohol;
@@ -291,13 +390,15 @@ class UserModel {
 //   final List<String> chatRoomsIdList;
 //   final List<String> matchedUserList;
 //   final bool profileComplete;
-//
-//   // New boolean variables
 //   final bool profileVisibility;
 //   final bool profileVerification;
 //   final bool newMatchNotification;
 //   final bool messageNotification;
 //   final bool pushNotification;
+//   final bool isProfileBoosted;
+//   final List<String> blockedUsers;
+//   final List<String> newConnectionList;
+//   final String introVideoUrl; // New intro video URL field
 //
 //   UserModel({
 //     required this.uid,
@@ -317,11 +418,11 @@ class UserModel {
 //     required this.doYouExercise,
 //     required this.yourDisabilityType,
 //     required this.describeDisability,
-//     required this.profilePhotoUrls,
 //     required this.whomToConnectWidth,
 //     required this.whatAreYouSearchingFor,
 //     required this.fcmToken,
-//     required this.profileComplete,
+//     required this.isOnCall,
+//     required this.profilePhotoUrls,
 //     required this.likedUsers,
 //     required this.likedBy,
 //     required this.superLike,
@@ -329,12 +430,16 @@ class UserModel {
 //     required this.disLikedUsers,
 //     required this.chatRoomsIdList,
 //     required this.matchedUserList,
-//     required this.isOnCall,
-//     required this.profileVisibility, // New field
-//     required this.profileVerification, // New field
-//     required this.newMatchNotification, // New field
-//     required this.messageNotification, // New field
-//     required this.pushNotification, // New field
+//     required this.profileComplete,
+//     required this.profileVisibility,
+//     required this.profileVerification,
+//     required this.newMatchNotification,
+//     required this.messageNotification,
+//     required this.pushNotification,
+//     required this.isProfileBoosted,
+//     required this.blockedUsers,
+//     required this.newConnectionList,
+//     required this.introVideoUrl, // Initialize intro video URL
 //   });
 //
 //   // Factory constructor to create a UserModel from Firestore data
@@ -350,8 +455,9 @@ class UserModel {
 //       location: map['location'] ?? '',
 //       religion: map['religion'] ?? '',
 //       whoAreYou: map['whoAreYou'] ?? '',
-//       isOnCall: map['isOnCall'] ?? '',
-//       hobbies: List<Hobby>.from(map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ?? []),
+//       hobbies: List<Hobby>.from(
+//           map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ??
+//               []),
 //       height: map['height'] ?? '',
 //       doYouSmoke: map['doYouSmoke'] ?? '',
 //       doYouDrinkAlcohol: map['doYouDrinkAlcohol'] ?? '',
@@ -360,7 +466,8 @@ class UserModel {
 //       describeDisability: map['describeDisability'] ?? '',
 //       whomToConnectWidth: map['whomToConnectWidth'] ?? '',
 //       whatAreYouSearchingFor: map['whatAreYouSearchingFor'] ?? '',
-//       fcmToken: map['fcmToken'],
+//       fcmToken: map['fcmToken'] ?? '',
+//       isOnCall: map['isOnCall'] ?? false,
 //       profilePhotoUrls: List<String>.from(map['profilePhotoUrls'] ?? []),
 //       profileComplete: map['profileComplete'] ?? false,
 //       likedUsers: List<String>.from(map['likedUsers'] ?? []),
@@ -370,11 +477,15 @@ class UserModel {
 //       disLikedUsers: List<String>.from(map['disLikedUsers'] ?? []),
 //       chatRoomsIdList: List<String>.from(map['chatRoomsIdList'] ?? []),
 //       matchedUserList: List<String>.from(map['matchedUserList'] ?? []),
-//       profileVisibility: map['profileVisibility'] ?? true, // Default value true
-//       profileVerification: map['profileVerification'] ?? false, // Default value false
-//       newMatchNotification: map['newMatchNotification'] ?? true, // Default value true
-//       messageNotification: map['messageNotification'] ?? true, // Default value true
-//       pushNotification: map['pushNotification'] ?? true, // Default value true
+//       profileVisibility: map['profileVisibility'] ?? true,
+//       profileVerification: map['profileVerification'] ?? false,
+//       newMatchNotification: map['newMatchNotification'] ?? true,
+//       messageNotification: map['messageNotification'] ?? true,
+//       pushNotification: map['pushNotification'] ?? true,
+//       isProfileBoosted: map['isProfileBoosted'] ?? false,
+//       blockedUsers: List<String>.from(map['blockedUsers'] ?? []),
+//       newConnectionList: List<String>.from(map['newConnectionList'] ?? []),
+//       introVideoUrl: map['introVideoUrl'] ?? '', // Parse intro video URL
 //     );
 //   }
 //
@@ -399,10 +510,10 @@ class UserModel {
 //       'yourDisabilityType': yourDisabilityType,
 //       'describeDisability': describeDisability,
 //       'whomToConnectWidth': whomToConnectWidth,
+//       'whatAreYouSearchingFor': whatAreYouSearchingFor,
 //       'fcmToken': fcmToken,
 //       'isOnCall': isOnCall,
 //       'profilePhotoUrls': profilePhotoUrls,
-//       'whatAreYouSearchingFor': whatAreYouSearchingFor,
 //       'profileComplete': profileComplete,
 //       'likedUsers': likedUsers,
 //       'likedBy': likedBy,
@@ -411,11 +522,15 @@ class UserModel {
 //       'disLikedUsers': disLikedUsers,
 //       'chatRoomsIdList': chatRoomsIdList,
 //       'matchedUserList': matchedUserList,
-//       'profileVisibility': profileVisibility, // New field
-//       'profileVerification': profileVerification, // New field
-//       'newMatchNotification': newMatchNotification, // New field
-//       'messageNotification': messageNotification, // New field
-//       'pushNotification': pushNotification, // New field
+//       'profileVisibility': profileVisibility,
+//       'profileVerification': profileVerification,
+//       'newMatchNotification': newMatchNotification,
+//       'messageNotification': messageNotification,
+//       'pushNotification': pushNotification,
+//       'isProfileBoosted': isProfileBoosted,
+//       'blockedUsers': blockedUsers,
+//       'newConnectionList': newConnectionList,
+//       'introVideoUrl': introVideoUrl, // Add intro video URL to the map
 //     };
 //   }
 //
@@ -451,11 +566,15 @@ class UserModel {
 //     List<String>? chatRoomsIdList,
 //     List<String>? matchedUserList,
 //     bool? profileComplete,
-//     bool? profileVisibility, // New field
-//     bool? profileVerification, // New field
-//     bool? newMatchNotification, // New field
-//     bool? messageNotification, // New field
-//     bool? pushNotification, // New field
+//     bool? profileVisibility,
+//     bool? profileVerification,
+//     bool? newMatchNotification,
+//     bool? messageNotification,
+//     bool? pushNotification,
+//     bool? isProfileBoosted,
+//     List<String>? blockedUsers,
+//     List<String>? newConnectionList,
+//     String? introVideoUrl, // New parameter in copyWith
 //   }) {
 //     return UserModel(
 //       uid: uid ?? this.uid,
@@ -476,7 +595,8 @@ class UserModel {
 //       yourDisabilityType: yourDisabilityType ?? this.yourDisabilityType,
 //       describeDisability: describeDisability ?? this.describeDisability,
 //       whomToConnectWidth: whomToConnectWidth ?? this.whomToConnectWidth,
-//       whatAreYouSearchingFor: whatAreYouSearchingFor ?? this.whatAreYouSearchingFor,
+//       whatAreYouSearchingFor:
+//       whatAreYouSearchingFor ?? this.whatAreYouSearchingFor,
 //       fcmToken: fcmToken ?? this.fcmToken,
 //       isOnCall: isOnCall ?? this.isOnCall,
 //       profilePhotoUrls: profilePhotoUrls ?? List.from(this.profilePhotoUrls),
@@ -488,11 +608,16 @@ class UserModel {
 //       chatRoomsIdList: chatRoomsIdList ?? List.from(this.chatRoomsIdList),
 //       matchedUserList: matchedUserList ?? List.from(this.matchedUserList),
 //       profileComplete: profileComplete ?? this.profileComplete,
-//       profileVisibility: profileVisibility ?? this.profileVisibility, // New field
-//       profileVerification: profileVerification ?? this.profileVerification, // New field
-//       newMatchNotification: newMatchNotification ?? this.newMatchNotification, // New field
-//       messageNotification: messageNotification ?? this.messageNotification, // New field
-//       pushNotification: pushNotification ?? this.pushNotification, // New field
+//       profileVisibility: profileVisibility ?? this.profileVisibility,
+//       profileVerification: profileVerification ?? this.profileVerification,
+//       newMatchNotification: newMatchNotification ?? this.newMatchNotification,
+//       messageNotification: messageNotification ?? this.messageNotification,
+//       pushNotification: pushNotification ?? this.pushNotification,
+//       isProfileBoosted: isProfileBoosted ?? this.isProfileBoosted,
+//       blockedUsers: blockedUsers ?? List.from(this.blockedUsers),
+//       newConnectionList:
+//       newConnectionList ?? List.from(this.newConnectionList),
+//       introVideoUrl: introVideoUrl ?? this.introVideoUrl, // Add intro video URL
 //     );
 //   }
 // }

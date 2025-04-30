@@ -9,7 +9,6 @@ import 'package:get/get.dart';
 import '../../../../utils/constants/list.dart';
 
 class HeightScreen extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   HeightScreen({super.key});
 
@@ -19,6 +18,8 @@ class HeightScreen extends GetView<SignUpScreenController> {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
+    controller.printAllData();
+
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -79,8 +80,6 @@ class HeightScreen extends GetView<SignUpScreenController> {
                       text: 'Next',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
-
-
                           controller.doYouSmoke = '';
                           Get.to(() => SmokeScreen());
                         }

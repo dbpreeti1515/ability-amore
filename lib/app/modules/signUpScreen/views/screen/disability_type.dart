@@ -13,7 +13,6 @@ import 'connect_screen.dart';
 
 
 class DisablityScreen extends GetView<SignUpScreenController> {
-  SignUpScreenController controller = Get.put(SignUpScreenController());
 
   DisablityScreen({super.key});
 
@@ -21,6 +20,8 @@ class DisablityScreen extends GetView<SignUpScreenController> {
 
   @override
   Widget build(BuildContext context) {
+    controller.printAllData();
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(

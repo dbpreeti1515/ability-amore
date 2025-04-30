@@ -40,7 +40,8 @@ class EditProfileController extends GetxController {
 
   void initialData() async {
     nameController = TextEditingController(text: currentUserData.value!.name);
-    describeDisabilityController.text = currentUserData.value!.describeDisability;
+    describeDisabilityController.text =
+        currentUserData.value!.describeDisability;
     String heightString = currentUserData.value!.height;
     RegExp regExp = RegExp(r'([0-9.]+)\s*(\D+)');
     var match = regExp.firstMatch(heightString);
@@ -109,7 +110,34 @@ class EditProfileController extends GetxController {
       isLoading.value = false;
       MySnackBar.showToast();
     }
+  }
 
+  // RxString videoUrl = ''.obs;
+  RxBool isVideoUploading = false.obs;
+
+  Future<String?> uploadVideoToFirebase(File videoFile) async {
+    isVideoUploading.value = true;
+    try {
+      final fileName = videoFile.path.split('/').last;
+      // Upload video to Firebase Storage
+      final storageRef =
+          FirebaseStorage.instance.ref().child('videos/$fileName');
+      final uploadTask = storageRef.putFile(videoFile);
+
+      // Wait for upload to complete
+      final snapshot = await uploadTask.whenComplete(() {});
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+      isVideoUploading.value = false;
+      currentUserData.value =
+          currentUserData.value!.copyWith(introVideoUrl: downloadUrl);
+      // currentUserData.value.introVideoUrl = downloadUrl;
+      print('Video uploaded! URL: $downloadUrl');
+      return downloadUrl; // Return the video URL
+    } catch (e) {
+      isVideoUploading.value = false;
+      print('Error uploading video: $e');
+      return null;
+    }
   }
 }
 //

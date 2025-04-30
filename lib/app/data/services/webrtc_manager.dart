@@ -139,33 +139,25 @@ class WebRtcManager {
         }
       });
     });
-
     return roomId!;
   }
-
   /// Join an existing room
   Future<void> joinRoom(String roomId, RTCVideoRenderer remoteRenderer,BuildContext context) async {
     FirebaseFirestore db = FirebaseFirestore.instance;
     DocumentReference roomRef = db.collection('rooms').doc(roomId);
     var roomSnapshot = await roomRef.get();
     print('Got room ${roomSnapshot.exists}');
-
     if (roomSnapshot.exists) {
       // Create Peer Connection
       peerConnection = await createPeerConnection(configuration);
       registerPeerConnectionListeners();
-
       // Get local media stream
       if (localStream == null) {
         localStream = await _getUserMedia();
       }
-
-      // Add local stream tracks to peer connection
       localStream?.getTracks().forEach((track) {
         peerConnection?.addTrack(track, localStream!);
       });
-
-      // Handle remote tracks
       peerConnection?.onTrack = (RTCTrackEvent event) {
         if (event.streams.isNotEmpty) {
           remoteStream = event.streams[0];
@@ -173,8 +165,6 @@ class WebRtcManager {
           onAddRemoteStream?.call(remoteStream!);
         }
       };
-
-      // Listen for caller's ICE candidates
       roomRef.collection('callerCandidates').snapshots().listen((snapshot) {
         snapshot.docChanges.forEach((change) {
           if (change.type == DocumentChangeType.added) {
@@ -190,9 +180,6 @@ class WebRtcManager {
           }
         });
       });
-
-
-      // Get the room's offer and set remote description
       var data = roomSnapshot.data() as Map<String, dynamic>;
       var offer = data['offer'];
       this.roomId = roomId;

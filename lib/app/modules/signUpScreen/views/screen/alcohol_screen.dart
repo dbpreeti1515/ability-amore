@@ -21,7 +21,8 @@ class AlcoholScreen extends GetView<SignUpScreenController> {
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
-    final controller = SignUpScreenController.instance;
+    controller.printAllData();
+
     return SingleInput(
       title: 'Do You Drink Alcohol?',
       subtitle: 'Tell us about your alcohol consumption',

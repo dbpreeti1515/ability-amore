@@ -11,7 +11,8 @@ import 'package:get/get.dart';
 import '../controllers/login_with_email_screen_controller.dart';
 
 class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
-  const LoginWithEmailScreenView({super.key});
+   LoginWithEmailScreenView({super.key});
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                 child: SizedBox(
                   width: width * 0.8,
                   child: Form(
-                    key: controller.formKey,
+                    key: formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -83,7 +84,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                           text: 'Login',
                           onPressed: () {
 
-                            if(controller.formKey.currentState!.validate()){
+                            if(formKey.currentState!.validate()){
                               controller.loginWithEmailPassword();
                               // Get.toNamed(Routes.NAVIGATION_SCREEN);
                             }

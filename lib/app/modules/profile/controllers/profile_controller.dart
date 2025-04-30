@@ -13,6 +13,7 @@ class ProfileController extends GetxController {
   var completionPercentage = 15.obs;
   RxBool isProfileCompleted = false.obs;
   RxBool isProfileCard = true.obs;
+  RxBool isUserPlatinum = false.obs;
 
   void updateCompletionPercentage(int percentage) {
     completionPercentage.value = percentage;
@@ -21,12 +22,15 @@ class ProfileController extends GetxController {
   Rx<UserModel?> currentUserData = Rx<UserModel?>(null);
   GlobalUserController userController = Get.find<GlobalUserController>();
 
-
   void bindCurrentUser() {
     // Bind to the userController's currentUser so that it updates automatically
     ever(userController.currentUser, (user) {
       currentUserData.value = user;
-      currentUserData.refresh();  // This refresh ensures any listeners or UI tied to currentUserData will update
+
+      isUserPlatinum.value = currentUserData.value?.subscriptionPlan == SubscriptionPlan.Platinum;
+
+      currentUserData
+          .refresh(); // This refresh ensures any listeners or UI tied to currentUserData will update
     });
   }
 

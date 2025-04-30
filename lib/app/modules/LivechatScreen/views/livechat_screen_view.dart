@@ -92,7 +92,6 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
                               horizontal: 16.0, vertical: 14.0),
                           hintStyle: TextStyle(fontSize: width * 0.04),
                         ),
-
                         style: TextStyle(fontSize: width * 0.04),
                       ),
                     ),
@@ -121,16 +120,15 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
       ),
     );
   }
-
    void _showAttachmentOptions(BuildContext context, double width) {
      showModalBottomSheet(
        context: context,
-       shape: RoundedRectangleBorder(
+       shape: const RoundedRectangleBorder(
          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
        ),
        builder: (context) {
          return Container(
-           padding: EdgeInsets.all(16),
+           padding: const EdgeInsets.all(16),
            child: Row(
              mainAxisAlignment: MainAxisAlignment.spaceAround,
              children: [
@@ -144,7 +142,6 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
        },
      );
    }
-
    Widget _buildAttachmentOption(BuildContext context, IconData icon, String label, Color color) {
      return Column(
        mainAxisSize: MainAxisSize.min,
@@ -154,8 +151,8 @@ class LivechatScreenView extends GetView<LivechatScreenController> {
            backgroundColor: color,
            child: Icon(icon, color: Colors.white, size: 30),
          ),
-         SizedBox(height: 8),
-         Text(label, style: TextStyle(fontSize: 14)),
+         const SizedBox(height: 8),
+         Text(label, style: const TextStyle(fontSize: 14)),
        ],
      );
    }

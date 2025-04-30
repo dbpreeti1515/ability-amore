@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
-import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -16,8 +15,7 @@ import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/utils/constants/enums.dart';
 import 'package:proximity_sensor/proximity_sensor.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:sound_mode/sound_mode.dart';
-import 'package:sound_mode/utils/ringer_mode_statuses.dart';
+
 import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -163,10 +161,11 @@ class CallController extends GetxController {
     if (callStatus == DuringCallStatus.calling) {
       await _handleOutgoingCall();
     } else if (callStatus == DuringCallStatus.ringing) {
-      _playRingtoneAndVibrate();
+      // _playRingtoneAndVibrate();
     } else if (callStatus == DuringCallStatus.accepted) {
       await _joinRoom();
     }
+
 
     listenToCallStatus(roomId!);
   }
@@ -219,21 +218,21 @@ class CallController extends GetxController {
     });
   }
 
-  Future<void> _playRingtoneAndVibrate() async {
-    try {
-      RingerModeStatus ringerStatus = await SoundMode.ringerModeStatus;
-      if (ringerStatus == RingerModeStatus.normal) {
-        await player.setAsset('assets/rington/rington.mp3');
-        player.play();
-      }
-      bool? hasVibrator = await Vibration.hasVibrator();
-      if (ringerStatus != RingerModeStatus.silent && hasVibrator == true) {
-        Vibration.vibrate(pattern: [500, 1000, 500, 2000], repeat: 0);
-      }
-    } catch (e) {
-      print("Error playing ringtone: $e");
-    }
-  }
+  // Future<void> _playRingtoneAndVibrate() async {
+  //   try {
+  //     RingerModeStatus ringerStatus = await SoundMode.ringerModeStatus;
+  //     if (ringerStatus == RingerModeStatus.normal) {
+  //       await player.setAsset('assets/rington/rington.mp3');
+  //       player.play();
+  //     }
+  //     bool? hasVibrator = await Vibration.hasVibrator();
+  //     if (ringerStatus != RingerModeStatus.silent && hasVibrator == true) {
+  //       Vibration.vibrate(pattern: [500, 1000, 500, 2000], repeat: 0);
+  //     }
+  //   } catch (e) {
+  //     print("Error playing ringtone: $e");
+  //   }
+  // }
 
   Future<void> acceptCall(BuildContext context) async {
     try {
