@@ -4,7 +4,6 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
-  awesome_notifications
   cloud_firestore
   connectivity_plus
   file_selector_windows
@@ -12,6 +11,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   firebase_core
   firebase_storage
   flutter_tts
+  flutter_volume_controller
   flutter_webrtc
   geolocator_windows
   permission_handler_windows

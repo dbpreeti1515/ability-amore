@@ -1,6 +1,7 @@
 buildscript {
 //    ext.kotlin_version = '1.8.10'  // Update to 1.9.10, as required by your error
-    ext.kotlin_version = "1.8.0"
+//    ext.kotlin_version = "1.8.0"
+    ext.kotlin_version = '1.9.0'  // Update to the compatible Kotlin version
 
 
     repositories {
@@ -11,7 +12,9 @@ buildscript {
 //        classpath 'com.android.tools.build:gradle:8.1.0'  // Update to a version compatible with Gradle 8.x
 //        classpath 'com.android.tools.build:gradle:8.0.2' // Adjust to your version
         classpath 'com.google.gms:google-services:4.3.15' // Ensure this line is present
-        classpath 'com.android.tools.build:gradle:7.2.2'  // Or a compatible version
+//        classpath 'com.android.tools.build:gradle:7.2.2'  // Or a compatible version
+        classpath 'com.android.tools.build:gradle:8.6.0'  // Update to 8.6.0 or higher
+
 //        classpath 'com.android.tools.build:gradle:7.4.2'  // Example AGP 7.x version
 
 //        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
@@ -26,6 +29,7 @@ allprojects {
     repositories {
         google() // This is correct
         mavenCentral()
+
     }
 
 }
