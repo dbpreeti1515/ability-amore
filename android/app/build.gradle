@@ -25,7 +25,8 @@ if (flutterVersionName == null) {
 
 
 android {
-//    namespace "com.abilityAmore.ability_amore"
+
+    ndkVersion = "26.3.11579264"  // Change to match the required NDK version
     namespace "com.ability.abilityAmore"
     compileSdk 35
     ndkVersion "26.1.10909125"
