@@ -5,8 +5,11 @@ buildscript {
 
 
     repositories {
-        google() // This is correct
         mavenCentral()
+        gradlePluginPortal()
+
+        google() // This is correct
+
     }
     dependencies {
 //        classpath 'com.android.tools.build:gradle:8.1.0'  // Update to a version compatible with Gradle 8.x

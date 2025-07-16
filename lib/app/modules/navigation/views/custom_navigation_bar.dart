@@ -11,29 +11,31 @@ class CustomBottomNavigationBar extends StatelessWidget {
   final controller = Get.put(NavController());
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            offset: Offset(0, -1),
-            blurRadius: 10,
-            color: Colors.black12,
-          ),
-        ],
-      ),
-      child: Obx(() {
-        var controller = Get.find<NavController>();
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(AppSvg.home,AppSvg.homeOutline, AppText.home, 0, controller),
-            _buildNavItem(AppSvg.heart,AppSvg.heartOutline, AppText.matches, 1, controller),
-            _buildNavItem(AppSvg.message,AppSvg.messageOutline, AppText.chats, 2, controller),
-            _buildNavItem(AppSvg.profile,AppSvg.userOutline, AppText.profile, 3, controller),
+    return SafeArea(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(0, -1),
+              blurRadius: 10,
+              color: Colors.black12,
+            ),
           ],
-        );
-      }),
+        ),
+        child: Obx(() {
+          var controller = Get.find<NavController>();
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(AppSvg.home,AppSvg.homeOutline, AppText.home, 0, controller),
+              _buildNavItem(AppSvg.heart,AppSvg.heartOutline, AppText.matches, 1, controller),
+              _buildNavItem(AppSvg.message,AppSvg.messageOutline, AppText.chats, 2, controller),
+              _buildNavItem(AppSvg.profile,AppSvg.userOutline, AppText.profile, 3, controller),
+            ],
+          );
+        }),
+      ),
     );
   }
 

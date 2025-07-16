@@ -1,28 +1,28 @@
-
-import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
-
-
-
-
-
-class RTCVideoRendererWidget extends StatelessWidget {
-  final RTCVideoRenderer renderer;
-
-  RTCVideoRendererWidget({required this.renderer});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 200,
-      color: Colors.black,
-      child: RTCVideoView(
-        renderer,
-        objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-      ),
-    );
-  }
-}
+//
+// import 'package:flutter/material.dart';
+// import 'package:flutter_webrtc/flutter_webrtc.dart';
+//
+//
+//
+//
+//
+// class RTCVideoRendererWidget extends StatelessWidget {
+//   final RTCVideoRenderer renderer;
+//
+//   RTCVideoRendererWidget({required this.renderer});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       height: 200,
+//       color: Colors.black,
+//       child: RTCVideoView(
+//         renderer,
+//         objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+//       ),
+//     );
+//   }
+// }
 
 
 // import 'package:flutter/material.dart';

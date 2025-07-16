@@ -8,6 +8,7 @@ class HomePage extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery
         .sizeOf(context)
         .height;

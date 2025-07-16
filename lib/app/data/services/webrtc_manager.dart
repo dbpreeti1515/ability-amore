@@ -1,416 +1,416 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
+// import 'package:flutter_webrtc/flutter_webrtc.dart';
 
-typedef StreamStateCallback = void Function(MediaStream stream);
-
-class WebRtcManager {
-  Map<String, dynamic> configuration = {
-    'iceServers': [
-      {
-        'urls': [
-          'stun:stun1.l.google.com:19302',
-          'stun:stun2.l.google.com:19302'
-        ]
-      }
-    ]
-  };
-
-  RTCPeerConnection? peerConnection;
-  MediaStream? localStream;
-  MediaStream? remoteStream;
-  String? roomId;
-  String? currentRoomText;
-  StreamStateCallback? onAddRemoteStream;
-
-  /// Create a new room and set up peer connection
-  Future<String> createRoom(RTCVideoRenderer remoteRenderer,BuildContext context) async {
-    FirebaseFirestore db = FirebaseFirestore.instance;
-    DocumentReference roomRef = db.collection('rooms').doc();
-
-    print('Create PeerConnection with configuration: $configuration');
-
-    // Create Peer Connection
-    peerConnection = await createPeerConnection(configuration);
-    registerPeerConnectionListeners();
-
-    // Get local media stream
-    if (localStream == null) {
-      localStream = await _getUserMedia();
-    }
-
-    // Add local stream tracks to peer connection
-    localStream?.getTracks().forEach((track) {
-      peerConnection?.addTrack(track, localStream!);
-    });
-
-    // Collect ICE candidates
-    var callerCandidatesCollection = roomRef.collection('callerCandidates');
-    peerConnection?.onIceCandidate = (RTCIceCandidate candidate) {
-      print('Got candidate: ${candidate.toMap()}');
-      callerCandidatesCollection.add(candidate.toMap());
-    };
-
-    // Create and set offer SDP
-    RTCSessionDescription offer = await peerConnection!.createOffer();
-    await peerConnection!.setLocalDescription(offer);
-    print('Created offer: $offer');
-
-    // Save the offer in Firestore
-    // Map<String, dynamic> roomWithOffer = {'offer': offer.toMap()};
-    Map<String, dynamic> roomWithOffer = {
-      'offer': offer.toMap(),
-      'callEnded': false  // Add callEnded field with default value false
-    };
-
-    await roomRef.set(roomWithOffer);
-    roomId = roomRef.id;
-    print('New room created with offer. Room ID: $roomId');
-    currentRoomText = 'Current room is $roomId - You are the caller!';
-
-    // Handle remote tracks
-    peerConnection?.onTrack = (RTCTrackEvent event) {
-      if (event.streams.isNotEmpty) {
-        remoteStream = event.streams[0];
-        remoteRenderer.srcObject = remoteStream;
-        onAddRemoteStream?.call(remoteStream!);
-      }
-    };
-    // Listen for remote session description and call-ended field
-    roomRef.snapshots().listen((snapshot) async {
-      if (!snapshot.exists || snapshot.data() == null) {
-        print('Room document no longer exists or is null');
-        return;
-      }
-      print('Got updated room: ${snapshot.data()}');
-      Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
-
-      // Check if the call has ended
-
-      // Check if call ended
-      // if (data['callEnded'] == true) {
-      //   print('The other user has ended the call');
-      //   // await hangUp(remoteRenderer);
-      //   Navigator.pop(context);  // Navigate back when the call ends
-      //   // End the call on the current device
-      // }
-      // Set remote description from answer if available
-      if (peerConnection != null &&
-          peerConnection!.signalingState != RTCSignalingState.RTCSignalingStateClosed) {
-        if (data['answer'] != null) {
-          RTCSessionDescription answer = RTCSessionDescription(
-            data['answer']['sdp'],
-            data['answer']['type'],
-          );
-          try {
-            await peerConnection?.setRemoteDescription(answer);
-            print('Remote description set successfully');
-          } catch (e) {
-            print('Error setting remote description: $e');
-          }
-        }
-      } else {
-        print('Peer connection is closed or invalid, skipping remote description');
-      }
-
-      // if (data['answer'] != null) {
-      //   RTCSessionDescription answer = RTCSessionDescription(
-      //     data['answer']['sdp'],
-      //     data['answer']['type'],
-      //   );
-      //   await peerConnection?.setRemoteDescription(answer);
-      // }
-    });
-
-    // Listen for callee ICE candidates
-    roomRef.collection('calleeCandidates').snapshots().listen((snapshot) {
-      snapshot.docChanges.forEach((change) {
-        if (change.type == DocumentChangeType.added) {
-          Map<String, dynamic> data = change.doc.data() as Map<String, dynamic>;
-          print('Got new remote ICE candidate: ${jsonEncode(data)}');
-          peerConnection!.addCandidate(
-            RTCIceCandidate(
-              data['candidate'],
-              data['sdpMid'],
-              data['sdpMLineIndex'],
-            ),
-          );
-        }
-      });
-    });
-    return roomId!;
-  }
-  /// Join an existing room
-  Future<void> joinRoom(String roomId, RTCVideoRenderer remoteRenderer,BuildContext context) async {
-    FirebaseFirestore db = FirebaseFirestore.instance;
-    DocumentReference roomRef = db.collection('rooms').doc(roomId);
-    var roomSnapshot = await roomRef.get();
-    print('Got room ${roomSnapshot.exists}');
-    if (roomSnapshot.exists) {
-      // Create Peer Connection
-      peerConnection = await createPeerConnection(configuration);
-      registerPeerConnectionListeners();
-      // Get local media stream
-      if (localStream == null) {
-        localStream = await _getUserMedia();
-      }
-      localStream?.getTracks().forEach((track) {
-        peerConnection?.addTrack(track, localStream!);
-      });
-      peerConnection?.onTrack = (RTCTrackEvent event) {
-        if (event.streams.isNotEmpty) {
-          remoteStream = event.streams[0];
-          remoteRenderer.srcObject = remoteStream;
-          onAddRemoteStream?.call(remoteStream!);
-        }
-      };
-      roomRef.collection('callerCandidates').snapshots().listen((snapshot) {
-        snapshot.docChanges.forEach((change) {
-          if (change.type == DocumentChangeType.added) {
-            Map<String, dynamic> data = change.doc.data() as Map<String, dynamic>;
-            print('Got new remote ICE candidate: ${jsonEncode(data)}');
-            peerConnection!.addCandidate(
-              RTCIceCandidate(
-                data['candidate'],
-                data['sdpMid'],
-                data['sdpMLineIndex'],
-              ),
-            );
-          }
-        });
-      });
-      var data = roomSnapshot.data() as Map<String, dynamic>;
-      var offer = data['offer'];
-      this.roomId = roomId;
-      await peerConnection?.setRemoteDescription(
-        RTCSessionDescription(offer['sdp'], offer['type']),
-      );
-      print('Set remote description from offer.');
-      // Create and set answer SDP
-      var answer = await peerConnection!.createAnswer();
-      await peerConnection!.setLocalDescription(answer);
-      print('Created answer and set local description.');
-
-      // Update the room with the answer
-      Map<String, dynamic> roomWithAnswer = {
-        'answer': {'type': answer.type, 'sdp': answer.sdp}
-      };
-      await roomRef.update(roomWithAnswer);
-      print('Updated room with answer.');
-
-      // Listen for call-ended field and terminate if the call is ended
-
-
-      roomRef.snapshots().listen((snapshot) async {
-        if (!snapshot.exists || snapshot.data() == null) {
-          print('Room document no longer exists or is null');
-          return;
-        }
-        if (!snapshot.exists) return;
-        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
-        // Check if the call has ended
-
-        // Check if call ended
-        // if (data['callEnded'] == true) {
-        //   print('The other user has ended the call');
-        //   // await hangUp(remoteRenderer);
-        //   Navigator.pop(context);  // Navigate back when the call ends
-        //
-        //
-        //
-        //   // End the call on the current device
-        // }
-
-      });
-
-      // Listen for callee ICE candidates
-      var calleeCandidatesCollection = roomRef.collection('calleeCandidates');
-      peerConnection!.onIceCandidate = (RTCIceCandidate candidate) {
-        print('Got ICE candidate: ${candidate.toMap()}');
-        calleeCandidatesCollection.add(candidate.toMap());
-      };
-    }
-  }
-
-  /// Handle media opening for local and remote video streams
-  ///
-  ///
-  ///
-  // Future<void> openMicrophoneOnly(RTCVideoRenderer localRenderer) async {
-  //   // Get only the audio stream (microphone)
-  //   localStream = await navigator.mediaDevices.getUserMedia({
-  //     'audio': true,  // Enable only audio
-  //     'video': false, // Disable video
-  //   });
-  //
-  //   // Assign the local stream to the renderer
-  //   localRenderer.srcObject = localStream;
-  // }
-
-  Future<void> openMicrophoneOnly(
-      RTCVideoRenderer localVideo,
-      RTCVideoRenderer remoteVideo,
-      ) async {
-    try {
-      // Get user media (camera and microphone)
-
-      print("***************************************************************");
-      var stream = await navigator.mediaDevices.getUserMedia({
-        'video': false,
-        'audio': true,
-      });
-
-      // Set the local stream to local video renderer
-      localVideo.srcObject = stream;
-      localStream = stream;
-
-      remoteVideo.srcObject = null;
-      print("User media opened successfully.");
-    } catch (e) {
-      print("Error opening user media: $e");
-    }
-  }
-
-
-  Future<void> openUserMedia(
-      RTCVideoRenderer localVideo,
-      RTCVideoRenderer remoteVideo,
-      ) async {
-    try {
-      // Get user media (camera and microphone)
-      var stream = await navigator.mediaDevices.getUserMedia({
-        'video': true,
-        'audio': true,
-      });
-
-      // Set the local stream to local video renderer
-      localVideo.srcObject = stream;
-      localStream = stream;
-
-      remoteVideo.srcObject = null;
-
-      print("User media opened successfully.");
-    } catch (e) {
-      print("Error opening user media: $e");
-    }
-  }
-  Future<void> hangUp(RTCVideoRenderer localVideo) async {
-    // Check if local stream exists and stop its tracks
-    if (localVideo.srcObject != null) {
-      localVideo.srcObject!.getTracks().forEach((track) => track.stop());
-    }
-
-    // Stop remote stream tracks if it exists
-    remoteStream?.getTracks().forEach((track) => track.stop());
-
-    // Close peer connection if it exists
-    peerConnection?.close();
-    peerConnection = null;
-
-    // Mark the room as ended in Firestore if roomId is not null
-    if (roomId != null) {
-      var db = FirebaseFirestore.instance;
-      var roomRef = db.collection('rooms').doc(roomId);
-      await roomRef.update({'callEnded': true});
-
-      // Clean up Firestore collections
-      var calleeCandidates = await roomRef.collection('calleeCandidates').get();
-      calleeCandidates.docs.forEach((document) => document.reference.delete());
-
-      var callerCandidates = await roomRef.collection('callerCandidates').get();
-      callerCandidates.docs.forEach((document) => document.reference.delete());
-
-      await roomRef.delete();  // Optionally delete the room after the call ends
-    }
-
-    // Dispose of media streams
-    localStream?.dispose();
-    remoteStream?.dispose();
-
-    localStream = null;
-    remoteStream = null;
-  }
-
-  // Future<void> hangUp(RTCVideoRenderer localVideo) async {
-  //   // Stop local stream tracks
-  //   List<MediaStreamTrack> tracks = localVideo.srcObject!.getTracks();
-  //   tracks.forEach((track) {
-  //     track.stop();
-  //   });
-  //   print("((((((((((((((((((((((((((((((((((((((((((((((((((");
-  //   // Stop remote stream if it exists
-  //   if (remoteStream != null) {
-  //     remoteStream!.getTracks().forEach((track) => track.stop());
-  //   }
-  //
-  //   // Close peer connection
-  //   peerConnection?.close();
-  //   peerConnection = null;
-  //
-  //   // Mark the room as ended in Firestore
-  //   if (roomId != null) {
-  //
-  //     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
-  //     var db = FirebaseFirestore.instance;
-  //     var roomRef = db.collection('rooms').doc(roomId);
-  //     await roomRef.update({'callEnded': true}); // Set callEnded to true
-  //     // Clean up Firestore collections
-  //     var calleeCandidates = await roomRef.collection('calleeCandidates').get();
-  //     calleeCandidates.docs.forEach((document) => document.reference.delete());
-  //
-  //     var callerCandidates = await roomRef.collection('callerCandidates').get();
-  //     callerCandidates.docs.forEach((document) => document.reference.delete());
-  //     await roomRef.delete();  // Optionally delete the room after the call ends
-  //   }
-  //
-  //   // Dispose of media streams
-  //   localStream?.dispose();
-  //   remoteStream?.dispose();
-  //
-  //   localStream = null;
-  //   remoteStream = null;
-  // }
-
-
-
-  /// Get user media (camera and microphone)
-  Future<MediaStream> _getUserMedia() async {
-    final Map<String, dynamic> mediaConstraints = {
-      'audio': true,
-      'video': {
-        'facingMode': 'user',
-      },
-    };
-    return await navigator.mediaDevices.getUserMedia(mediaConstraints);
-  }
-
-  /// Register peer connection listeners for debugging purposes
-  void registerPeerConnectionListeners() {
-    peerConnection?.onIceGatheringState = (RTCIceGatheringState state) {
-      print('ICE gathering state changed: $state');
-    };
-
-    peerConnection?.onConnectionState = (RTCPeerConnectionState state) {
-      print('Connection state change: $state');
-    };
-
-    peerConnection?.onSignalingState = (RTCSignalingState state) {
-      print('Signaling state change: $state');
-    };
-
-    peerConnection?.onTrack = (RTCTrackEvent event) {
-      print("Got remote track: ${event.track.kind}");
-      if (event.track.kind == 'video') {
-        // Handle video track
-        event.streams[0].getVideoTracks().forEach((track) {
-          remoteStream = event.streams[0];
-          onAddRemoteStream?.call(remoteStream!);
-        });
-      }
-    };
-  }
-}
+// typedef StreamStateCallback = void Function(MediaStream stream);
+//
+// class WebRtcManager {
+//   Map<String, dynamic> configuration = {
+//     'iceServers': [
+//       {
+//         'urls': [
+//           'stun:stun1.l.google.com:19302',
+//           'stun:stun2.l.google.com:19302'
+//         ]
+//       }
+//     ]
+//   };
+//
+//   RTCPeerConnection? peerConnection;
+//   MediaStream? localStream;
+//   MediaStream? remoteStream;
+//   String? roomId;
+//   String? currentRoomText;
+//   StreamStateCallback? onAddRemoteStream;
+//
+//   /// Create a new room and set up peer connection
+//   Future<String> createRoom(RTCVideoRenderer remoteRenderer,BuildContext context) async {
+//     FirebaseFirestore db = FirebaseFirestore.instance;
+//     DocumentReference roomRef = db.collection('rooms').doc();
+//
+//     print('Create PeerConnection with configuration: $configuration');
+//
+//     // Create Peer Connection
+//     peerConnection = await createPeerConnection(configuration);
+//     registerPeerConnectionListeners();
+//
+//     // Get local media stream
+//     if (localStream == null) {
+//       localStream = await _getUserMedia();
+//     }
+//
+//     // Add local stream tracks to peer connection
+//     localStream?.getTracks().forEach((track) {
+//       peerConnection?.addTrack(track, localStream!);
+//     });
+//
+//     // Collect ICE candidates
+//     var callerCandidatesCollection = roomRef.collection('callerCandidates');
+//     peerConnection?.onIceCandidate = (RTCIceCandidate candidate) {
+//       print('Got candidate: ${candidate.toMap()}');
+//       callerCandidatesCollection.add(candidate.toMap());
+//     };
+//
+//     // Create and set offer SDP
+//     RTCSessionDescription offer = await peerConnection!.createOffer();
+//     await peerConnection!.setLocalDescription(offer);
+//     print('Created offer: $offer');
+//
+//     // Save the offer in Firestore
+//     // Map<String, dynamic> roomWithOffer = {'offer': offer.toMap()};
+//     Map<String, dynamic> roomWithOffer = {
+//       'offer': offer.toMap(),
+//       'callEnded': false  // Add callEnded field with default value false
+//     };
+//
+//     await roomRef.set(roomWithOffer);
+//     roomId = roomRef.id;
+//     print('New room created with offer. Room ID: $roomId');
+//     currentRoomText = 'Current room is $roomId - You are the caller!';
+//
+//     // Handle remote tracks
+//     peerConnection?.onTrack = (RTCTrackEvent event) {
+//       if (event.streams.isNotEmpty) {
+//         remoteStream = event.streams[0];
+//         remoteRenderer.srcObject = remoteStream;
+//         onAddRemoteStream?.call(remoteStream!);
+//       }
+//     };
+//     // Listen for remote session description and call-ended field
+//     roomRef.snapshots().listen((snapshot) async {
+//       if (!snapshot.exists || snapshot.data() == null) {
+//         print('Room document no longer exists or is null');
+//         return;
+//       }
+//       print('Got updated room: ${snapshot.data()}');
+//       Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+//
+//       // Check if the call has ended
+//
+//       // Check if call ended
+//       // if (data['callEnded'] == true) {
+//       //   print('The other user has ended the call');
+//       //   // await hangUp(remoteRenderer);
+//       //   Navigator.pop(context);  // Navigate back when the call ends
+//       //   // End the call on the current device
+//       // }
+//       // Set remote description from answer if available
+//       if (peerConnection != null &&
+//           peerConnection!.signalingState != RTCSignalingState.RTCSignalingStateClosed) {
+//         if (data['answer'] != null) {
+//           RTCSessionDescription answer = RTCSessionDescription(
+//             data['answer']['sdp'],
+//             data['answer']['type'],
+//           );
+//           try {
+//             await peerConnection?.setRemoteDescription(answer);
+//             print('Remote description set successfully');
+//           } catch (e) {
+//             print('Error setting remote description: $e');
+//           }
+//         }
+//       } else {
+//         print('Peer connection is closed or invalid, skipping remote description');
+//       }
+//
+//       // if (data['answer'] != null) {
+//       //   RTCSessionDescription answer = RTCSessionDescription(
+//       //     data['answer']['sdp'],
+//       //     data['answer']['type'],
+//       //   );
+//       //   await peerConnection?.setRemoteDescription(answer);
+//       // }
+//     });
+//
+//     // Listen for callee ICE candidates
+//     roomRef.collection('calleeCandidates').snapshots().listen((snapshot) {
+//       snapshot.docChanges.forEach((change) {
+//         if (change.type == DocumentChangeType.added) {
+//           Map<String, dynamic> data = change.doc.data() as Map<String, dynamic>;
+//           print('Got new remote ICE candidate: ${jsonEncode(data)}');
+//           peerConnection!.addCandidate(
+//             RTCIceCandidate(
+//               data['candidate'],
+//               data['sdpMid'],
+//               data['sdpMLineIndex'],
+//             ),
+//           );
+//         }
+//       });
+//     });
+//     return roomId!;
+//   }
+//   /// Join an existing room
+//   Future<void> joinRoom(String roomId, RTCVideoRenderer remoteRenderer,BuildContext context) async {
+//     FirebaseFirestore db = FirebaseFirestore.instance;
+//     DocumentReference roomRef = db.collection('rooms').doc(roomId);
+//     var roomSnapshot = await roomRef.get();
+//     print('Got room ${roomSnapshot.exists}');
+//     if (roomSnapshot.exists) {
+//       // Create Peer Connection
+//       peerConnection = await createPeerConnection(configuration);
+//       registerPeerConnectionListeners();
+//       // Get local media stream
+//       if (localStream == null) {
+//         localStream = await _getUserMedia();
+//       }
+//       localStream?.getTracks().forEach((track) {
+//         peerConnection?.addTrack(track, localStream!);
+//       });
+//       peerConnection?.onTrack = (RTCTrackEvent event) {
+//         if (event.streams.isNotEmpty) {
+//           remoteStream = event.streams[0];
+//           remoteRenderer.srcObject = remoteStream;
+//           onAddRemoteStream?.call(remoteStream!);
+//         }
+//       };
+//       roomRef.collection('callerCandidates').snapshots().listen((snapshot) {
+//         snapshot.docChanges.forEach((change) {
+//           if (change.type == DocumentChangeType.added) {
+//             Map<String, dynamic> data = change.doc.data() as Map<String, dynamic>;
+//             print('Got new remote ICE candidate: ${jsonEncode(data)}');
+//             peerConnection!.addCandidate(
+//               RTCIceCandidate(
+//                 data['candidate'],
+//                 data['sdpMid'],
+//                 data['sdpMLineIndex'],
+//               ),
+//             );
+//           }
+//         });
+//       });
+//       var data = roomSnapshot.data() as Map<String, dynamic>;
+//       var offer = data['offer'];
+//       this.roomId = roomId;
+//       await peerConnection?.setRemoteDescription(
+//         RTCSessionDescription(offer['sdp'], offer['type']),
+//       );
+//       print('Set remote description from offer.');
+//       // Create and set answer SDP
+//       var answer = await peerConnection!.createAnswer();
+//       await peerConnection!.setLocalDescription(answer);
+//       print('Created answer and set local description.');
+//
+//       // Update the room with the answer
+//       Map<String, dynamic> roomWithAnswer = {
+//         'answer': {'type': answer.type, 'sdp': answer.sdp}
+//       };
+//       await roomRef.update(roomWithAnswer);
+//       print('Updated room with answer.');
+//
+//       // Listen for call-ended field and terminate if the call is ended
+//
+//
+//       roomRef.snapshots().listen((snapshot) async {
+//         if (!snapshot.exists || snapshot.data() == null) {
+//           print('Room document no longer exists or is null');
+//           return;
+//         }
+//         if (!snapshot.exists) return;
+//         Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+//         // Check if the call has ended
+//
+//         // Check if call ended
+//         // if (data['callEnded'] == true) {
+//         //   print('The other user has ended the call');
+//         //   // await hangUp(remoteRenderer);
+//         //   Navigator.pop(context);  // Navigate back when the call ends
+//         //
+//         //
+//         //
+//         //   // End the call on the current device
+//         // }
+//
+//       });
+//
+//       // Listen for callee ICE candidates
+//       var calleeCandidatesCollection = roomRef.collection('calleeCandidates');
+//       peerConnection!.onIceCandidate = (RTCIceCandidate candidate) {
+//         print('Got ICE candidate: ${candidate.toMap()}');
+//         calleeCandidatesCollection.add(candidate.toMap());
+//       };
+//     }
+//   }
+//
+//   /// Handle media opening for local and remote video streams
+//   ///
+//   ///
+//   ///
+//   // Future<void> openMicrophoneOnly(RTCVideoRenderer localRenderer) async {
+//   //   // Get only the audio stream (microphone)
+//   //   localStream = await navigator.mediaDevices.getUserMedia({
+//   //     'audio': true,  // Enable only audio
+//   //     'video': false, // Disable video
+//   //   });
+//   //
+//   //   // Assign the local stream to the renderer
+//   //   localRenderer.srcObject = localStream;
+//   // }
+//
+//   Future<void> openMicrophoneOnly(
+//       RTCVideoRenderer localVideo,
+//       RTCVideoRenderer remoteVideo,
+//       ) async {
+//     try {
+//       // Get user media (camera and microphone)
+//
+//       print("***************************************************************");
+//       var stream = await navigator.mediaDevices.getUserMedia({
+//         'video': false,
+//         'audio': true,
+//       });
+//
+//       // Set the local stream to local video renderer
+//       localVideo.srcObject = stream;
+//       localStream = stream;
+//
+//       remoteVideo.srcObject = null;
+//       print("User media opened successfully.");
+//     } catch (e) {
+//       print("Error opening user media: $e");
+//     }
+//   }
+//
+//
+//   Future<void> openUserMedia(
+//       RTCVideoRenderer localVideo,
+//       RTCVideoRenderer remoteVideo,
+//       ) async {
+//     try {
+//       // Get user media (camera and microphone)
+//       var stream = await navigator.mediaDevices.getUserMedia({
+//         'video': true,
+//         'audio': true,
+//       });
+//
+//       // Set the local stream to local video renderer
+//       localVideo.srcObject = stream;
+//       localStream = stream;
+//
+//       remoteVideo.srcObject = null;
+//
+//       print("User media opened successfully.");
+//     } catch (e) {
+//       print("Error opening user media: $e");
+//     }
+//   }
+//   Future<void> hangUp(RTCVideoRenderer localVideo) async {
+//     // Check if local stream exists and stop its tracks
+//     if (localVideo.srcObject != null) {
+//       localVideo.srcObject!.getTracks().forEach((track) => track.stop());
+//     }
+//
+//     // Stop remote stream tracks if it exists
+//     remoteStream?.getTracks().forEach((track) => track.stop());
+//
+//     // Close peer connection if it exists
+//     peerConnection?.close();
+//     peerConnection = null;
+//
+//     // Mark the room as ended in Firestore if roomId is not null
+//     if (roomId != null) {
+//       var db = FirebaseFirestore.instance;
+//       var roomRef = db.collection('rooms').doc(roomId);
+//       await roomRef.update({'callEnded': true});
+//
+//       // Clean up Firestore collections
+//       var calleeCandidates = await roomRef.collection('calleeCandidates').get();
+//       calleeCandidates.docs.forEach((document) => document.reference.delete());
+//
+//       var callerCandidates = await roomRef.collection('callerCandidates').get();
+//       callerCandidates.docs.forEach((document) => document.reference.delete());
+//
+//       await roomRef.delete();  // Optionally delete the room after the call ends
+//     }
+//
+//     // Dispose of media streams
+//     localStream?.dispose();
+//     remoteStream?.dispose();
+//
+//     localStream = null;
+//     remoteStream = null;
+//   }
+//
+//   // Future<void> hangUp(RTCVideoRenderer localVideo) async {
+//   //   // Stop local stream tracks
+//   //   List<MediaStreamTrack> tracks = localVideo.srcObject!.getTracks();
+//   //   tracks.forEach((track) {
+//   //     track.stop();
+//   //   });
+//   //   print("((((((((((((((((((((((((((((((((((((((((((((((((((");
+//   //   // Stop remote stream if it exists
+//   //   if (remoteStream != null) {
+//   //     remoteStream!.getTracks().forEach((track) => track.stop());
+//   //   }
+//   //
+//   //   // Close peer connection
+//   //   peerConnection?.close();
+//   //   peerConnection = null;
+//   //
+//   //   // Mark the room as ended in Firestore
+//   //   if (roomId != null) {
+//   //
+//   //     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+//   //     var db = FirebaseFirestore.instance;
+//   //     var roomRef = db.collection('rooms').doc(roomId);
+//   //     await roomRef.update({'callEnded': true}); // Set callEnded to true
+//   //     // Clean up Firestore collections
+//   //     var calleeCandidates = await roomRef.collection('calleeCandidates').get();
+//   //     calleeCandidates.docs.forEach((document) => document.reference.delete());
+//   //
+//   //     var callerCandidates = await roomRef.collection('callerCandidates').get();
+//   //     callerCandidates.docs.forEach((document) => document.reference.delete());
+//   //     await roomRef.delete();  // Optionally delete the room after the call ends
+//   //   }
+//   //
+//   //   // Dispose of media streams
+//   //   localStream?.dispose();
+//   //   remoteStream?.dispose();
+//   //
+//   //   localStream = null;
+//   //   remoteStream = null;
+//   // }
+//
+//
+//
+//   /// Get user media (camera and microphone)
+//   Future<MediaStream> _getUserMedia() async {
+//     final Map<String, dynamic> mediaConstraints = {
+//       'audio': true,
+//       'video': {
+//         'facingMode': 'user',
+//       },
+//     };
+//     return await navigator.mediaDevices.getUserMedia(mediaConstraints);
+//   }
+//
+//   /// Register peer connection listeners for debugging purposes
+//   void registerPeerConnectionListeners() {
+//     peerConnection?.onIceGatheringState = (RTCIceGatheringState state) {
+//       print('ICE gathering state changed: $state');
+//     };
+//
+//     peerConnection?.onConnectionState = (RTCPeerConnectionState state) {
+//       print('Connection state change: $state');
+//     };
+//
+//     peerConnection?.onSignalingState = (RTCSignalingState state) {
+//       print('Signaling state change: $state');
+//     };
+//
+//     peerConnection?.onTrack = (RTCTrackEvent event) {
+//       print("Got remote track: ${event.track.kind}");
+//       if (event.track.kind == 'video') {
+//         // Handle video track
+//         event.streams[0].getVideoTracks().forEach((track) {
+//           remoteStream = event.streams[0];
+//           onAddRemoteStream?.call(remoteStream!);
+//         });
+//       }
+//     };
+//   }
+// }
 
 
 // typedef StreamStateCallback = void Function(MediaStream stream);

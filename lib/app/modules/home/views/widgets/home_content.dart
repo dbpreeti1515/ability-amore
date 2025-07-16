@@ -75,6 +75,7 @@ class SwipeCardWidget extends GetView<HomeController> {
         SubscriptionPlan.Platinum;
     return Obx(
       () => Scaffold(
+        backgroundColor: Colors.white,
         appBar: _buildAppBar(height, width),
         body: Column(
           children: [

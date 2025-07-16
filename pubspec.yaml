@@ -31,7 +31,7 @@ dependencies:
   shimmer: ^3.0.0  # Make sure to get the latest version
   flutter_tts: ^4.0.2
   connectivity_plus: ^6.0.5
-  file_picker: ^8.0.6
+  file_picker: ^10.1.2
   url_launcher: ^6.3.1
   open_filex: ^4.7.0
   path_provider: ^2.1.4
@@ -40,12 +40,13 @@ dependencies:
   permission_handler: ^11.0.1
   just_audio: ^0.9.40
   particles_flutter: ^1.0.1
-  flutter_webrtc: ^0.11.7
+#  flutter_webrtc: ^0.11.7
   http:
   firebase_messaging: ^15.1.2
   app_settings: ^5.1.1
   flutter_local_notifications: ^17.2.3
-  vibration: ^1.7.3
+  vibration: ^3.1.3
+  floating: ^6.0.0
 #  awesome_notifications: ^0.9.3+1
   firebase_analytics:  # Check for the latest version
   flutter_email_sender: ^6.0.3
@@ -53,14 +54,18 @@ dependencies:
   wakelock_plus: ^1.2.8
   rxdart: ^0.27.0  # Make sure you use the latest version available
   speech_to_text: ^7.1.0
-  zego_uikit_prebuilt_call: ^4.16.15
-  zego_uikit_signaling_plugin: 2.8.11  # Signaling plugin for invitations
-  zego_express_engine: ^3.18.0  # Or the latest version
+  zego_uikit_prebuilt_call: ^4.17.6
+  zego_uikit_signaling_plugin: ^2.8.0  # Signaling plugin for invitations
+  zego_uikit: ^2.28.21
+  zego_express_engine: ^3.21.0  # Or the latest version
   fl_chart: ^0.30.0
   video_player: ^2.5.0
   dotted_border: ^2.0.0
   screen_brightness: ^2.1.1
-#  sound_mode:
+  rename: ^3.1.0
+
+
+  #  sound_mode:
 #    git:
 #      url: git@github.com:trilokshivhare/sound_mode.git
 #      ref: main

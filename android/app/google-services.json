@@ -7,20 +7,12 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:78190814480:android:52d2437d652d527c87b195",
+        "mobilesdk_app_id": "1:78190814480:android:6cec7a5a8885b4a887b195",
         "android_client_info": {
-          "package_name": "com.ability.ability_amore"
+          "package_name": "com.ability.abilityAmore"
         }
       },
       "oauth_client": [
-        {
-          "client_id": "78190814480-th3tghjrus19233df25n3egpb19aabc4.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ability.ability_amore",
-            "certificate_hash": "445a5c763c9789e06e456ccd6f69b31eb3b3d205"
-          }
-        },
         {
           "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
           "client_type": 3

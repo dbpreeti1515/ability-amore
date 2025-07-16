@@ -4,7 +4,7 @@ import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
+// import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -19,327 +19,327 @@ import 'package:rxdart/rxdart.dart';
 import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-class CallController extends GetxController {
-  late DuringCallStatus callStatus;
-  var isCallRinging = false.obs;
-  var isOppViewBig = true.obs;
-  var isMicMuted = false.obs;
-  var isFrontCamera = true.obs;
-  var isSpeakerEnabled = false.obs;
-  var isCallEnded = false.obs;
-  var isBottomViewShow = true.obs;
-  var isCallActive = false.obs;
-  var floatingVideoPosition = Offset(25, 25).obs;
-  var seconds = 0.obs;
-
-  Timer? timer;
-  final double floatingVideoWidth = Get.width * 0.37;
-  final double floatingVideoHeight = Get.height * 0.25;
-  final double buttonHeight = Get.height * 0.15;
-  final AudioPlayer player = AudioPlayer();
-  late StreamSubscription<int> _proximitySubscription;
-
-  String? roomId;
-  User? currentUser;
-  WebRtcManager webrtcService = WebRtcManager();
-  final RTCVideoRenderer localRenderer = RTCVideoRenderer();
-  final RTCVideoRenderer remoteRenderer = RTCVideoRenderer();
-
-  final UserModel user;
-  final CallType callType;
-  final DuringCallStatus? initialCallStatus;
-  final String? initialRoomId;
-
-  CallController({
-    required this.user,
-    this.initialCallStatus,
-    required this.callType,
-    this.initialRoomId,
-  }) {
-    callStatus = initialCallStatus ?? DuringCallStatus.calling;
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-    _initializeController();
-  }
-
-  Future<void> _initializeController() async {
-    await getCurrentUser();
-    callStatus = initialCallStatus ?? DuringCallStatus.calling;
-    await _checkAndRequestPermissions();
-    _listenToProximitySensor();
-  }
-
-  Future<void> getCurrentUser() async {
-    try {
-      currentUser = await FirebaseAuthService().getCurrentUser();
-    } catch (e) {
-      print("Error getting current user: $e");
-    }
-  }
-
-  void _listenToProximitySensor() {
-    _proximitySubscription = ProximitySensor.events
-        .debounceTime(Duration(milliseconds: 500))
-        .listen((event) {
-      if (event > 0) {
-        WakelockPlus.disable();
-      } else {
-        WakelockPlus.enable();
-      }
-    });
-  }
-
-  @override
-  void onClose() {
-    _disposeResources();
-    super.onClose();
-  }
-
-  void _disposeResources() {
-    if (!isCallEnded.value) {
-      isCallEnded.value = true;
-      webrtcService.hangUp(localRenderer);
-      timer?.cancel();
-      localRenderer.dispose();
-      remoteRenderer.dispose();
-      _proximitySubscription.cancel();
-    }
-  }
-
-  Future<void> _checkAndRequestPermissions() async {
-    List<Permission> permissionsRequired = callType == CallType.audio
-        ? [Permission.microphone]
-        : [Permission.camera, Permission.microphone];
-
-    Map<Permission, PermissionStatus> statuses =
-        await permissionsRequired.request();
-    bool allGranted = statuses.values.every((status) => status.isGranted);
-
-    if (allGranted) {
-      await _initializeWebRTC();
-    } else {
-      _showPermissionDeniedDialog(
-        permanentlyDenied:
-            statuses.values.any((status) => status.isPermanentlyDenied),
-      );
-    }
-  }
-
-  void _showPermissionDeniedDialog({required bool permanentlyDenied}) {
-    showDialog(
-      context: Get.context!,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Permissions Required'),
-          content: Text(permanentlyDenied
-              ? 'Please enable the necessary permissions in the app settings to use this feature.'
-              : 'This feature requires access to your camera and microphone. Please allow the permissions.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                if (permanentlyDenied) {
-                  openAppSettings();
-                }
-                Get.back();
-              },
-              child: Text(permanentlyDenied ? 'Open Settings' : 'Retry'),
-            ),
-            TextButton(onPressed: () => Get.back(), child: Text('Cancel')),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _initializeWebRTC() async {
-    await _initializeRenderers();
-    await _setupMediaBasedOnCallType();
-
-    if (callStatus == DuringCallStatus.calling) {
-      await _handleOutgoingCall();
-    } else if (callStatus == DuringCallStatus.ringing) {
-      // _playRingtoneAndVibrate();
-    } else if (callStatus == DuringCallStatus.accepted) {
-      await _joinRoom();
-    }
-
-
-    listenToCallStatus(roomId!);
-  }
-
-  Future<void> _initializeRenderers() async {
-    await localRenderer.initialize();
-    await remoteRenderer.initialize();
-  }
-
-  Future<void> _setupMediaBasedOnCallType() async {
-    if (callType == CallType.audio) {
-      await webrtcService.openMicrophoneOnly(localRenderer, remoteRenderer);
-      toggleSpeaker();
-    } else {
-      await webrtcService.openUserMedia(localRenderer, remoteRenderer);
-      toggleSpeaker();
-    }
-  }
-
-  Future<void> _handleOutgoingCall() async {
-    roomId = await webrtcService.createRoom(remoteRenderer, Get.context!);
-    await getCurrentUser();
-    if (currentUser != null && user.fcmToken.isNotEmpty) {
-      sendNotification(
-        fcmToken: user.fcmToken,
-        roomId: roomId!,
-        userId: currentUser!.uid,
-        callType: callType == CallType.video ? 'video' : 'audio',
-      );
-    }
-  }
-
-  Future<void> _joinRoom() async {
-    roomId = initialRoomId;
-    await webrtcService.joinRoom(roomId!, remoteRenderer, Get.context!);
-  }
-
-  void listenToCallStatus(String roomId) {
-    FirebaseFirestore.instance
-        .collection('rooms')
-        .doc(roomId)
-        .snapshots()
-        .listen((snapshot) {
-      if (!snapshot.exists || snapshot.data()?['callEnded'] == true) {
-        isCallEnded.value = true;
-        Get.back();
-        Vibration.cancel();
-        player.stop();
-      }
-    });
-  }
-
-  // Future<void> _playRingtoneAndVibrate() async {
-  //   try {
-  //     RingerModeStatus ringerStatus = await SoundMode.ringerModeStatus;
-  //     if (ringerStatus == RingerModeStatus.normal) {
-  //       await player.setAsset('assets/rington/rington.mp3');
-  //       player.play();
-  //     }
-  //     bool? hasVibrator = await Vibration.hasVibrator();
-  //     if (ringerStatus != RingerModeStatus.silent && hasVibrator == true) {
-  //       Vibration.vibrate(pattern: [500, 1000, 500, 2000], repeat: 0);
-  //     }
-  //   } catch (e) {
-  //     print("Error playing ringtone: $e");
-  //   }
-  // }
-
-  Future<void> acceptCall(BuildContext context) async {
-    try {
-      callStatus = DuringCallStatus.accepted;
-      roomId = initialRoomId;
-
-      Vibration.cancel();
-      player.stop();
-
-      await webrtcService.joinRoom(roomId!, remoteRenderer, context);
-    } catch (e) {
-      print("Error accepting call: $e");
-    }
-  }
-
-  Future<void> rejectCall() async {
-    isCallEnded.value = true;
-    DocumentReference roomRef =
-        FirebaseFirestore.instance.collection('rooms').doc(initialRoomId);
-    try {
-      await roomRef.update({'callEnded': true}).then((value) => Get.back());
-      UserRepository().updateIsOnCall(user.uid, false);
-      UserRepository().updateIsOnCall(currentUser!.uid, false);
-    } catch (e) {
-      print("Error rejecting call: $e");
-    }
-  }
-
-  void toggleMic() {
-    isMicMuted.value = !isMicMuted.value;
-    webrtcService.localStream?.getAudioTracks().forEach((track) {
-      track.enabled = !isMicMuted.value;
-    });
-  }
-
-  void switchCamera() {
-    localRenderer.srcObject?.getVideoTracks().forEach((track) {
-      Helper.switchCamera(track);
-      isFrontCamera.value = !isFrontCamera.value;
-    });
-  }
-
-  void toggleSpeaker() {
-    isSpeakerEnabled.value = !isSpeakerEnabled.value;
-    Helper.setSpeakerphoneOn(isSpeakerEnabled.value);
-  }
-
-  Future<void> sendNotification({
-    required String fcmToken,
-    required String roomId,
-    required String userId,
-    required String callType,
-  }) async {
-    if (fcmToken.isEmpty) return;
-    try {
-      var headers = {'Content-Type': 'application/json'};
-      var request = http.Request(
-          'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
-      request.body = json.encode({
-        "token": fcmToken,
-        "roomId": roomId,
-        "userId": userId,
-        "callType": callType,
-        "notificationType": "call",
-      });
-      request.headers.addAll(headers);
-
-      var response = await request.send();
-      if (response.statusCode != 200) print(response.reasonPhrase);
-    } catch (e) {
-      print("Error sending notification: $e");
-    }
-  }
-
-  void startCallTimer() {
-    isCallActive.value = true;
-    timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      seconds.value++;
-    });
-  }
-
-  void stopCallTimer() {
-    isCallActive.value = false;
-    timer?.cancel();
-  }
-
-  String formatDuration(int seconds) {
-    int hours = seconds ~/ 3600;
-    int minutes = (seconds % 3600) ~/ 60;
-    int secs = seconds % 60;
-    return [if (hours > 0) hours, minutes, secs]
-        .map((segment) => segment.toString().padLeft(2, '0'))
-        .join(':');
-  }
-
-  void updateFloatingVideoPosition(Offset delta) {
-    double newDx = floatingVideoPosition.value.dx + delta.dx;
-    double newDy = floatingVideoPosition.value.dy + delta.dy;
-    newDx = newDx.clamp(0, Get.width - floatingVideoWidth);
-    newDy = newDy.clamp(0, Get.height - floatingVideoHeight - buttonHeight);
-    floatingVideoPosition.value = Offset(newDx, newDy);
-  }
-
-  void toggleVideoSize() {
-    isOppViewBig.value = !isOppViewBig.value;
-  }
-}
+// class CallController extends GetxController {
+//   late DuringCallStatus callStatus;
+//   var isCallRinging = false.obs;
+//   var isOppViewBig = true.obs;
+//   var isMicMuted = false.obs;
+//   var isFrontCamera = true.obs;
+//   var isSpeakerEnabled = false.obs;
+//   var isCallEnded = false.obs;
+//   var isBottomViewShow = true.obs;
+//   var isCallActive = false.obs;
+//   var floatingVideoPosition = Offset(25, 25).obs;
+//   var seconds = 0.obs;
+//
+//   Timer? timer;
+//   final double floatingVideoWidth = Get.width * 0.37;
+//   final double floatingVideoHeight = Get.height * 0.25;
+//   final double buttonHeight = Get.height * 0.15;
+//   final AudioPlayer player = AudioPlayer();
+//   late StreamSubscription<int> _proximitySubscription;
+//
+//   String? roomId;
+//   User? currentUser;
+//   WebRtcManager webrtcService = WebRtcManager();
+//   final RTCVideoRenderer localRenderer = RTCVideoRenderer();
+//   final RTCVideoRenderer remoteRenderer = RTCVideoRenderer();
+//
+//   final UserModel user;
+//   final CallType callType;
+//   final DuringCallStatus? initialCallStatus;
+//   final String? initialRoomId;
+//
+//   CallController({
+//     required this.user,
+//     this.initialCallStatus,
+//     required this.callType,
+//     this.initialRoomId,
+//   }) {
+//     callStatus = initialCallStatus ?? DuringCallStatus.calling;
+//   }
+//
+//   @override
+//   void onInit() {
+//     super.onInit();
+//     _initializeController();
+//   }
+//
+//   Future<void> _initializeController() async {
+//     await getCurrentUser();
+//     callStatus = initialCallStatus ?? DuringCallStatus.calling;
+//     await _checkAndRequestPermissions();
+//     _listenToProximitySensor();
+//   }
+//
+//   Future<void> getCurrentUser() async {
+//     try {
+//       currentUser = await FirebaseAuthService().getCurrentUser();
+//     } catch (e) {
+//       print("Error getting current user: $e");
+//     }
+//   }
+//
+//   void _listenToProximitySensor() {
+//     _proximitySubscription = ProximitySensor.events
+//         .debounceTime(Duration(milliseconds: 500))
+//         .listen((event) {
+//       if (event > 0) {
+//         WakelockPlus.disable();
+//       } else {
+//         WakelockPlus.enable();
+//       }
+//     });
+//   }
+//
+//   @override
+//   void onClose() {
+//     _disposeResources();
+//     super.onClose();
+//   }
+//
+//   void _disposeResources() {
+//     if (!isCallEnded.value) {
+//       isCallEnded.value = true;
+//       webrtcService.hangUp(localRenderer);
+//       timer?.cancel();
+//       localRenderer.dispose();
+//       remoteRenderer.dispose();
+//       _proximitySubscription.cancel();
+//     }
+//   }
+//
+//   Future<void> _checkAndRequestPermissions() async {
+//     List<Permission> permissionsRequired = callType == CallType.audio
+//         ? [Permission.microphone]
+//         : [Permission.camera, Permission.microphone];
+//
+//     Map<Permission, PermissionStatus> statuses =
+//         await permissionsRequired.request();
+//     bool allGranted = statuses.values.every((status) => status.isGranted);
+//
+//     if (allGranted) {
+//       await _initializeWebRTC();
+//     } else {
+//       _showPermissionDeniedDialog(
+//         permanentlyDenied:
+//             statuses.values.any((status) => status.isPermanentlyDenied),
+//       );
+//     }
+//   }
+//
+//   void _showPermissionDeniedDialog({required bool permanentlyDenied}) {
+//     showDialog(
+//       context: Get.context!,
+//       builder: (context) {
+//         return AlertDialog(
+//           title: Text('Permissions Required'),
+//           content: Text(permanentlyDenied
+//               ? 'Please enable the necessary permissions in the app settings to use this feature.'
+//               : 'This feature requires access to your camera and microphone. Please allow the permissions.'),
+//           actions: [
+//             TextButton(
+//               onPressed: () {
+//                 if (permanentlyDenied) {
+//                   openAppSettings();
+//                 }
+//                 Get.back();
+//               },
+//               child: Text(permanentlyDenied ? 'Open Settings' : 'Retry'),
+//             ),
+//             TextButton(onPressed: () => Get.back(), child: Text('Cancel')),
+//           ],
+//         );
+//       },
+//     );
+//   }
+//
+//   Future<void> _initializeWebRTC() async {
+//     await _initializeRenderers();
+//     await _setupMediaBasedOnCallType();
+//
+//     if (callStatus == DuringCallStatus.calling) {
+//       await _handleOutgoingCall();
+//     } else if (callStatus == DuringCallStatus.ringing) {
+//       // _playRingtoneAndVibrate();
+//     } else if (callStatus == DuringCallStatus.accepted) {
+//       await _joinRoom();
+//     }
+//
+//
+//     listenToCallStatus(roomId!);
+//   }
+//
+//   Future<void> _initializeRenderers() async {
+//     await localRenderer.initialize();
+//     await remoteRenderer.initialize();
+//   }
+//
+//   Future<void> _setupMediaBasedOnCallType() async {
+//     if (callType == CallType.audio) {
+//       await webrtcService.openMicrophoneOnly(localRenderer, remoteRenderer);
+//       toggleSpeaker();
+//     } else {
+//       await webrtcService.openUserMedia(localRenderer, remoteRenderer);
+//       toggleSpeaker();
+//     }
+//   }
+//
+//   Future<void> _handleOutgoingCall() async {
+//     roomId = await webrtcService.createRoom(remoteRenderer, Get.context!);
+//     await getCurrentUser();
+//     if (currentUser != null && user.fcmToken.isNotEmpty) {
+//       sendNotification(
+//         fcmToken: user.fcmToken,
+//         roomId: roomId!,
+//         userId: currentUser!.uid,
+//         callType: callType == CallType.video ? 'video' : 'audio',
+//       );
+//     }
+//   }
+//
+//   Future<void> _joinRoom() async {
+//     roomId = initialRoomId;
+//     await webrtcService.joinRoom(roomId!, remoteRenderer, Get.context!);
+//   }
+//
+//   void listenToCallStatus(String roomId) {
+//     FirebaseFirestore.instance
+//         .collection('rooms')
+//         .doc(roomId)
+//         .snapshots()
+//         .listen((snapshot) {
+//       if (!snapshot.exists || snapshot.data()?['callEnded'] == true) {
+//         isCallEnded.value = true;
+//         Get.back();
+//         Vibration.cancel();
+//         player.stop();
+//       }
+//     });
+//   }
+//
+//   // Future<void> _playRingtoneAndVibrate() async {
+//   //   try {
+//   //     RingerModeStatus ringerStatus = await SoundMode.ringerModeStatus;
+//   //     if (ringerStatus == RingerModeStatus.normal) {
+//   //       await player.setAsset('assets/rington/rington.mp3');
+//   //       player.play();
+//   //     }
+//   //     bool? hasVibrator = await Vibration.hasVibrator();
+//   //     if (ringerStatus != RingerModeStatus.silent && hasVibrator == true) {
+//   //       Vibration.vibrate(pattern: [500, 1000, 500, 2000], repeat: 0);
+//   //     }
+//   //   } catch (e) {
+//   //     print("Error playing ringtone: $e");
+//   //   }
+//   // }
+//
+//   Future<void> acceptCall(BuildContext context) async {
+//     try {
+//       callStatus = DuringCallStatus.accepted;
+//       roomId = initialRoomId;
+//
+//       Vibration.cancel();
+//       player.stop();
+//
+//       await webrtcService.joinRoom(roomId!, remoteRenderer, context);
+//     } catch (e) {
+//       print("Error accepting call: $e");
+//     }
+//   }
+//
+//   Future<void> rejectCall() async {
+//     isCallEnded.value = true;
+//     DocumentReference roomRef =
+//         FirebaseFirestore.instance.collection('rooms').doc(initialRoomId);
+//     try {
+//       await roomRef.update({'callEnded': true}).then((value) => Get.back());
+//       UserRepository().updateIsOnCall(user.uid, false);
+//       UserRepository().updateIsOnCall(currentUser!.uid, false);
+//     } catch (e) {
+//       print("Error rejecting call: $e");
+//     }
+//   }
+//
+//   void toggleMic() {
+//     isMicMuted.value = !isMicMuted.value;
+//     webrtcService.localStream?.getAudioTracks().forEach((track) {
+//       track.enabled = !isMicMuted.value;
+//     });
+//   }
+//
+//   void switchCamera() {
+//     localRenderer.srcObject?.getVideoTracks().forEach((track) {
+//       Helper.switchCamera(track);
+//       isFrontCamera.value = !isFrontCamera.value;
+//     });
+//   }
+//
+//   void toggleSpeaker() {
+//     isSpeakerEnabled.value = !isSpeakerEnabled.value;
+//     Helper.setSpeakerphoneOn(isSpeakerEnabled.value);
+//   }
+//
+//   Future<void> sendNotification({
+//     required String fcmToken,
+//     required String roomId,
+//     required String userId,
+//     required String callType,
+//   }) async {
+//     if (fcmToken.isEmpty) return;
+//     try {
+//       var headers = {'Content-Type': 'application/json'};
+//       var request = http.Request(
+//           'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
+//       request.body = json.encode({
+//         "token": fcmToken,
+//         "roomId": roomId,
+//         "userId": userId,
+//         "callType": callType,
+//         "notificationType": "call",
+//       });
+//       request.headers.addAll(headers);
+//
+//       var response = await request.send();
+//       if (response.statusCode != 200) print(response.reasonPhrase);
+//     } catch (e) {
+//       print("Error sending notification: $e");
+//     }
+//   }
+//
+//   void startCallTimer() {
+//     isCallActive.value = true;
+//     timer = Timer.periodic(Duration(seconds: 1), (timer) {
+//       seconds.value++;
+//     });
+//   }
+//
+//   void stopCallTimer() {
+//     isCallActive.value = false;
+//     timer?.cancel();
+//   }
+//
+//   String formatDuration(int seconds) {
+//     int hours = seconds ~/ 3600;
+//     int minutes = (seconds % 3600) ~/ 60;
+//     int secs = seconds % 60;
+//     return [if (hours > 0) hours, minutes, secs]
+//         .map((segment) => segment.toString().padLeft(2, '0'))
+//         .join(':');
+//   }
+//
+//   void updateFloatingVideoPosition(Offset delta) {
+//     double newDx = floatingVideoPosition.value.dx + delta.dx;
+//     double newDy = floatingVideoPosition.value.dy + delta.dy;
+//     newDx = newDx.clamp(0, Get.width - floatingVideoWidth);
+//     newDy = newDy.clamp(0, Get.height - floatingVideoHeight - buttonHeight);
+//     floatingVideoPosition.value = Offset(newDx, newDy);
+//   }
+//
+//   void toggleVideoSize() {
+//     isOppViewBig.value = !isOppViewBig.value;
+//   }
+// }
 
 // class CallController extends GetxController {
 //   late DuringCallStatus callStatus;

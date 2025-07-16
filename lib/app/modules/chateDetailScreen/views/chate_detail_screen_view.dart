@@ -21,6 +21,7 @@ import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:zego_uikit/zego_uikit.dart'; // This should bring in ZegoUIKitUser
 
 class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
   final TextEditingController addController = TextEditingController();
@@ -234,816 +235,837 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
           SizedBox(width: width * 0.03),
         ],
       ),
-      body: Column(
-        children: [
-          // TextFormField(
-          //   controller: addController,
-          // ),
-          // ElevatedButton(onPressed: ()async{
-          //       // Navigator.push(
-          //       //   context,
-          //       //   MaterialPageRoute(
-          //       //     builder: (context) => CallAcceptDeclinePage(
-          //       //       user: controller.oppositeUser.value!,
-          //       //       callStatus: DuringCallStatus.accepted,
-          //       //       roomId: addController.text,
-          //       //       callType: CallType.video,
-          //       //
-          //       //       // Optional, if you want to handle it
-          //       //     ),
-          //       //   ),
-          //       // );
-          //   // Fetch the opposite user
-          //   await controller.getOppUser();
-          //
-          //   // Check if oppositeUser is non-null before proceeding
-          //   if (controller.oppositeUser.value != null) {
-          //     Navigator.push(
-          //       context,
-          //       MaterialPageRoute(
-          //         builder: (context) => CallAcceptDeclinePage(
-          //           user: controller.oppositeUser.value!,
-          //           callType: CallType.video,
-          //                 callStatus: DuringCallStatus.accepted,
-          //               roomId: addController.text,
-          //             ),
-          //       ),
-          //     );
-          //   } else {
-          //     // Handle the case where the user could not be fetched
-          //     print('Opposite user is null. Cannot initiate video call.');
-          //   }
-          //
-          // }, child: MySubHeadingText(text: 'Add',)),
-          Expanded(
-            child: Obx(
-              () {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (_scrollController.hasClients) {
-                    _scrollController.animateTo(
-                      _scrollController.position.minScrollExtent,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                    );
-                  }
-                });
-                ChatRepository().markMessagesAsSeen(
-                    controller.chatRoomData.value.chatRoomId?? '');
-                return ListView.separated(
-                  controller: _scrollController,
-                  padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.04, vertical: width * 0.02),
-                  reverse: true,
-                  itemCount: controller.messages.value.length,
-                  separatorBuilder: (context, index) =>
-                      SizedBox(height: width * 0.02),
-                  itemBuilder: (context, index) {
-                    var message = controller.messages[index];
-                    bool isSent = message.senderID ==
-                        FirebaseAuth.instance.currentUser?.uid;
-                    var messageTime = DateFormat('hh:mm a')
-                        .format(DateTime.parse(message.createdAt));
-                    IconData statusIcon;
-                    Color iconColor;
-                    // Check if the message has been seen by the other user
-                    if (isSent) {
-                      if (message.isSeenBy.keys.any((id) =>
-                          id != FirebaseAuth.instance.currentUser?.uid &&
-                          message.isSeenBy[id] == true)) {
-                        statusIcon = Icons.check;
-                        iconColor = Colors.blue; // Seen by other user
-                      } else {
-                        statusIcon = Icons.check_circle;
-                        iconColor = Colors.grey; // Delivered but not seen
-                      }
-                    } else {
-                      statusIcon = Icons.check;
-                      iconColor = Colors.grey; // Sent but not delivered
+      body: SafeArea(
+        child: Column(
+          children: [
+            // TextFormField(
+            //   controller: addController,
+            // ),
+            // ElevatedButton(onPressed: ()async{
+            //       // Navigator.push(
+            //       //   context,
+            //       //   MaterialPageRoute(
+            //       //     builder: (context) => CallAcceptDeclinePage(
+            //       //       user: controller.oppositeUser.value!,
+            //       //       callStatus: DuringCallStatus.accepted,
+            //       //       roomId: addController.text,
+            //       //       callType: CallType.video,
+            //       //
+            //       //       // Optional, if you want to handle it
+            //       //     ),
+            //       //   ),
+            //       // );
+            //   // Fetch the opposite user
+            //   await controller.getOppUser();
+            //
+            //   // Check if oppositeUser is non-null before proceeding
+            //   if (controller.oppositeUser.value != null) {
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(
+            //         builder: (context) => CallAcceptDeclinePage(
+            //           user: controller.oppositeUser.value!,
+            //           callType: CallType.video,
+            //                 callStatus: DuringCallStatus.accepted,
+            //               roomId: addController.text,
+            //             ),
+            //       ),
+            //     );
+            //   } else {
+            //     // Handle the case where the user could not be fetched
+            //     print('Opposite user is null. Cannot initiate video call.');
+            //   }
+            //
+            // }, child: MySubHeadingText(text: 'Add',)),
+            Expanded(
+              child: Obx(
+                () {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (_scrollController.hasClients) {
+                      _scrollController.animateTo(
+                        _scrollController.position.minScrollExtent,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      );
                     }
+                  });
+                  ChatRepository().markMessagesAsSeen(
+                      controller.chatRoomData.value.chatRoomId ?? '');
+                  return ListView.separated(
+                    controller: _scrollController,
+                    padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.04, vertical: width * 0.02),
+                    reverse: true,
+                    itemCount: controller.messages.value.length,
+                    separatorBuilder: (context, index) =>
+                        SizedBox(height: width * 0.02),
+                    itemBuilder: (context, index) {
+                      var message = controller.messages[index];
+                      bool isSent = message.senderID ==
+                          FirebaseAuth.instance.currentUser?.uid;
+                      var messageTime = DateFormat('hh:mm a')
+                          .format(DateTime.parse(message.createdAt));
+                      IconData statusIcon;
+                      Color iconColor;
+                      // Check if the message has been seen by the other user
+                      if (isSent) {
+                        if (message.isSeenBy.keys.any((id) =>
+                            id != FirebaseAuth.instance.currentUser?.uid &&
+                            message.isSeenBy[id] == true)) {
+                          statusIcon = Icons.check;
+                          iconColor = Colors.blue; // Seen by other user
+                        } else {
+                          statusIcon = Icons.check_circle;
+                          iconColor = Colors.grey; // Delivered but not seen
+                        }
+                      } else {
+                        statusIcon = Icons.check;
+                        iconColor = Colors.grey; // Sent but not delivered
+                      }
 
-                    return Row(
-                      mainAxisAlignment: isSent
-                          ? MainAxisAlignment.end
-                          : MainAxisAlignment.start,
-                      children: [
-                        Container(
-                          constraints: BoxConstraints(maxWidth: width * 0.75),
-                          padding: EdgeInsets.symmetric(
-                              // horizontal: message.message.isEmpty &&
-                              //         message.attachmentUrl != null &&
+                      return Row(
+                        mainAxisAlignment: isSent
+                            ? MainAxisAlignment.end
+                            : MainAxisAlignment.start,
+                        children: [
+                          Container(
+                            constraints: BoxConstraints(maxWidth: width * 0.75),
+                            padding: EdgeInsets.symmetric(
+                                // horizontal: message.message.isEmpty &&
+                                //         message.attachmentUrl != null &&
+                                //         message.attachmentUrl!.isNotEmpty
+                                horizontal:
+                                    message.messageType == MessageType.image
+                                        ? 0
+                                        : width * 0.03,
+                                // vertical: message.message.isEmpty &&
+                                //         message.attachmentUrl!.isNotEmpty
+                                vertical:
+                                    message.messageType == MessageType.image
+                                        ? 0
+                                        : width * 0.02),
+                            decoration: BoxDecoration(
+                              // color: message.message.isEmpty &&
                               //         message.attachmentUrl!.isNotEmpty
-                              horizontal:
-                                  message.messageType == MessageType.image
-                                      ? 0
-                                      : width * 0.03,
-                              // vertical: message.message.isEmpty &&
-                              //         message.attachmentUrl!.isNotEmpty
-                              vertical: message.messageType == MessageType.image
-                                  ? 0
-                                  : width * 0.02),
-                          decoration: BoxDecoration(
-                            // color: message.message.isEmpty &&
-                            //         message.attachmentUrl!.isNotEmpty
-                            color: message.messageType == MessageType.image
-                                ? Colors.transparent
-                                : isSent
-                                    ? AppColor.appColorPink
-                                    : AppColor.appColorPurpleLight,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(width * 0.025),
-                              topRight: Radius.circular(width * 0.025),
-                              bottomLeft: isSent
-                                  ? Radius.circular(width * 0.025)
-                                  : Radius.zero,
-                              bottomRight: isSent
-                                  ? Radius.zero
-                                  : Radius.circular(width * 0.025),
-                            ),
-                            boxShadow: [
-                              if (message.message.isNotEmpty)
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 3),
-                                ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              // Display the message text if available
-                              if (message.message.isNotEmpty &&
-                                  message.messageType == MessageType.text)
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Flexible(
-                                      child: MySubHeadingText(
-                                        text: message.message,
-                                        color: isSent
-                                            ? Colors.white
-                                            : Colors.black,
-                                        fontSize: width * 0.045,
-                                        fontWeight: FontWeight.w500,
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                    // VolumeText(
-                                    //   text: "This is",
-                                    //   holeText: "a reusable widget for text-to-speech.",
-                                    //   textSize: 18.0,
-                                    //   color: Colors.black,
-                                    //   iconColor: Colors.red,
-                                    // ),
-// VolumeText(text: "text", holeText: "holeText"),
-
-                                    VolumeText(
-                                      iconColor: isSent
-                                          ? Colors.white
-                                          : AppColor.appColorPurple,
-                                      text: '',
-                                      holeText: message.message,
-                                      textSize: 18.0,
-                                    ),
-                                    // InkWell(
-                                    //   onTap: () {
-                                    //
-                                    //   },
-                                    //   child: Icon(
-                                    //     Icons.volume_down_outlined,
-                                    //     size: width * 0.06,
-                                    //     color: isSent
-                                    //         ? Colors.white
-                                    //         : Colors.black,
-                                    //   ),
-                                    // )
-                                  ],
-                                ),
-
-                              if (message.attachmentUrl != null &&
-                                  message.attachmentUrl!.isNotEmpty &&
-                                  _isImageFile(message.attachmentUrl!) &&
-                                  message.messageType == MessageType.image)
-                                GestureDetector(
-                                  onTap: () {
-                                    _openFile(message
-                                        .attachmentUrl!); // Open with OpenFilex
-                                  },
-                                  child: ClipRRect(
-                                    borderRadius:
-                                        BorderRadius.circular(width * 0.02),
-                                    child: CachedNetworkImage(
-                                      imageUrl: message.attachmentUrl!,
-                                      fit: BoxFit.contain,
-                                      height: height * 0.22,
-                                      width: width * 0.36,
-                                      placeholder: (context, url) =>
-                                          Shimmer.fromColors(
-                                        baseColor: Colors.grey[300]!,
-                                        highlightColor: Colors.grey[100]!,
-                                        child: Container(
-                                          color: Colors.white,
-                                          height: height * 0.22,
-                                          width: width * 0.36,
-                                        ),
-                                      ),
-                                      errorWidget: (context, url, error) =>
-                                          const Icon(Icons.error),
-                                    ),
+                              color: message.messageType == MessageType.image
+                                  ? Colors.transparent
+                                  : isSent
+                                      ? AppColor.appColorPink
+                                      : AppColor.appColorPurpleLight,
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(width * 0.025),
+                                topRight: Radius.circular(width * 0.025),
+                                bottomLeft: isSent
+                                    ? Radius.circular(width * 0.025)
+                                    : Radius.zero,
+                                bottomRight: isSent
+                                    ? Radius.zero
+                                    : Radius.circular(width * 0.025),
+                              ),
+                              boxShadow: [
+                                if (message.message.isNotEmpty)
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 3),
                                   ),
-                                ),
-
-                              if (message.audioUrl != null &&
-                                  message.audioUrl!.isNotEmpty &&
-                                  message.messageType == MessageType.audio)
-                                Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.audiotrack,
-                                            color: isSent
-                                                ? Colors.white
-                                                : Colors.black,
-                                            size: width * 0.05),
-                                        SizedBox(width: width * 0.02),
-                                        MySubHeadingText(
-                                          text: 'Audio Message',
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                // Display the message text if available
+                                if (message.message.isNotEmpty &&
+                                    message.messageType == MessageType.text)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Flexible(
+                                        child: MySubHeadingText(
+                                          text: message.message,
                                           color: isSent
                                               ? Colors.white
                                               : Colors.black,
-                                          fontSize: width * 0.03,
-                                          fontWeight: FontWeight.w600,
+                                          fontSize: width * 0.045,
+                                          fontWeight: FontWeight.w500,
+                                          textAlign: TextAlign.start,
                                         ),
-                                        Expanded(
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.end,
+                                      ),
+                                      // VolumeText(
+                                      //   text: "This is",
+                                      //   holeText: "a reusable widget for text-to-speech.",
+                                      //   textSize: 18.0,
+                                      //   color: Colors.black,
+                                      //   iconColor: Colors.red,
+                                      // ),
+                                      // VolumeText(text: "text", holeText: "holeText"),
+
+                                      VolumeText(
+                                        iconColor: isSent
+                                            ? Colors.white
+                                            : AppColor.appColorPurple,
+                                        text: '',
+                                        holeText: message.message,
+                                        textSize: 18.0,
+                                      ),
+                                      // InkWell(
+                                      //   onTap: () {
+                                      //
+                                      //   },
+                                      //   child: Icon(
+                                      //     Icons.volume_down_outlined,
+                                      //     size: width * 0.06,
+                                      //     color: isSent
+                                      //         ? Colors.white
+                                      //         : Colors.black,
+                                      //   ),
+                                      // )
+                                    ],
+                                  ),
+
+                                if (message.attachmentUrl != null &&
+                                    message.attachmentUrl!.isNotEmpty &&
+                                    _isImageFile(message.attachmentUrl!) &&
+                                    message.messageType == MessageType.image)
+                                  GestureDetector(
+                                    onTap: () {
+                                      _openFile(message
+                                          .attachmentUrl!); // Open with OpenFilex
+                                    },
+                                    child: ClipRRect(
+                                      borderRadius:
+                                          BorderRadius.circular(width * 0.02),
+                                      child: CachedNetworkImage(
+                                        imageUrl: message.attachmentUrl!,
+                                        fit: BoxFit.contain,
+                                        height: height * 0.22,
+                                        width: width * 0.36,
+                                        placeholder: (context, url) =>
+                                            Shimmer.fromColors(
+                                          baseColor: Colors.grey[300]!,
+                                          highlightColor: Colors.grey[100]!,
+                                          child: Container(
+                                            color: Colors.white,
+                                            height: height * 0.22,
+                                            width: width * 0.36,
+                                          ),
+                                        ),
+                                        errorWidget: (context, url, error) =>
+                                            const Icon(Icons.error),
+                                      ),
+                                    ),
+                                  ),
+
+                                if (message.audioUrl != null &&
+                                    message.audioUrl!.isNotEmpty &&
+                                    message.messageType == MessageType.audio)
+                                  Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.audiotrack,
+                                              color: isSent
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                              size: width * 0.05),
+                                          SizedBox(width: width * 0.02),
+                                          MySubHeadingText(
+                                            text: 'Audio Message',
+                                            color: isSent
+                                                ? Colors.white
+                                                : Colors.black,
+                                            fontSize: width * 0.03,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          Expanded(
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                MySubHeadingText(
+                                                    text:
+                                                        message.audioDuration ??
+                                                            '00:00',
+                                                    color: isSent
+                                                        ? Colors.white
+                                                        : Colors.black,
+                                                    fontSize: width * 0.03,
+                                                    fontWeight:
+                                                        FontWeight.w700),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Obx(() => Row(
                                             children: [
+                                              IconButton(
+                                                  onPressed: () {
+                                                    controller.playAudioFromUrl(
+                                                        message.audioUrl!,
+                                                        message.audioDuration!);
+                                                  },
+                                                  icon: message.audioUrl ==
+                                                          controller
+                                                              .playingUrl.value
+                                                      ? Icon(
+                                                          Icons.pause,
+                                                          color: isSent
+                                                              ? Colors.white
+                                                              : Colors.black,
+                                                          size: width * 0.08,
+                                                        )
+                                                      : Icon(
+                                                          Icons
+                                                              .play_arrow_outlined,
+                                                          color: isSent
+                                                              ? Colors.white
+                                                              : Colors.black,
+                                                          size: width * 0.08,
+                                                        )),
+                                              SizedBox(
+                                                width: width * 0.02,
+                                              ),
                                               MySubHeadingText(
-                                                  text: message.audioDuration ??
-                                                      '00:00',
+                                                  text: message.audioUrl ==
+                                                          controller
+                                                              .playingUrl.value
+                                                      ? controller.formatDuration(
+                                                          controller
+                                                              .progressDuration
+                                                              .value)
+                                                      : "00:00",
                                                   color: isSent
                                                       ? Colors.white
                                                       : Colors.black,
                                                   fontSize: width * 0.03,
                                                   fontWeight: FontWeight.w700),
                                             ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Obx(() => Row(
-                                          children: [
-                                            IconButton(
-                                                onPressed: () {
-                                                  controller.playAudioFromUrl(
-                                                      message.audioUrl!,
-                                                      message.audioDuration!);
-                                                },
-                                                icon: message.audioUrl ==
-                                                        controller
-                                                            .playingUrl.value
-                                                    ? Icon(
-                                                        Icons.pause,
-                                                        color: isSent
-                                                            ? Colors.white
-                                                            : Colors.black,
-                                                        size: width * 0.08,
-                                                      )
-                                                    : Icon(
-                                                        Icons
-                                                            .play_arrow_outlined,
-                                                        color: isSent
-                                                            ? Colors.white
-                                                            : Colors.black,
-                                                        size: width * 0.08,
-                                                      )),
-                                            SizedBox(
-                                              width: width * 0.02,
-                                            ),
-                                            MySubHeadingText(
-                                                text: message.audioUrl ==
-                                                        controller
-                                                            .playingUrl.value
-                                                    ? controller.formatDuration(
-                                                        controller
-                                                            .progressDuration
-                                                            .value)
-                                                    : "00:00",
-                                                color: isSent
-                                                    ? Colors.white
-                                                    : Colors.black,
-                                                fontSize: width * 0.03,
-                                                fontWeight: FontWeight.w700),
-                                          ],
-                                        ))
-                                  ],
-                                ),
+                                          ))
+                                    ],
+                                  ),
 
-                              if (message.messageType == MessageType.image &&
-                                  message.message.isEmpty &&
-                                  (message.attachmentUrl == null ||
-                                      message.attachmentUrl!.isEmpty))
-                                ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(width * 0.02),
-                                  child: Shimmer.fromColors(
-                                    baseColor: Colors.grey[300]!,
-                                    highlightColor: Colors.grey[100]!,
-                                    child: Container(
-                                      color: Colors.white,
-                                      height: height * 0.25,
-                                      width: width * 0.36,
+                                if (message.messageType == MessageType.image &&
+                                    message.message.isEmpty &&
+                                    (message.attachmentUrl == null ||
+                                        message.attachmentUrl!.isEmpty))
+                                  ClipRRect(
+                                    borderRadius:
+                                        BorderRadius.circular(width * 0.02),
+                                    child: Shimmer.fromColors(
+                                      baseColor: Colors.grey[300]!,
+                                      highlightColor: Colors.grey[100]!,
+                                      child: Container(
+                                        color: Colors.white,
+                                        height: height * 0.25,
+                                        width: width * 0.36,
+                                      ),
                                     ),
                                   ),
-                                ),
 
-                              if (message.messageType == MessageType.audio &&
-                                  message.message.isEmpty &&
-                                  (message.audioUrl == null ||
-                                      message.audioUrl!.isEmpty))
-                                Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.audiotrack,
+                                if (message.messageType == MessageType.audio &&
+                                    message.message.isEmpty &&
+                                    (message.audioUrl == null ||
+                                        message.audioUrl!.isEmpty))
+                                  Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.audiotrack,
+                                              color: Colors.white,
+                                              size: width * 0.05),
+                                          SizedBox(width: width * 0.02),
+                                          MySubHeadingText(
+                                            text: 'Audio Message',
                                             color: Colors.white,
-                                            size: width * 0.05),
-                                        SizedBox(width: width * 0.02),
-                                        MySubHeadingText(
-                                          text: 'Audio Message',
-                                          color: Colors.white,
-                                          fontSize: width * 0.03,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        Expanded(
-                                          child: Row(
+                                            fontSize: width * 0.03,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          Expanded(
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                MySubHeadingText(
+                                                    text: '00:00',
+                                                    color: Colors.white,
+                                                    fontSize: width * 0.03,
+                                                    fontWeight:
+                                                        FontWeight.w700),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: width * 0.025,
+                                                vertical: height * 0.015),
+                                            child: SizedBox(
+                                              width: width * 0.07,
+                                              height: width * 0.07,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 3,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: width * 0.02,
+                                          ),
+                                          MySubHeadingText(
+                                              text: "00:00",
+                                              color: Colors.white,
+                                              fontSize: width * 0.03,
+                                              fontWeight: FontWeight.w700),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+
+                                if (message.messageType != MessageType.audio)
+                                  SizedBox(height: width * 0.01),
+
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      messageTime,
+                                      style: TextStyle(
+                                        color: message.messageType ==
+                                                MessageType.image
+                                            ? Colors.black
+                                            : isSent
+                                                ? Colors.white70
+                                                : Colors.black54,
+                                        fontSize: width * 0.03,
+                                      ),
+                                    ),
+                                    SizedBox(width: width * 0.01),
+                                    isSent
+                                        ? SvgPicture.asset(
+                                            'assets/svg/icons/doubleCheckIcon.svg',
+                                            color: iconColor,
+                                            width: width * 0.045,
+                                          )
+                                        : const SizedBox(),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Obx(
+                  () => controller.isRecording.value
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            MySubHeadingText(
+                              text: 'Swipe Up ↑ Or Click Here To Cancel',
+                              color: Colors.black,
+                              fontSize: width * 0.03,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            Container(
+                                margin: EdgeInsets.symmetric(
+                                    horizontal: width * 0.06,
+                                    vertical: height * 0.02),
+                                padding: EdgeInsets.all(width * 0.02),
+                                decoration: BoxDecoration(
+                                  color: Colors.redAccent,
+                                  borderRadius:
+                                      BorderRadius.circular(width * 0.1),
+                                ),
+                                child: IconButton(
+                                    onPressed: () {
+                                      controller.cancelRecording();
+                                    },
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: Colors.white,
+                                      size: width * 0.08,
+                                    ))),
+                          ],
+                        )
+                      : const SizedBox(),
+                ),
+                Obx(
+                  () => !controller.isBlocked.value &&
+                          !controller.isBlockedByOppositeUser.value
+                      ? Container(
+                          color: AppColor.chatScreenBlue,
+                          height: height * 0.1,
+                          child: Padding(
+                            padding:
+                                EdgeInsets.symmetric(horizontal: width * 0.02),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                          BorderRadius.circular(width * 0.1),
+                                    ),
+                                    child: TextField(
+                                      controller:
+                                          controller.textController.value,
+                                      onChanged: (value) {
+                                        controller.messageText.value = value;
+                                      },
+                                      decoration: InputDecoration(
+                                        suffixIcon: Obx(() {
+                                          return Row(
+                                            mainAxisSize: MainAxisSize.min,
                                             mainAxisAlignment:
                                                 MainAxisAlignment.end,
                                             children: [
-                                              MySubHeadingText(
-                                                  text: '00:00',
-                                                  color: Colors.white,
-                                                  fontSize: width * 0.03,
-                                                  fontWeight: FontWeight.w700),
+                                              controller
+                                                      .messageText.value.isEmpty
+                                                  ? IconButton(
+                                                      onPressed: () {
+                                                        _showAttachmentOptions(
+                                                            context,
+                                                            width,
+                                                            controller
+                                                                .chatRoomData
+                                                                .value
+                                                                .chatRoomId!);
+                                                      },
+                                                      icon: SvgPicture.asset(
+                                                          'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
+                                                    )
+                                                  : const SizedBox(),
+                                              IconButton(
+                                                  onPressed: () async {
+                                                    if (!controller
+                                                        .isListening.value) {
+                                                      await controller
+                                                          .startListening();
+                                                      print(
+                                                          'Started Listening');
+                                                    } else {
+                                                      controller
+                                                          .stopListening();
+                                                    }
+                                                  },
+                                                  icon: Icon(
+                                                    Icons.mic_none,
+                                                    color: controller
+                                                            .isListening.value
+                                                        ? Colors.green
+                                                        : AppColor
+                                                            .appColorPurple,
+                                                  ))
+
+                                              // SizedBox(
+                                              //   width: width * 0.035,
+                                              // ),
+
+                                              // IconButton(
+                                              //   onPressed: () {
+                                              //     if (controller.textController.value.text
+                                              //         .isNotEmpty) {
+                                              //       controller.sendMessage(controller
+                                              //           .textController.value.text);
+                                              //       controller.textController.value
+                                              //           .clear();
+                                              //       _scrollController.animateTo(
+                                              //         _scrollController
+                                              //             .position.minScrollExtent,
+                                              //         duration: const Duration(
+                                              //             milliseconds: 300),
+                                              //         curve: Curves.easeOut,
+                                              //       );
+                                              //     }
+                                              //   },
+                                              //   icon: SvgPicture.asset(
+                                              //       'assets/svg/icons/chatDetailScreen/Send.svg'),
+                                              // ),
                                             ],
-                                          ),
+                                          );
+                                        }),
+                                        fillColor: Colors.white,
+                                        hintText: 'Start typing...',
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          borderSide: BorderSide.none,
                                         ),
-                                      ],
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 16.0,
+                                                vertical: 14.0),
+                                        hintStyle:
+                                            TextStyle(fontSize: width * 0.04),
+                                      ),
+                                      style: TextStyle(fontSize: width * 0.04),
                                     ),
-                                    Row(
-                                      children: [
-                                        Padding(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width * 0.025,
-                                              vertical: height * 0.015),
-                                          child: SizedBox(
-                                            width: width * 0.07,
-                                            height: width * 0.07,
-                                            child:
-                                                const CircularProgressIndicator(
-                                              color: Colors.white,
-                                              strokeWidth: 3,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: width * 0.02,
-                                        ),
-                                        MySubHeadingText(
-                                            text: "00:00",
-                                            color: Colors.white,
-                                            fontSize: width * 0.03,
-                                            fontWeight: FontWeight.w700),
-                                      ],
-                                    )
-                                  ],
+                                  ),
                                 ),
+                                Obx(() => AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 500),
+                                      width: controller.isRecording.value
+                                          ? width * 0.2
+                                          : 0,
+                                      height: controller.isRecording.value
+                                          ? height * 0.1
+                                          : 0,
+                                      child: Lottie.asset(
+                                        'assets/lottieFiles/soundAnimation1.json',
+                                        height: height * 0.5,
+                                      ),
+                                    )),
+                                Obx(() => AnimatedContainer(
+                                      // color: Colors.green,
+                                      duration:
+                                          const Duration(milliseconds: 500),
+                                      width: controller.isRecording.value
+                                          ? width * 0.18
+                                          : 0,
+                                      // Pulsing effect
+                                      height: controller.isRecording.value
+                                          ? height * 0.1
+                                          : 0,
 
-                              if (message.messageType != MessageType.audio)
-                                SizedBox(height: width * 0.01),
-
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    messageTime,
-                                    style: TextStyle(
-                                      color: message.messageType ==
-                                              MessageType.image
-                                          ? Colors.black
-                                          : isSent
-                                              ? Colors.white70
-                                              : Colors.black54,
-                                      fontSize: width * 0.03,
-                                    ),
-                                  ),
-                                  SizedBox(width: width * 0.01),
-                                  isSent
-                                      ? SvgPicture.asset(
-                                          'assets/svg/icons/doubleCheckIcon.svg',
-                                          color: iconColor,
-                                          width: width * 0.045,
+                                      child: Center(
+                                        child: MySubHeadingText(
+                                          text: controller
+                                              .recordingDuration.value,
+                                          color: Colors.black,
+                                          fontSize: width * 0.04,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    )),
+                                Obx(() {
+                                  return controller.messageText.value.isNotEmpty
+                                      ? Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: height * 0.01,
+                                              horizontal: width * 0.03),
+                                          child: Obx(() {
+                                            return GestureDetector(
+                                              onTap: () {
+                                                if (controller.textController
+                                                    .value.text.isNotEmpty) {
+                                                  controller.sendMessage(
+                                                      controller.textController
+                                                          .value.text);
+                                                  controller.messageText.value =
+                                                      '';
+                                                  print(controller
+                                                      .messageText.value);
+                                                  controller
+                                                      .textController.value
+                                                      .clear();
+                                                  _scrollController.animateTo(
+                                                    _scrollController.position
+                                                        .minScrollExtent,
+                                                    duration: const Duration(
+                                                        milliseconds: 300),
+                                                    curve: Curves.easeOut,
+                                                  );
+                                                  controller.stopListening();
+                                                }
+                                              },
+                                              child: Container(
+                                                width: width * 0.13,
+                                                height: height * 0.1,
+                                                decoration: const BoxDecoration(
+                                                  color:
+                                                      AppColor.appColorPurple,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: Padding(
+                                                  padding: EdgeInsets.all(
+                                                      width * 0.035),
+                                                  child: SvgPicture.asset(
+                                                    'assets/svg/icons/chatDetailScreen/sendicon_white.svg',
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }),
                                         )
-                                      : const SizedBox(),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+                                      : Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: height * 0.01,
+                                              horizontal: width * 0.03),
+                                          child: Obx(() {
+                                            return GestureDetector(
+                                              onTapDown: (_) async {
+                                                // controller.isRecording.value = true;
+                                                await controller
+                                                    .startRecording();
+                                                print('tttttttt');
+                                              },
+                                              onTapUp: (_) async {
+                                                // Stop recording and send the audio when button is released
+                                                print('ttttyyyyyyyyyyy');
 
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Obx(
-                () => controller.isRecording.value
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          MySubHeadingText(
-                            text: 'Swipe Up ↑ Or Click Here To Cancel',
-                            color: Colors.black,
-                            fontSize: width * 0.03,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          Container(
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: width * 0.06,
-                                  vertical: height * 0.02),
-                              padding: EdgeInsets.all(width * 0.02),
-                              decoration: BoxDecoration(
-                                color: Colors.redAccent,
-                                borderRadius:
-                                    BorderRadius.circular(width * 0.1),
-                              ),
-                              child: IconButton(
-                                  onPressed: () {
-                                    controller.cancelRecording();
-                                  },
-                                  icon: Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.white,
-                                    size: width * 0.08,
-                                  ))),
-                        ],
-                      )
-                    : const SizedBox(),
-              ),
-              Obx(
-                () => !controller.isBlocked.value &&
-                        !controller.isBlockedByOppositeUser.value
-                    ? Container(
-                        color: AppColor.chatScreenBlue,
-                        height: height * 0.1,
-                        child: Padding(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: width * 0.02),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius:
-                                        BorderRadius.circular(width * 0.1),
-                                  ),
-                                  child: TextField(
-                                    controller: controller.textController.value,
-                                    onChanged: (value) {
-                                      controller.messageText.value = value;
-                                    },
-                                    decoration: InputDecoration(
-                                      suffixIcon: Obx(() {
-                                        return Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            controller.messageText.value.isEmpty
-                                                ? IconButton(
-                                                    onPressed: () {
-                                                      _showAttachmentOptions(
-                                                          context,
-                                                          width,
+                                                print(controller
+                                                    .durationToSeconds(
+                                                        controller.audioDuration
+                                                            .value));
+
+                                                if (!controller
+                                                    .isCancelled.value) {
+                                                  print(
+                                                      '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{object}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
+                                                  await controller
+                                                      .stopAndSendAudio(
                                                           controller
                                                               .chatRoomData
                                                               .value
                                                               .chatRoomId!);
-                                                    },
-                                                    icon: SvgPicture.asset(
-                                                        'assets/svg/icons/chatDetailScreen/clipIcon.svg'),
-                                                  )
-                                                : const SizedBox(),
-                                            IconButton(
-                                                onPressed: () async {
-                                                  if (!controller
-                                                      .isListening.value) {
-                                                    await controller
-                                                        .startListening();
-                                                    print('Started Listening');
-                                                  } else {
-                                                    controller.stopListening();
-                                                  }
-                                                },
-                                                icon: Icon(
-                                                  Icons.mic_none,
-                                                  color: controller
-                                                          .isListening.value
-                                                      ? Colors.green
-                                                      : AppColor.appColorPurple,
-                                                ))
+                                                }
 
-                                            // SizedBox(
-                                            //   width: width * 0.035,
-                                            // ),
+                                                // controller.isRecording.value = false;
+                                              },
+                                              onPanUpdate: (details) {
+                                                // Detect swipe up gesture to cancel the recording
 
-                                            // IconButton(
-                                            //   onPressed: () {
-                                            //     if (controller.textController.value.text
-                                            //         .isNotEmpty) {
-                                            //       controller.sendMessage(controller
-                                            //           .textController.value.text);
-                                            //       controller.textController.value
-                                            //           .clear();
-                                            //       _scrollController.animateTo(
-                                            //         _scrollController
-                                            //             .position.minScrollExtent,
-                                            //         duration: const Duration(
-                                            //             milliseconds: 300),
-                                            //         curve: Curves.easeOut,
-                                            //       );
-                                            //     }
-                                            //   },
-                                            //   icon: SvgPicture.asset(
-                                            //       'assets/svg/icons/chatDetailScreen/Send.svg'),
-                                            // ),
-                                          ],
-                                        );
-                                      }),
-                                      fillColor: Colors.white,
-                                      hintText: 'Start typing...',
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(15),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                              horizontal: 16.0, vertical: 14.0),
-                                      hintStyle:
-                                          TextStyle(fontSize: width * 0.04),
-                                    ),
-                                    style: TextStyle(fontSize: width * 0.04),
-                                  ),
-                                ),
-                              ),
-                              Obx(() => AnimatedContainer(
-                                    duration: const Duration(milliseconds: 500),
-                                    width: controller.isRecording.value
-                                        ? width * 0.2
-                                        : 0,
-                                    height: controller.isRecording.value
-                                        ? height * 0.1
-                                        : 0,
-                                    child: Lottie.asset(
-                                      'assets/lottieFiles/soundAnimation1.json',
-                                      height: height * 0.5,
-                                    ),
-                                  )),
-                              Obx(() => AnimatedContainer(
-                                    // color: Colors.green,
-                                    duration: const Duration(milliseconds: 500),
-                                    width: controller.isRecording.value
-                                        ? width * 0.18
-                                        : 0,
-                                    // Pulsing effect
-                                    height: controller.isRecording.value
-                                        ? height * 0.1
-                                        : 0,
-
-                                    child: Center(
-                                      child: MySubHeadingText(
-                                        text:
-                                            controller.recordingDuration.value,
-                                        color: Colors.black,
-                                        fontSize: width * 0.04,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  )),
-                              Obx(() {
-                                return controller.messageText.value.isNotEmpty
-                                    ? Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: height * 0.01,
-                                            horizontal: width * 0.03),
-                                        child: Obx(() {
-                                          return GestureDetector(
-                                            onTap: () {
-                                              if (controller.textController
-                                                  .value.text.isNotEmpty) {
-                                                controller.sendMessage(
-                                                    controller.textController
-                                                        .value.text);
-                                                controller.messageText.value =
-                                                    '';
-                                                print(controller
-                                                    .messageText.value);
-                                                controller.textController.value
-                                                    .clear();
-                                                _scrollController.animateTo(
-                                                  _scrollController
-                                                      .position.minScrollExtent,
-                                                  duration: const Duration(
-                                                      milliseconds: 300),
-                                                  curve: Curves.easeOut,
-                                                );
-                                                controller.stopListening();
-                                              }
-                                            },
-                                            child: Container(
-                                              width: width * 0.13,
-                                              height: height * 0.1,
-                                              decoration: const BoxDecoration(
-                                                color: AppColor.appColorPurple,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Padding(
-                                                padding: EdgeInsets.all(
-                                                    width * 0.035),
-                                                child: SvgPicture.asset(
-                                                  'assets/svg/icons/chatDetailScreen/sendicon_white.svg',
+                                                if (details.delta.dy < -10) {
+                                                  controller.cancelRecording();
+                                                  print(
+                                                      'Swipe up detected, cancelling recording');
+                                                  print(
+                                                      '+++++++++++++++++++++++++++++++++++++++++++++++++');
+                                                }
+                                              },
+                                              onPanEnd: (_) {
+                                                if (controller
+                                                    .isCancelled.value) {
+                                                  // Handle cancel action if swipe up is confirmed
+                                                  print(
+                                                      'Recording cancelled due to swipe up');
+                                                }
+                                              },
+                                              // onLongPressUp: () {
+                                              //   controller.cancelRecording();
+                                              // },
+                                              child: AnimatedContainer(
+                                                duration: const Duration(
+                                                    milliseconds: 500),
+                                                width:
+                                                    controller.isRecording.value
+                                                        ? width * 0.16
+                                                        : width * 0.13,
+                                                height:
+                                                    controller.isRecording.value
+                                                        ? height * 0.1
+                                                        : height * 0.1,
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      AppColor.appColorPurple,
+                                                  shape: BoxShape.circle,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: controller
+                                                              .isRecording.value
+                                                          ? Colors.green
+                                                          : Colors.grey,
+                                                      blurRadius: controller
+                                                              .isRecording.value
+                                                          ? width * 0.01
+                                                          : 0,
+                                                      spreadRadius: controller
+                                                              .isRecording.value
+                                                          ? width * 0.012
+                                                          : 0,
+                                                    ),
+                                                  ],
                                                 ),
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                      )
-                                    : Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: height * 0.01,
-                                            horizontal: width * 0.03),
-                                        child: Obx(() {
-                                          return GestureDetector(
-                                            onTapDown: (_) async {
-                                              // controller.isRecording.value = true;
-                                              await controller.startRecording();
-                                              print('tttttttt');
-                                            },
-                                            onTapUp: (_) async {
-                                              // Stop recording and send the audio when button is released
-                                              print('ttttyyyyyyyyyyy');
-
-                                              print(controller
-                                                  .durationToSeconds(controller
-                                                      .audioDuration.value));
-
-                                              if (!controller
-                                                  .isCancelled.value) {
-                                                print(
-                                                    '{{{{{{{{{{{{{{{{{{{{{{{{{{{{{object}}}}}}}}}}}}}}}}}}}}}}}}}}}}}');
-                                                await controller
-                                                    .stopAndSendAudio(controller
-                                                        .chatRoomData
-                                                        .value
-                                                        .chatRoomId!);
-                                              }
-
-                                              // controller.isRecording.value = false;
-                                            },
-                                            onPanUpdate: (details) {
-                                              // Detect swipe up gesture to cancel the recording
-
-                                              if (details.delta.dy < -10) {
-                                                controller.cancelRecording();
-                                                print(
-                                                    'Swipe up detected, cancelling recording');
-                                                print(
-                                                    '+++++++++++++++++++++++++++++++++++++++++++++++++');
-                                              }
-                                            },
-                                            onPanEnd: (_) {
-                                              if (controller
-                                                  .isCancelled.value) {
-                                                // Handle cancel action if swipe up is confirmed
-                                                print(
-                                                    'Recording cancelled due to swipe up');
-                                              }
-                                            },
-                                            // onLongPressUp: () {
-                                            //   controller.cancelRecording();
-                                            // },
-                                            child: AnimatedContainer(
-                                              duration: const Duration(
-                                                  milliseconds: 500),
-                                              width:
-                                                  controller.isRecording.value
-                                                      ? width * 0.16
-                                                      : width * 0.13,
-                                              height:
-                                                  controller.isRecording.value
-                                                      ? height * 0.1
-                                                      : height * 0.1,
-                                              decoration: BoxDecoration(
-                                                color: AppColor.appColorPurple,
-                                                shape: BoxShape.circle,
-                                                boxShadow: [
-                                                  BoxShadow(
+                                                child: Padding(
+                                                  padding: EdgeInsets.all(
+                                                      width * 0.04),
+                                                  child: SvgPicture.asset(
+                                                    'assets/svg/icons/chatDetailScreen/Voice.svg',
                                                     color: controller
                                                             .isRecording.value
                                                         ? Colors.green
-                                                        : Colors.grey,
-                                                    blurRadius: controller
-                                                            .isRecording.value
-                                                        ? width * 0.01
-                                                        : 0,
-                                                    spreadRadius: controller
-                                                            .isRecording.value
-                                                        ? width * 0.012
-                                                        : 0,
+                                                        : Colors.white,
+                                                    width: width * 0.08,
+                                                    height: width * 0.08,
                                                   ),
-                                                ],
-                                              ),
-                                              child: Padding(
-                                                padding: EdgeInsets.all(
-                                                    width * 0.04),
-                                                child: SvgPicture.asset(
-                                                  'assets/svg/icons/chatDetailScreen/Voice.svg',
-                                                  color: controller
-                                                          .isRecording.value
-                                                      ? Colors.green
-                                                      : Colors.white,
-                                                  width: width * 0.08,
-                                                  height: width * 0.08,
                                                 ),
                                               ),
-                                            ),
-                                          );
-                                        }),
-                                      );
-                              })
-                            ],
+                                            );
+                                          }),
+                                        );
+                                })
+                              ],
+                            ),
                           ),
-                        ),
-                      )
-                    : controller.isBlocked.value
-                        ? Container(
-                            color: AppColor.chatScreenBlue,
-                            height: height * 0.1,
-                            width: width,
-                            child: Center(
-                              child: InkWell(
-                                onTap: () {
-                                  controller.blockUser(
-                                      controller.oppositeUser.value!.uid,
-                                      !controller.isBlocked.value);
-                                },
-                                child: const MySubHeadingText(
-                                  text: '(Click here to Unblock User)',
-                                  color: Colors.blue,
+                        )
+                      : controller.isBlocked.value
+                          ? Container(
+                              color: AppColor.chatScreenBlue,
+                              height: height * 0.1,
+                              width: width,
+                              child: Center(
+                                child: InkWell(
+                                  onTap: () {
+                                    controller.blockUser(
+                                        controller.oppositeUser.value!.uid,
+                                        !controller.isBlocked.value);
+                                  },
+                                  child: const MySubHeadingText(
+                                    text: '(Click here to Unblock User)',
+                                    color: Colors.blue,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Container(
+                              color: AppColor.chatScreenBlue,
+                              height: height * 0.1,
+                              width: width,
+                              child: const Center(
+                                child: MySubHeadingText(
+                                  text: '(You are Blocked)',
+                                  color: Colors.red,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
-                          )
-                        : Container(
-                            color: AppColor.chatScreenBlue,
-                            height: height * 0.1,
-                            width: width,
-                            child: const Center(
-                              child: MySubHeadingText(
-                                text: '(You are Blocked)',
-                                color: Colors.red,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-              )
-            ],
-          ),
-        ],
+                )
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _showAttachmentOptions(
-      BuildContext context, double width, String chatRoomId)
-  {
+      BuildContext context, double width, String chatRoomId) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -1061,17 +1083,15 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
               _buildAttachmentOption(
                   context, Icons.photo, 'Gallery', Colors.blue, chatRoomId),
 
-
               IconButton(
-                icon: const Icon(
-                  Icons.gif_box_outlined,
-                  color: Colors.orange,
-                  size: 30,
-                ),
-                onPressed: () {
-                  showGiftSelectionBottomSheet(context, chatRoomId);
-                }
-              )
+                  icon: const Icon(
+                    Icons.gif_box_outlined,
+                    color: Colors.orange,
+                    size: 30,
+                  ),
+                  onPressed: () {
+                    showGiftSelectionBottomSheet(context, chatRoomId);
+                  })
               // _buildAttachmentOption(context, Icons.audiotrack, 'Audio', Colors.orange, chatRoomId),
             ],
           ),
@@ -1179,8 +1199,7 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
     }
   }
 
-
-  void showGiftSelectionBottomSheet( BuildContext context, String chatRoomId) {
+  void showGiftSelectionBottomSheet(BuildContext context, String chatRoomId) {
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
@@ -1219,7 +1238,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                           controller.sendGift(chatRoomId, gift.imageUrl);
                           // print("Selected gift: ${gift.id}");
                         },
-
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
@@ -1227,9 +1245,9 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                           ),
                           child: gift.active
                               ? Image.network(
-                            gift.imageUrl,
-                            fit: BoxFit.cover,
-                          )
+                                  gift.imageUrl,
+                                  fit: BoxFit.cover,
+                                )
                               : Center(child: Text("Inactive")),
                         ),
                       );
@@ -1243,7 +1261,6 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
       },
     );
   }
-
 }
 
 class FullScreenImageViewLocalImage
