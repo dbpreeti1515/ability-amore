@@ -112,6 +112,7 @@ class AppPages {
       page: () => HomePage(),
       binding: HomeBinding(),
       transition: CustomTransitions.defaultTransition(),
+
     ),
     GetPage(
       name: _Paths.SPLASH_SCREEN,
