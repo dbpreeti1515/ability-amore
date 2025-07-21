@@ -18,19 +18,21 @@ class NavigationScreen extends GetView<NavigationContoller> {
 
   @override
   Widget build(BuildContext context) {
-
     List<Widget> _widgetOptions = <Widget>[
       HomePage(),
       MatchScreen(),
       ChatScreen(),
       ProfileScreen(),
     ];
-    return Scaffold(
-      body: Obx(() {
-        return _widgetOptions
-            .elementAt(Get.find<NavController>().selectedIndex.value);
-      }),
-      bottomNavigationBar: CustomBottomNavigationBar(),
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        body: Obx(() {
+          return _widgetOptions
+              .elementAt(Get.find<NavController>().selectedIndex.value);
+        }),
+        bottomNavigationBar: CustomBottomNavigationBar(),
+      ),
     );
   }
 }

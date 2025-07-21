@@ -15,51 +15,54 @@ class OnBoardingScreenView extends GetView<OnBoardingScreenController> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
-    return Scaffold(
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          PageView(
-            controller: controller.pageController,
-            onPageChanged: controller.onPageUpdateIndicator,
-            children: [
-              OnBoardingWidget(
-                controller: controller,
-                headingText: 'Enhance Your Dating Experience',
-                subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                image: AppImage.onbaordingScreenOne,
-              ),
-              OnBoardingWidget(
-                controller: controller,
-                headingText: 'Enhance Your Dating Experience',
-                subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                image: AppImage.onbaordingScreenTwo,
-              ),
-              OnBoardingWidget(
-                controller: controller,
-                headingText: 'Express Yourself Fully',
-                subHeadingText: 'Customise your profile with photos, interests, and more to showcase your personality and attract compatible matches.',
-                image: AppImage.onbaordingScreenThree,              ),
-            ],
-          ),
-          Positioned(
-            bottom: height * 0.02,
-            child: const OnBoradingDotNavigation(),
-          ),
-          Obx(
-            () => controller.showOverlay.value
-                ? AnimatedOpacity(
-                    opacity: controller.opacity.value,
-                    duration: const Duration(milliseconds: 1000),
-                    child: Container(
-                      color: AppColor.appColorPurple,
-                      height: height,
-                      width: width,
-                    ),
-                  )
-                : SizedBox.shrink(),
-          ),
-        ],
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        body: Stack(
+          alignment: Alignment.center,
+          children: [
+            PageView(
+              controller: controller.pageController,
+              onPageChanged: controller.onPageUpdateIndicator,
+              children: [
+                OnBoardingWidget(
+                  controller: controller,
+                  headingText: 'Enhance Your Dating Experience',
+                  subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
+                  image: AppImage.onbaordingScreenOne,
+                ),
+                OnBoardingWidget(
+                  controller: controller,
+                  headingText: 'Enhance Your Dating Experience',
+                  subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
+                  image: AppImage.onbaordingScreenTwo,
+                ),
+                OnBoardingWidget(
+                  controller: controller,
+                  headingText: 'Express Yourself Fully',
+                  subHeadingText: 'Customise your profile with photos, interests, and more to showcase your personality and attract compatible matches.',
+                  image: AppImage.onbaordingScreenThree,              ),
+              ],
+            ),
+            Positioned(
+              bottom: height * 0.02,
+              child: const OnBoradingDotNavigation(),
+            ),
+            Obx(
+              () => controller.showOverlay.value
+                  ? AnimatedOpacity(
+                      opacity: controller.opacity.value,
+                      duration: const Duration(milliseconds: 1000),
+                      child: Container(
+                        color: AppColor.appColorPurple,
+                        height: height,
+                        width: width,
+                      ),
+                    )
+                  : SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }

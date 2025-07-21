@@ -54,239 +54,242 @@ class MatchPreferencesScreen extends StatelessWidget {
                   size: width * 0.05,
                 )),
           ),
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: width * 0.08,
+
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.08,
+                    ),
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: <Widget>[
+                        MyHeadingText(
+                          text: AppText.matchPreferences,
+                        ),
+                        SizedBox(height: height * 0.015),
+                        MySubHeadingText(
+                          text: AppText.perfectMatch,
+                          color: Colors.black,
+                        ),
+                        SizedBox(height: height * 0.03),
+                      ],
+                    ),
                   ),
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: <Widget>[
-                      MyHeadingText(
-                        text: AppText.matchPreferences,
-                      ),
-                      SizedBox(height: height * 0.015),
-                      MySubHeadingText(
-                        text: AppText.perfectMatch,
-                        color: Colors.black,
-                      ),
-                      SizedBox(height: height * 0.03),
-                    ],
-                  ),
-                ),
-                if (goldAndPlatinum) ...[
-                  Obx(() => buildRangeSlider(
-                        'Age Range',
-                        controller.minAgeRange.value,
-                        controller.maxAgeRange.value,
-                        (min, max) {
-                          controller.updateRange(min, max);
-                        },
+                  if (goldAndPlatinum) ...[
+                    Obx(() => buildRangeSlider(
+                          'Age Range',
+                          controller.minAgeRange.value,
+                          controller.maxAgeRange.value,
+                          (min, max) {
+                            controller.updateRange(min, max);
+                          },
+                        )),
+                  ],
+                  SizedBox(height: height * 0.025),
+                  Obx(() => buildSlider(
+                        'Distance Range In km',
+                        controller.distanceRange.value,
+                        10,
+                        50,
+                        (value) => controller.updateDistanceRange(value),
                       )),
-                ],
-                SizedBox(height: height * 0.025),
-                Obx(() => buildSlider(
-                      'Distance Range In km',
-                      controller.distanceRange.value,
-                      10,
-                      50,
-                      (value) => controller.updateDistanceRange(value),
-                    )),
-                SizedBox(height: height * 0.025),
-                Obx(() => Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: width * 0.05,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          buildDropdown(
-                            AppText.gender,
-                            CommonList.connectWithList,
-                            controller.whomToConnectWidth.value,
-                            (String value, IconData? icon) {
-                              print(value);
-                              controller.whomToConnectWidth.value = value;
-                            },
-                          ),
-
-                          if (goldAndPlatinum) ...[
-                            Obx(() => buildDropdown(
-                                  AppText.searchingFor,
-                                  CommonList.searchTypeList,
-                                  controller.whatAreYouSearchingFor.value,
-                                  (String value, IconData? icon) {
-                                    print(value);
-                                    controller.whatAreYouSearchingFor.value =
-                                        value;
-                                  },
-                                )),
-                          ],
-                          Text(
-                            AppText.height,
-                            style: TextStyle(color: Colors.pink, fontSize: 16),
-                          ),
-
-                          Obx(
-                            () => Form(
-                              key: formKey,
-                              child: MyTextFeild(
-                                controller: controller.height,
-                                hintText: '${AppText.height}....',
-                                keyboardType: TextInputType.number,
-                                heightFormat: controller.heightFormat.value,
-                                suffix: Container(
-                                    margin:
-                                        EdgeInsets.only(top: height * 0.025),
-                                    width: width * 0.25,
-                                    child: CustomeDropDownForHeightWidget(
-                                      hint: controller
-                                              .heightFormat.value.isNotEmpty
-                                          ? controller.heightFormat.value
-                                          : 'cm',
-                                      list: CommonList.heightType,
-                                      onSelected: (p0, p1) {
-                                        print(p0);
-                                        controller.heightFormat.value = p0;
-                                      },
-                                    )),
-                                validator: 'Height',
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: height * 0.02),
-                          // Obx(() => buildDropdown(
-                          //       'Height',
-                          //       ['< 5 ft', '5-5.5 ft', '5.5-6 ft', '> 6 ft'],
-                          //       controller.height.value,
-                          //       (value) => controller.updateHeight(value!),
-                          //     )),
-                          Obx(() {
-                            print("____________TRILOK");
-                            print(
-                              controller.smoking.value,
-                            );
-                            return buildDropdown(
-                              AppText.smoking,
-                              CommonList.smokeTypeList,
-                              controller.smoking.value,
+                  SizedBox(height: height * 0.025),
+                  Obx(() => Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: width * 0.05,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            buildDropdown(
+                              AppText.gender,
+                              CommonList.connectWithList,
+                              controller.whomToConnectWidth.value,
                               (String value, IconData? icon) {
                                 print(value);
-                                controller.smoking.value = value;
+                                controller.whomToConnectWidth.value = value;
                               },
-                            );
-                          }),
-                          Obx(() => buildDropdown(
-                                AppText.alcohol,
-                                CommonList.alcoholTypeList,
-                                controller.alcohol.value,
+                            ),
+            
+                            if (goldAndPlatinum) ...[
+                              Obx(() => buildDropdown(
+                                    AppText.searchingFor,
+                                    CommonList.searchTypeList,
+                                    controller.whatAreYouSearchingFor.value,
+                                    (String value, IconData? icon) {
+                                      print(value);
+                                      controller.whatAreYouSearchingFor.value =
+                                          value;
+                                    },
+                                  )),
+                            ],
+                            Text(
+                              AppText.height,
+                              style: TextStyle(color: Colors.pink, fontSize: 16),
+                            ),
+            
+                            Obx(
+                              () => Form(
+                                key: formKey,
+                                child: MyTextFeild(
+                                  controller: controller.height,
+                                  hintText: '${AppText.height}....',
+                                  keyboardType: TextInputType.number,
+                                  heightFormat: controller.heightFormat.value,
+                                  suffix: Container(
+                                      margin:
+                                          EdgeInsets.only(top: height * 0.025),
+                                      width: width * 0.25,
+                                      child: CustomeDropDownForHeightWidget(
+                                        hint: controller
+                                                .heightFormat.value.isNotEmpty
+                                            ? controller.heightFormat.value
+                                            : 'cm',
+                                        list: CommonList.heightType,
+                                        onSelected: (p0, p1) {
+                                          print(p0);
+                                          controller.heightFormat.value = p0;
+                                        },
+                                      )),
+                                  validator: 'Height',
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: height * 0.02),
+                            // Obx(() => buildDropdown(
+                            //       'Height',
+                            //       ['< 5 ft', '5-5.5 ft', '5.5-6 ft', '> 6 ft'],
+                            //       controller.height.value,
+                            //       (value) => controller.updateHeight(value!),
+                            //     )),
+                            Obx(() {
+                              print("____________TRILOK");
+                              print(
+                                controller.smoking.value,
+                              );
+                              return buildDropdown(
+                                AppText.smoking,
+                                CommonList.smokeTypeList,
+                                controller.smoking.value,
                                 (String value, IconData? icon) {
-                                  print('rrrrrrrrrrrr');
                                   print(value);
-                                  controller.alcohol.value = value;
+                                  controller.smoking.value = value;
                                 },
-                              )),
-                          Obx(() => buildDropdown(
-                                AppText.exercise,
-                                CommonList.exerciseTypeList,
-                                controller.exercise.value,
-                                (String value, IconData? icon) {
-                                  print(value);
-                                  controller.exercise.value = value;
-                                },
-                              )),
-
-                          if (goldAndPlatinum) ...[
+                              );
+                            }),
                             Obx(() => buildDropdown(
-                                  AppText.disability,
-                                  CommonList.disabilityTypeList,
-                                  controller.disability.value,
+                                  AppText.alcohol,
+                                  CommonList.alcoholTypeList,
+                                  controller.alcohol.value,
                                   (String value, IconData? icon) {
+                                    print('rrrrrrrrrrrr');
                                     print(value);
-                                    controller.disability.value = value;
+                                    controller.alcohol.value = value;
                                   },
                                 )),
-                          ],
-
-                          SizedBox(height: height * 0.01),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              CustomButton(
-                                transparent: true,
-                                text: 'Clear',
-                                onPressed: () {
-                                  controller.clearData();
-                                  // controller.smoking.refresh();
-
-                                  controller
-                                      .update(); // Ensure the controller's observables refresh
-                                },
-                                horizontalPadding: width * 0.1,
-                              ),
-                              CustomButton(
-                                text: 'Submit',
-                                onPressed: () {
-                                  print('pppppppppppppp');
-                                  print(controller.whomToConnectWidth);
-                                  if (controller
-                                      .whomToConnectWidth.value.isNotEmpty) {
-                                    if (controller.whatAreYouSearchingFor.value
-                                        .isNotEmpty) {
-                                      controller.isProfileComplete = true;
-                                      controller.saveToFirestore();
-                                      // if (formKey.currentState!.validate()) {
-                                      //
-                                      //   // if (controller.smoking.value.isNotEmpty) {
-                                      //   //
-                                      //   //
-                                      //   //
-                                      //   //   if (controller.alcohol.value.isNotEmpty) {
-                                      //   //     if (controller
-                                      //   //         .exercise.value.isNotEmpty) {
-                                      //   //       if (controller.disability.value.isNotEmpty) {
-                                      //   //         // controller.isProfileComplete = true;
-                                      //   //         // controller.saveToFirestore();
-                                      //   //       } else {
-                                      //   //         MySnackBar.showToast(
-                                      //   //             message:
-                                      //   //                 'Please select Disability');
-                                      //   //       }
-                                      //   //     } else {
-                                      //   //       MySnackBar.showToast(
-                                      //   //           message:
-                                      //   //               'Please select Exercise');
-                                      //   //     }
-                                      //   //   } else {
-                                      //   //     MySnackBar.showToast(
-                                      //   //         message: 'Please select Alcohol');
-                                      //   //   }
-                                      //   // } else {
-                                      //   //   MySnackBar.showToast(
-                                      //   //       message: 'Please select Smoking');
-                                      //   // }
-                                      // }
+                            Obx(() => buildDropdown(
+                                  AppText.exercise,
+                                  CommonList.exerciseTypeList,
+                                  controller.exercise.value,
+                                  (String value, IconData? icon) {
+                                    print(value);
+                                    controller.exercise.value = value;
+                                  },
+                                )),
+            
+                            if (goldAndPlatinum) ...[
+                              Obx(() => buildDropdown(
+                                    AppText.disability,
+                                    CommonList.disabilityTypeList,
+                                    controller.disability.value,
+                                    (String value, IconData? icon) {
+                                      print(value);
+                                      controller.disability.value = value;
+                                    },
+                                  )),
+                            ],
+            
+                            SizedBox(height: height * 0.01),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                CustomButton(
+                                  transparent: true,
+                                  text: 'Clear',
+                                  onPressed: () {
+                                    controller.clearData();
+                                    // controller.smoking.refresh();
+            
+                                    controller
+                                        .update(); // Ensure the controller's observables refresh
+                                  },
+                                  horizontalPadding: width * 0.1,
+                                ),
+                                CustomButton(
+                                  text: 'Submit',
+                                  onPressed: () {
+                                    print('pppppppppppppp');
+                                    print(controller.whomToConnectWidth);
+                                    if (controller
+                                        .whomToConnectWidth.value.isNotEmpty) {
+                                      if (controller.whatAreYouSearchingFor.value
+                                          .isNotEmpty) {
+                                        controller.isProfileComplete = true;
+                                        controller.saveToFirestore();
+                                        // if (formKey.currentState!.validate()) {
+                                        //
+                                        //   // if (controller.smoking.value.isNotEmpty) {
+                                        //   //
+                                        //   //
+                                        //   //
+                                        //   //   if (controller.alcohol.value.isNotEmpty) {
+                                        //   //     if (controller
+                                        //   //         .exercise.value.isNotEmpty) {
+                                        //   //       if (controller.disability.value.isNotEmpty) {
+                                        //   //         // controller.isProfileComplete = true;
+                                        //   //         // controller.saveToFirestore();
+                                        //   //       } else {
+                                        //   //         MySnackBar.showToast(
+                                        //   //             message:
+                                        //   //                 'Please select Disability');
+                                        //   //       }
+                                        //   //     } else {
+                                        //   //       MySnackBar.showToast(
+                                        //   //           message:
+                                        //   //               'Please select Exercise');
+                                        //   //     }
+                                        //   //   } else {
+                                        //   //     MySnackBar.showToast(
+                                        //   //         message: 'Please select Alcohol');
+                                        //   //   }
+                                        //   // } else {
+                                        //   //   MySnackBar.showToast(
+                                        //   //       message: 'Please select Smoking');
+                                        //   // }
+                                        // }
+                                      } else {
+                                        MySnackBar.showToast(
+                                            message:
+                                                'Please select Searching For');
+                                      }
                                     } else {
                                       MySnackBar.showToast(
-                                          message:
-                                              'Please select Searching For');
+                                          message: 'Please select Gender');
                                     }
-                                  } else {
-                                    MySnackBar.showToast(
-                                        message: 'Please select Gender');
-                                  }
-                                },
-                                horizontalPadding: width * 0.1,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: Get.height * 0.035),
-                        ],
-                      ),
-                    )),
-              ],
+                                  },
+                                  horizontalPadding: width * 0.1,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: Get.height * 0.035),
+                          ],
+                        ),
+                      )),
+                ],
+              ),
             ),
           ),
         ),

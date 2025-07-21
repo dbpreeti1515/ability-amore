@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_linux
   awesome_notifications
   file_selector_linux
+  flutter_volume_controller
   flutter_webrtc
   url_launcher_linux
   zego_express_engine

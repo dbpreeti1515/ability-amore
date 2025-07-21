@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -45,28 +48,23 @@ class DefaultFirebaseOptions {
         );
     }
   }
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCwWRNEnydJ6rOGwvwBAtB8KX1_Cgyfuhw',
-    appId: '1:78190814480:web:c394e8c9a60b523687b195',
-    messagingSenderId: '78190814480',
-    projectId: 'abilityamore-c9ad6',
-    authDomain: 'abilityamore-c9ad6.firebaseapp.com',
-    storageBucket: 'abilityamore-c9ad6.appspot.com',
-    measurementId: 'G-CKNHXG3WJR',
-  );
+
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w',
-    appId: '1:78190814480:android:bbf0c13d48e1e4a187b195',
+    appId: '1:78190814480:android:ed8f2be0f08785fc87b195',
     messagingSenderId: '78190814480',
     projectId: 'abilityamore-c9ad6',
     storageBucket: 'abilityamore-c9ad6.appspot.com',
   );
+
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBBhCL8g5B9SkACs0yx1KRRmCeFtbLaWHc',
-    appId: '1:78190814480:ios:85a10cabff3d12bb87b195',
+    appId: '1:78190814480:ios:9601dd3a7de716c487b195',
     messagingSenderId: '78190814480',
     projectId: 'abilityamore-c9ad6',
     storageBucket: 'abilityamore-c9ad6.appspot.com',
+    androidClientId: '78190814480-th3tghjrus19233df25n3egpb19aabc4.apps.googleusercontent.com',
+    iosClientId: '78190814480-snh54gappm7jsl107fchq8dn3kat58oa.apps.googleusercontent.com',
     iosBundleId: 'com.ability.abilityAmore',
   );
 }
