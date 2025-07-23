@@ -576,6 +576,7 @@ class HomeController extends GetxController {
     matchEngine = MatchEngine(swipeItems: swipeItems);
   }
 
+
   void showSuperLikeLimitSheet() {
     showModalBottomSheet(
       context: Get.context!,
@@ -586,97 +587,98 @@ class HomeController extends GetxController {
       builder: (context) {
         final screenWidth = MediaQuery.of(context).size.width;
         final screenHeight = MediaQuery.of(context).size.height;
-
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.05,
-            vertical: screenHeight * 0.03,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.star,
-                color: Colors.amber,
-                size: screenWidth * 0.1, // adaptive icon size
-              ),
-              SizedBox(height: screenHeight * 0.015),
-              MySubHeadingText(
-                text: 'Superlike to Stand Out!',
-                fontSize: screenWidth * 0.05,
-                color: Colors.black,
-              ),
-              SizedBox(height: screenHeight * 0.01),
-              MySubHeadingText(
-                text:
-                    'Send a Superlike and show them you’re really interested.\nIt’s the best way to get noticed instantly.',
-                fontSize: screenWidth * 0.03,
-                color: Colors.black,
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  CustomButton(
-                    text: "Maybe Later",
-                    onPressed: () {
-                      Get.back();
-                    },
-                    transparent: true,
-                  ),
-                  CustomButton(
-                      text: "Upgrade Plan",
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.05,
+              vertical: screenHeight * 0.03,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                  size: screenWidth * 0.1, // adaptive icon size
+                ),
+                SizedBox(height: screenHeight * 0.015),
+                MySubHeadingText(
+                  text: 'Superlike to Stand Out!',
+                  fontSize: screenWidth * 0.05,
+                  color: Colors.black,
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                MySubHeadingText(
+                  text:
+                      'Send a Superlike and show them you’re really interested.\nIt’s the best way to get noticed instantly.',
+                  fontSize: screenWidth * 0.03,
+                  color: Colors.black,
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    CustomButton(
+                      text: "Maybe Later",
                       onPressed: () {
                         Get.back();
-                        Get.toNamed(
-                          Routes.SUBSCRIPTION_SCREEN,
-                        );
-                      }),
-                  // Expanded(
-                  //   child: OutlinedButton(
-                  //     onPressed: () => Navigator.pop(context),
-                  //     style: OutlinedButton.styleFrom(
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius:
-                  //             BorderRadius.circular(screenWidth * 0.1),
-                  //       ),
-                  //       side: const BorderSide(color: Colors.pink),
-                  //     ),
-                  //     child: Text(
-                  //       "Maybe Later",
-                  //       style: TextStyle(
-                  //         color: Colors.pink,
-                  //         fontSize: screenWidth * 0.04,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                  // SizedBox(width: screenWidth * 0.03),
-                  // Expanded(
-                  //   child: ElevatedButton(
-                  //     onPressed: () {
-                  //       Navigator.pop(context);
-                  //       Get.toNamed('/subscription');
-                  //     },
-                  //     style: ElevatedButton.styleFrom(
-                  //       backgroundColor: Colors.pink,
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius:
-                  //             BorderRadius.circular(screenWidth * 0.1),
-                  //       ),
-                  //     ),
-                  //     child: Text(
-                  //       "Explore Plan",
-                  //       style: TextStyle(
-                  //         fontSize: screenWidth * 0.04,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                ],
-              ),
-            ],
+                      },
+                      transparent: true,
+                    ),
+                    CustomButton(
+                        text: "Upgrade Plan",
+                        onPressed: () {
+                          Get.back();
+                          Get.toNamed(
+                            Routes.SUBSCRIPTION_SCREEN,
+                          );
+                        }),
+                    // Expanded(
+                    //   child: OutlinedButton(
+                    //     onPressed: () => Navigator.pop(context),
+                    //     style: OutlinedButton.styleFrom(
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius:
+                    //             BorderRadius.circular(screenWidth * 0.1),
+                    //       ),
+                    //       side: const BorderSide(color: Colors.pink),
+                    //     ),
+                    //     child: Text(
+                    //       "Maybe Later",
+                    //       style: TextStyle(
+                    //         color: Colors.pink,
+                    //         fontSize: screenWidth * 0.04,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                    // SizedBox(width: screenWidth * 0.03),
+                    // Expanded(
+                    //   child: ElevatedButton(
+                    //     onPressed: () {
+                    //       Navigator.pop(context);
+                    //       Get.toNamed('/subscription');
+                    //     },
+                    //     style: ElevatedButton.styleFrom(
+                    //       backgroundColor: Colors.pink,
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius:
+                    //             BorderRadius.circular(screenWidth * 0.1),
+                    //       ),
+                    //     ),
+                    //     child: Text(
+                    //       "Explore Plan",
+                    //       style: TextStyle(
+                    //         fontSize: screenWidth * 0.04,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },

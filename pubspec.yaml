@@ -1,135 +1,151 @@
-name: ability_amore
-version: 1.0.0+1
-publish_to: none
-description: A new Flutter project.
-environment:
-  #  sdk: '>=3.3.4 <4.0.0'
-  sdk: ">=3.4.0 <4.0.0"
-dependencies:
-  cupertino_icons: ^1.0.6
-  google_fonts: ^6.2.1
-  get: 4.6.6
-  flutter_svg: ^2.0.10+1
-  flutter_otp_text_field: ^1.1.3+2
-  smooth_page_indicator: ^1.2.0
-  intl_phone_field: ^3.2.0
-  image_picker: ^1.0.4
-  cached_network_image: ^3.3.1
-  swipe_cards: ^2.0.0+1
-  intl: ^0.19.0
-  shared_preferences: ^2.0.11
-  flutter_launcher_icons: ^0.14.1
-  lottie: ^3.1.2
-  firebase_core: ^3.4.0
-  firebase_auth: ^5.2.0
-  fluttertoast:
-  cloud_firestore: ^5.4.0
-  geolocator: ^10.1.0
-  geocoding: ^3.0.0
-  firebase_storage: ^12.2.0
-  google_sign_in: ^6.2.1
-  shimmer: ^3.0.0  # Make sure to get the latest version
-  flutter_tts: ^4.0.2
-  connectivity_plus: ^6.0.5
-  file_picker: ^10.1.2
-  url_launcher: ^6.3.1
-  open_filex: ^4.7.0
-  path_provider: ^2.1.4
-  flutter_sound: 9.28.0
-  pull_to_refresh:
-  permission_handler: ^11.0.1
-  just_audio: ^0.9.40
-  particles_flutter: ^1.0.1
-  flutter_webrtc: ^0.11.7
-  http:
-  firebase_messaging: ^15.1.2
-  app_settings: ^5.1.1
-  flutter_local_notifications: ^17.2.3
-  vibration: ^3.1.3
-  awesome_notifications: ^0.9.3+1
-  firebase_analytics:  # Check for the latest version
-  flutter_email_sender: ^6.0.3
-  proximity_sensor: ^1.2.1
-  wakelock_plus: ^1.2.8
-  rxdart: ^0.27.0  # Make sure you use the latest version available
-  speech_to_text: ^6.3.0
-#  zego_uikit_prebuilt_call: ^4.16.15
-  zego_uikit: ^2.28.21
-  zego_uikit_prebuilt_call: 4.17.7
-#  flutter_callkit_incoming: ^2.5.3
-#  zego_uikit_signaling_plugin: 2.8.11  # Signaling plugin for invitations
-  zego_uikit_signaling_plugin: 2.8.15  # Signaling plugin for invitations
-  zego_express_engine: ^3.18.0  # Or the latest version
-  fl_chart: ^0.30.0
-  video_player: ^2.5.0
-  dotted_border: ^2.0.0
-  screen_brightness: ^2.1.1
-#  sound_mode:
-#    git:
-#      url: git@github.com:trilokshivhare/sound_mode.git
-#      ref: main
-#
+  name: ability_amore
+  version: 1.0.0+1
+  publish_to: none
+  description: A new Flutter project.
+  environment:
+    #  sdk: '>=3.3.4 <4.0.0'
+    sdk: ">=3.4.0 <4.0.0"
+  dependencies:
+#    firebase_core: ^3.15.1
+#    firebase_auth: ^5.6.2
+#    firebase_messaging: ^15.2.9
+#    cloud_firestore: ^5.6.11
+#    firebase_storage: ^12.4.9
+#    firebase_analytics: ^11.5.2
+    firebase_core: ^3.15.2
+    firebase_auth: ^5.6.2
+    firebase_messaging: ^15.2.9
+    cloud_firestore: ^5.6.11
+    firebase_storage: ^12.4.10
+  #  cloud_firestore: ^5.6.12  # Check for the latest
+  #  firebase_auth: ^5.1.2 # Check for the latest
+  #  firebase_core: ^3.2.0 # Check for the latest
+  #  firebase_messaging: ^15.0.3 # Check for the latest
+  #  firebase_storage: ^12.1.2 # Check for the latest
+    cupertino_icons: ^1.0.6
+    google_fonts: ^6.2.1
+    get: 4.6.6
+    flutter_svg: ^2.0.10+1
+    flutter_otp_text_field: ^1.1.3+2
+    smooth_page_indicator: ^1.2.0
+    intl_phone_field: ^3.2.0
+    image_picker: ^1.0.4
+    cached_network_image: ^3.3.1
+    swipe_cards: ^2.0.0+1
+    intl: ^0.19.0
+    shared_preferences: ^2.2.1
+    flutter_launcher_icons: ^0.14.1
+    lottie: ^3.1.2
+  #  firebase_core: ^3.15.1
+  #  firebase_auth: ^5.6.2
+    fluttertoast:
+  #  cloud_firestore: ^5.6.11
+    geolocator: ^10.1.0
+    geocoding: ^3.0.0
+  #  firebase_storage: ^12.4.9
+    google_sign_in: ^6.2.1
+    shimmer: ^3.0.0  # Make sure to get the latest version
+    flutter_tts: ^4.0.2
+#    connectivity_plus: ^6.1.4
+    file_picker: ^10.1.2
+    url_launcher: ^6.3.1
+    open_filex: ^4.7.0
+    path_provider: ^2.1.4
+    flutter_sound: 9.28.0
+    pull_to_refresh:
+    permission_handler: ^11.0.1
+    just_audio: ^0.9.40
+    particles_flutter: ^1.0.1
+  #  flutter_webrtc: ^0.11.7
+    http:
+  #  firebase_messaging: ^15.2.9
+    app_settings: ^5.1.1
+    flutter_local_notifications: ^17.2.3
+    vibration: ^3.1.3
+    awesome_notifications: ^0.9.3+1
+  #  firebase_analytics: 11.5.2  # Check for the latest version
+    flutter_email_sender: ^6.0.3
+    proximity_sensor: ^1.2.1
+    wakelock_plus: ^1.2.8
+    rxdart: ^0.27.0  # Make sure you use the latest version available
+    speech_to_text: ^6.3.0
+  #  zego_uikit_prebuilt_call: ^4.16.15
+    zego_uikit: ^2.28.21
+    zego_uikit_prebuilt_call: 4.17.7
+  #  flutter_callkit_incoming: ^2.5.3
+  #  zego_uikit_signaling_plugin: 2.8.11  # Signaling plugin for invitations
+    zego_uikit_signaling_plugin: 2.8.15  # Signaling plugin for invitations
+  #  zego_express_engine: ^3.21.0  # Or the latest version
+    fl_chart: ^0.30.0
+    video_player: ^2.5.0
+    dotted_border: ^2.0.0
+    screen_brightness: ^2.1.1
+  #  sound_mode:
+  #    git:
+  #      url: git@github.com:trilokshivhare/sound_mode.git
+  #      ref: main
+  #
+    flutter:
+      sdk: flutter
+
+  dev_dependencies:
+    flutter_lints: ^3.0.0
+    flutter_test:
+      sdk: flutter
+
+  flutter_icons:
+    android: true
+    ios: true
+    remove_alpha_ios: true
+    image_path: "assets/icon/icon.png"
+
   flutter:
-    sdk: flutter
+    uses-material-design: true
 
-dev_dependencies:
-  flutter_lints: ^3.0.0
-  flutter_test:
-    sdk: flutter
+    assets:
+      - assets/
+      - assets/images/
+      - assets/icons/
+      - assets/percnalityTags/
+      - assets/svg/icons/
+      - assets/svg/images/
+      - assets/svg/images/Audio_Call.svg
+      - assets/svg/images/dp.svg
+      - assets/dummyImages/
+      - assets/svg/icons/userDetailscreen/
+      - assets/svg/icons/chatDetailScreen/
+  #    - assets/icons/socialIcons/
+      - assets/lottieFiles/
+      - assets/rington/
+    #    - assets/svg/images
 
-flutter_icons:
-  android: true
-  ios: true
-  remove_alpha_ios: true
-  image_path: "assets/icon/icon.png"
-
-flutter:
-  uses-material-design: true
-
-  assets:
-    - assets/
-    - assets/images/
-    - assets/icons/
-    - assets/percnalityTags/
-    - assets/svg/icons/
-    - assets/svg/images/
-    - assets/svg/images/Audio_Call.svg
-    - assets/svg/images/dp.svg
-    - assets/dummyImages/
-    - assets/svg/icons/userDetailscreen/
-    - assets/svg/icons/chatDetailScreen/
-#    - assets/icons/socialIcons/
-    - assets/lottieFiles/
-    - assets/rington/
-  #    - assets/svg/images
-
-  #--------------- LOCAL FONTS ------------------#
-  fonts:
-    - family: Lato
-      fonts:
-        - asset: assets/fonts/Lato/Lato-ThinItalic.ttf
-          style: italic
-          weight: 100
-        - asset: assets/fonts/Lato/Lato-Thin.ttf
-          weight: 100
-        - asset: assets/fonts/Lato/Lato-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Lato/Lato-LightItalic.ttf
-          style: italic
-          weight: 300
-        - asset: assets/fonts/Lato/Lato-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Lato/Lato-BoldItalic.ttf
-          style: italic
-          weight: 700
-        - asset: assets/fonts/Lato/Lato-Italic.ttf
-          style: italic
-          weight: 400
-        - asset: assets/fonts/Lato/Lato-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/Lato/Lato-BlackItalic.ttf
-          style: italic
-          weight: 900
-        - asset: assets/fonts/Lato/Lato-Black.ttf
-          weight: 900
-##___________________
+    #--------------- LOCAL FONTS ------------------#
+    fonts:
+      - family: Lato
+        fonts:
+          - asset: assets/fonts/Lato/Lato-ThinItalic.ttf
+            style: italic
+            weight: 100
+          - asset: assets/fonts/Lato/Lato-Thin.ttf
+            weight: 100
+          - asset: assets/fonts/Lato/Lato-Regular.ttf
+            weight: 400
+          - asset: assets/fonts/Lato/Lato-LightItalic.ttf
+            style: italic
+            weight: 300
+          - asset: assets/fonts/Lato/Lato-Light.ttf
+            weight: 300
+          - asset: assets/fonts/Lato/Lato-BoldItalic.ttf
+            style: italic
+            weight: 700
+          - asset: assets/fonts/Lato/Lato-Italic.ttf
+            style: italic
+            weight: 400
+          - asset: assets/fonts/Lato/Lato-Bold.ttf
+            weight: 700
+          - asset: assets/fonts/Lato/Lato-BlackItalic.ttf
+            style: italic
+            weight: 900
+          - asset: assets/fonts/Lato/Lato-Black.ttf
+            weight: 900
+  ##___________________

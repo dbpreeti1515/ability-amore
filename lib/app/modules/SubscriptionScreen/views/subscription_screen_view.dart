@@ -14,92 +14,94 @@ class SubscriptionScreenView extends GetView<SubscriptionScreenController> {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      appBar: CommonAppBar(
-        title: 'Subscription',
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: width * 0.05),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: height * 0.02),
-              const Center(child: MyHeadingText(text: 'Subscription')),
-              SizedBox(height: height * 0.01),
-              MySubHeadingText(
-                text:
-                    'Explore our subscription plans and unlock exclusive features designed to help you make meaningful connections.',
-                color: Colors.black,
-                fontSize: width * 0.038,
-              ),
-              SizedBox(height: height * 0.03),
-              SubscriptionPlanCard(
-                title: 'Basic Plan',
-                price: 'Free',
-                // bgImage: 'assets/svg/images/Basic.png',
-                features: const [
-                  'Access to advanced search filters',
-                  'Unlimited messaging',
-                  'Enhanced profile visibility with occasional boosts',
-                  'Advanced match preferences',
-                  'Personalized virtual gift sending',
-                  'Audio and video calls'
-                ],
-                planType: SubscriptionPlan.Basic,
-
-                isFree: true,
-                gradient: const [
-                  AppColor.subCard1Light,
-                  AppColor.subCard1Dark,
-                ],
-              ),
-              SubscriptionPlanCard(
-                title: 'Gold Plan',
-                price: 'AU\$29.95',
-                // bgImage: 'assets/svg/images/Startard.png',
-                features: const [
-                  'Access to advanced search filters',
-                  'Unlimited messaging',
-                  'Enhanced profile visibility with occasional boosts',
-                  'Advanced match preferences',
-                  'Personalized virtual gift sending',
-                  'Audio and video calls'
-                ],
-                planType: SubscriptionPlan.Gold,
-                onTap: () {
-                  controller.updateUserSubscription(
-                      plan: SubscriptionPlan.Gold);
-                },
-                gradient: const [
-                  AppColor.subCard2Light,
-                  AppColor.subCard2Dark,
-                ],
-              ),
-              SubscriptionPlanCard(
-                title: 'Premium Plan',
-                price: 'AU\$39.95',
-                // bgImage: 'assets/svg/images/Premium.png',
-                features: const [
-                  'Access to advanced search filters',
-                  'Unlimited messaging',
-                  'Enhanced profile visibility with occasional boosts',
-                  'Advanced match preferences',
-                  'Personalized virtual gift sending',
-                  'Audio and video calls'
-                ],
-                planType: SubscriptionPlan.Platinum,
-
-                onTap: () {
-                  controller.updateUserSubscription(
-                      plan: SubscriptionPlan.Platinum);
-                },
-                gradient: const [
-                  AppColor.subCard3Light,
-                  AppColor.subCard3Dark,
-                ],
-              ),
-            ],
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        appBar: CommonAppBar(
+          title: 'Subscription',
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: height * 0.02),
+                const Center(child: MyHeadingText(text: 'Subscription')),
+                SizedBox(height: height * 0.01),
+                MySubHeadingText(
+                  text: 'Explore our subscription plans and unlock exclusive features designed to help you make meaningful connections.',
+                  color: Colors.black,
+                  fontSize: width * 0.038,
+                ),
+                SizedBox(height: height * 0.03),
+                SubscriptionPlanCard(
+                  title: 'Basic Plan',
+                  price: 'Free',
+                  // bgImage: 'assets/svg/images/Basic.png',
+                  features: const [
+                    'Access to advanced search filters',
+                    'Unlimited messaging',
+                    'Enhanced profile visibility with occasional boosts',
+                    'Advanced match preferences',
+                    'Personalized virtual gift sending',
+                    'Audio and video calls'
+                  ],
+                  planType: SubscriptionPlan.Basic,
+      
+                  isFree: true,
+                  gradient: const [
+                    AppColor.subCard1Light,
+                    AppColor.subCard1Dark,
+                  ],
+                ),
+                SubscriptionPlanCard(
+                  title: 'Gold Plan',
+                  price: 'AU\$29.95',
+                  // bgImage: 'assets/svg/images/Startard.png',
+                  features: const [
+                    'Access to advanced search filters',
+                    'Unlimited messaging',
+                    'Enhanced profile visibility with occasional boosts',
+                    'Advanced match preferences',
+                    'Personalized virtual gift sending',
+                    'Audio and video calls'
+                  ],
+                  planType: SubscriptionPlan.Gold,
+                  onTap: () {
+                    controller.updateUserSubscription(
+                        plan: SubscriptionPlan.Gold);
+                  },
+                  gradient: const [
+                    AppColor.subCard2Light,
+                    AppColor.subCard2Dark,
+                  ],
+                ),
+                SubscriptionPlanCard(
+                  title: 'Premium Plan',
+                  price: 'AU\$39.95',
+                  // bgImage: 'assets/svg/images/Premium.png',
+                  features: const [
+                    'Access to advanced search filters',
+                    'Unlimited messaging',
+                    'Enhanced profile visibility with occasional boosts',
+                    'Advanced match preferences',
+                    'Personalized virtual gift sending',
+                    'Audio and video calls'
+                  ],
+                  planType: SubscriptionPlan.Platinum,
+      
+                  onTap: () {
+                    controller.updateUserSubscription(
+                        plan: SubscriptionPlan.Platinum);
+                  },
+                  gradient: const [
+                    AppColor.subCard3Light,
+                    AppColor.subCard3Dark,
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

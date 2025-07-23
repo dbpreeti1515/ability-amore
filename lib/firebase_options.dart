@@ -58,13 +58,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBBhCL8g5B9SkACs0yx1KRRmCeFtbLaWHc',
-    appId: '1:78190814480:ios:9601dd3a7de716c487b195',
-    messagingSenderId: '78190814480',
-    projectId: 'abilityamore-c9ad6',
-    storageBucket: 'abilityamore-c9ad6.appspot.com',
-    androidClientId: '78190814480-th3tghjrus19233df25n3egpb19aabc4.apps.googleusercontent.com',
-    iosClientId: '78190814480-snh54gappm7jsl107fchq8dn3kat58oa.apps.googleusercontent.com',
+    apiKey: 'AIzaSyB_gKE5E78ocMnefYw_O3RrGdnH7OfuoX0',
+    appId: '1:31257256376:ios:5d219e728ec2fd7a1b2f4d',
+    messagingSenderId: '31257256376',
+    projectId: 'testability-fed40',
+    storageBucket: 'testability-fed40.firebasestorage.app',
     iosBundleId: 'com.ability.abilityAmore',
   );
+
 }

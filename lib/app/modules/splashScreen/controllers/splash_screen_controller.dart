@@ -13,7 +13,7 @@ import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
 class SplashScreenController extends GetxController {
   RxDouble opacity = 0.0.obs;
-  FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // GlobalUserController userController = Get.put(GlobalUserController(),permanent: true);
 

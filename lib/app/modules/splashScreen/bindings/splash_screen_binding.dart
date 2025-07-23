@@ -10,3 +10,4 @@ class SplashScreenBinding extends Bindings {
     );
   }
 }
+
