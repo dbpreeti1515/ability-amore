@@ -61,152 +61,125 @@ Future<void> loadTextScaleFactor() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  print("Step 1: Initializing Firebase...");
   try {
-    await Firebase.initializeApp();
-    print("Firebase Initialized Successfully");
-  } catch (e,a) {
-    print(a);
-    print("Error initializing Firebase: $e");
-  }
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const Scaffold(),
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform, // use generated Firebase options
     );
+      print("Step 2: Firebase Initialized");
+
+    // if (Platform.isIOS) {
+    //   await Firebase.initializeApp(
+    //       options: FirebaseOptions(
+    //           apiKey: "AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w",
+    //           appId: "1:78190814480:ios:9601dd3a7de716c487b195",
+    //           messagingSenderId: "78190814480",
+    //           projectId: "abilityamore-c9ad6"));
+    //
+    // } else {
+    //   await Firebase.initializeApp();
+    // }
+    // await Firebase.initializeApp();
+    print("Step 2: Firebase Initialized");
+  } catch (e, a) {
+    print(a);
+    print("Error during Firebase initialization: $e");
   }
+
+  print("Step 3: Initializing Shared Preferences...");
+  try {
+    // await initializeSharedPreferences();
+    print("Step 4: Shared Preferences Initialized");
+  } catch (e) {
+    print("Error during Shared Preferences initialization: $e");
+  }
+
+  print("Step 5: Setting up Firebase Messaging...");
+  try {
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    print("Step 6: Firebase Messaging Set up");
+  } catch (e) {
+    print("Error during Firebase Messaging setup: $e");
+  }
+  print("Step 7: Initializing Notification Service...");
+  try {
+    final notificationService = NotificationService();
+    notificationService.initialize();
+    notificationService.getToken();
+    print("Step 8: Notification Service Initialized and Token Retrieved");
+  } catch (e) {
+    print("Error during Notification Service initialization: $e");
+  }
+
+  print("Step 9: Loading Text Scale Factor...");
+  try {
+    loadTextScaleFactor();
+    print("Step 10: Text Scale Factor Loaded");
+  } catch (e) {
+    print("Error during Text Scale Factor loading: $e");
+  }
+
+  print("Step 11: Setting preferred orientations...");
+  try {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    print("Step 12: Preferred Orientations Set");
+  } catch (e) {
+    print("Error during setting preferred orientations: $e");
+  }
+
+  print("Step 13: Initializing SignUpScreenController...");
+  try {
+    Get.put(SignUpScreenController());
+    print("Step 14: SignUpScreenController Initialized");
+  } catch (e) {
+    print("Error during SignUpScreenController initialization: $e");
+  }
+
+  print("Step 15: Running the App...");
+  runApp(
+    ValueListenableBuilder<double>(
+      valueListenable: globalTextScaleFactor,
+      builder: (context, scaleFactor, child) {
+        return GetMaterialApp(
+          navigatorKey: navigatorKey,
+          debugShowCheckedModeBanner: false,
+          // navigatorObservers: [
+          //   FirebaseAnalyticsObserver(analytics: analytics),
+          // ],
+          theme: theme,
+          title: "Application",
+          initialRoute: AppPages.INITIAL,
+          getPages: AppPages.routes,
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaleFactor: scaleFactor),
+              child: child!,
+            );
+          },
+        );
+      },
+    ),
+  );
+
+  // Delay the initialization of Zego to avoid conflicts
+  Future.delayed(const Duration(milliseconds: 500), () {
+    try {
+      print("Step 16: Initializing Zego...");
+      ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
+      ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
+        [ZegoUIKitSignalingPlugin()],
+      );
+      print("Step 17: Zego Initialized");
+    } catch (e) {
+      print("Error during Zego initialization: $e");
+    }
+  });
 }
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//
-//   print("Step 1: Initializing Firebase...");
-//   try {
-//     await Firebase.initializeApp(
-//       options: DefaultFirebaseOptions.currentPlatform, // use generated Firebase options
-//     );
-//       print("Step 2: Firebase Initialized");
-//
-//     // if (Platform.isIOS) {
-//     //   await Firebase.initializeApp(
-//     //       options: FirebaseOptions(
-//     //           apiKey: "AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w",
-//     //           appId: "1:78190814480:ios:9601dd3a7de716c487b195",
-//     //           messagingSenderId: "78190814480",
-//     //           projectId: "abilityamore-c9ad6"));
-//     //
-//     // } else {
-//     //   await Firebase.initializeApp();
-//     // }
-//     // await Firebase.initializeApp();
-//     print("Step 2: Firebase Initialized");
-//   } catch (e, a) {
-//     print(a);
-//     print("Error during Firebase initialization: $e");
-//   }
-//
-//   print("Step 3: Initializing Shared Preferences...");
-//   try {
-//     // await initializeSharedPreferences();
-//     print("Step 4: Shared Preferences Initialized");
-//   } catch (e) {
-//     print("Error during Shared Preferences initialization: $e");
-//   }
-//
-//   print("Step 5: Setting up Firebase Messaging...");
-//   try {
-//     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-//     print("Step 6: Firebase Messaging Set up");
-//   } catch (e) {
-//     print("Error during Firebase Messaging setup: $e");
-//   }
-//   print("Step 7: Initializing Notification Service...");
-//   try {
-//     final notificationService = NotificationService();
-//     notificationService.initialize();
-//     notificationService.getToken();
-//     print("Step 8: Notification Service Initialized and Token Retrieved");
-//   } catch (e) {
-//     print("Error during Notification Service initialization: $e");
-//   }
-//
-//   print("Step 9: Loading Text Scale Factor...");
-//   try {
-//     loadTextScaleFactor();
-//     print("Step 10: Text Scale Factor Loaded");
-//   } catch (e) {
-//     print("Error during Text Scale Factor loading: $e");
-//   }
-//
-//   print("Step 11: Setting preferred orientations...");
-//   try {
-//     await SystemChrome.setPreferredOrientations([
-//       DeviceOrientation.portraitUp,
-//       DeviceOrientation.portraitDown,
-//     ]);
-//     print("Step 12: Preferred Orientations Set");
-//   } catch (e) {
-//     print("Error during setting preferred orientations: $e");
-//   }
-//
-//   print("Step 13: Initializing SignUpScreenController...");
-//   try {
-//     Get.put(SignUpScreenController());
-//     print("Step 14: SignUpScreenController Initialized");
-//   } catch (e) {
-//     print("Error during SignUpScreenController initialization: $e");
-//   }
-//
-//   print("Step 15: Running the App...");
-//   runApp(
-//     ValueListenableBuilder<double>(
-//       valueListenable: globalTextScaleFactor,
-//       builder: (context, scaleFactor, child) {
-//         return GetMaterialApp(
-//           navigatorKey: navigatorKey,
-//           debugShowCheckedModeBanner: false,
-//           // navigatorObservers: [
-//           //   FirebaseAnalyticsObserver(analytics: analytics),
-//           // ],
-//           theme: theme,
-//           title: "Application",
-//           initialRoute: AppPages.INITIAL,
-//           getPages: AppPages.routes,
-//           builder: (context, child) {
-//             return MediaQuery(
-//               data: MediaQuery.of(context)
-//                   .copyWith(textScaleFactor: scaleFactor),
-//               child: child!,
-//             );
-//           },
-//         );
-//       },
-//     ),
-//   );
-//
-//   // Delay the initialization of Zego to avoid conflicts
-//   Future.delayed(const Duration(milliseconds: 500), () {
-//     try {
-//       print("Step 16: Initializing Zego...");
-//       ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
-//       ZegoUIKitPrebuiltCallInvitationService().useSystemCallingUI(
-//         [ZegoUIKitSignalingPlugin()],
-//       );
-//       print("Step 17: Zego Initialized");
-//     } catch (e) {
-//       print("Error during Zego initialization: $e");
-//     }
-//   });
-// }
 
 // void main() async {
 //   WidgetsFlutterBinding.ensureInitialized();
