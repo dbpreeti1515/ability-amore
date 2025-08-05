@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key>
+    <string>Ability Amore</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>ability_amore</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(FLUTTER_BUILD_NAME)</string>
+    <key>CFBundleVersion</key>
+    <string>$(FLUTTER_BUILD_NUMBER)</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+    <key>UIMainStoryboardFile</key>
+    <string>Main</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+
+    <!-- Location Permissions -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Your app needs access to your location to provide personalized features.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>Your app needs access to your location even when in the background for continuous updates.</string>
+
+    <!-- Camera Permissions -->
+    <key>NSCameraUsageDescription</key>
+    <string>Your app requires access to the camera to take pictures or record videos.</string>
+
+    <!-- Microphone Permissions -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Your app requires access to the microphone to record audio.</string>
+
+    <!-- Bluetooth Permissions -->
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Your app requires Bluetooth to connect to nearby devices.</string>
+
+    <!-- Push Notification Permissions -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+        <string>remote-notification</string>
+    </array>
+
+    <key>NSUserNotificationUsageDescription</key>
+    <string>Your app needs notification permissions to receive important updates.</string>
+
+    <!-- URL Types (for Firebase) -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.78190814480-snh54gappm7jsl107fchq8dn3kat58oa</string>
+            </array>
+        </dict>
+    </array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+
+	 <!-- Photo Library Permission -->
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>Your app requires access to the photo library to allow users to select images for their profile.</string>
+
+        <!-- Speech Recognition Permission -->
+        <key>NSSpeechRecognitionUsageDescription</key>
+        <string>Your app needs access to speech recognition to convert voice input into text.</string>
+
+        <!-- Location Permission -->
+        <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+        <string>Your app needs access to your location to provide location-based services even when the app is running in the background.</string>
+
+</dict>
+</plist>

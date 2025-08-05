@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "78190814480",
+    "project_id": "abilityamore-c9ad6",
+    "storage_bucket": "abilityamore-c9ad6.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:78190814480:android:ed8f2be0f08785fc87b195",
+        "android_client_info": {
+          "package_name": "com.ability.abilityAmore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "78190814480-34pqn8oo66nkvqi2i8282m1p16u48p27.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ability.abilityAmore",
+            "certificate_hash": "445a5c763c9789e06e456ccd6f69b31eb3b3d205"
+          }
+        },
+        {
+          "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "78190814480-8inqd45c3h9om8jagfd0elvf811k3ck9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.abilityAmore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:78190814480:android:5559b46bbe954a9f87b195",
+        "android_client_info": {
+          "package_name": "com.example.ability_amore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFkQO9sCFpfh9fK_f19BC6OyfLYvz1U9w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "78190814480-a2bhefo2eg2vo0ldjl1ek67a3hhsl5qb.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "78190814480-8inqd45c3h9om8jagfd0elvf811k3ck9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.abilityAmore"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
