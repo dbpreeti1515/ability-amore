@@ -59,6 +59,29 @@ class ChateDetailScreenController extends GetxController {
   var isListening = false.obs;
   final stt.SpeechToText _speech = stt.SpeechToText();
   RxList<GiftModel> giftsList = <GiftModel>[].obs;
+  RxBool platinum = true.obs;
+
+
+  Future<void> reportUser({
+    required String reportedBy,
+    required String reportedUser,
+  }) async {
+    try {
+      // Create the report data as a map
+      Map<String, dynamic> reportData = {
+        'reportedBy': reportedBy,
+        'reportedUser': reportedUser,
+        'timestamp': Timestamp.now(), // Add the timestamp
+      };
+
+      // Store the report in Firestore
+      await FirebaseFirestore.instance.collection('userReports').add(reportData);
+
+      print('Report submitted successfully');
+    } catch (e) {
+      print('Error submitting report: $e');
+    }
+  }
 
   @override
   void onInit() async {
@@ -97,6 +120,7 @@ class ChateDetailScreenController extends GetxController {
 
     // _listenForIncomingCalls();
     initializeData.value = false;
+    initializeData.refresh();
   }
 
   void bindCurrentUser() {
@@ -108,8 +132,12 @@ class ChateDetailScreenController extends GetxController {
   }
 
   Future<void> fetchUserData() async {
-    userData.value = userController.currentUser.value;
+    userData.value = await userController.currentUser.value;
     bindCurrentUser();
+
+  platinum.value = await userData.value?.subscriptionPlan == SubscriptionPlan.Platinum;
+  platinum.refresh();
+
   }
 
   int durationToSeconds(String duration) {

@@ -41,10 +41,14 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
     var height = MediaQuery.of(context).size.height;
     // controller.getOppUser(oppositeParticipant.userId);
 
-    bool platinum = true;
 
-    platinum = controller.userData.value?.subscriptionPlan ==
-        SubscriptionPlan.Platinum;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      controller.platinum.refresh(); // Ensure the UI reacts to the change
+      print("!!!!!!!!55!");
+      print(controller.platinum.value);  // Check if it prints the correct value
+    });
+
+    print(controller.platinum.value);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -95,97 +99,107 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                 ),
         ),
         actions: [
-          if (platinum) ...[
-            Obx(
-              () => !controller.isBlocked.value &&
-                      !controller.isBlockedByOppositeUser.value
-                  ? controller.initializeData.value
-                      ? Shimmer.fromColors(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                          child: Container(
-                            width: width * 0.1,
-                            height: height * 0.05,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius:
-                                    BorderRadius.circular(width * 0.025)),
-                          ),
-                        )
-                      : ZegoSendCallInvitationButton(
-                          isVideoCall: false,
-                          timeoutSeconds: 30,
-                          clickableBackgroundColor: Colors.white,
-                          buttonSize: Size(
-                            width * 0.1,
-                            height * 0.05,
-                          ),
-                          invitees: [
-                            ZegoUIKitUser(
-                              id: controller.oppositeUser.value!.uid,
-                              name: controller.oppositeUser.value!.name,
-                            ),
-                          ],
-                          onPressed: (code, message, p2) {
-                            print('Code: $code, Message: $message, P2: $p2');
-                            ZegoExpressEngine.instance
-                                .setAudioRouteToSpeaker(false);
-                          },
-                          iconSize: Size(width * 0.08, width * 0.08),
-                          icon: ButtonIcon(
-                            icon: SvgPicture.asset(
-                                'assets/svg/icons/Call_icon.svg'),
-                          ),
-                        )
-                  : const SizedBox(),
-            ),
-            Obx(
-              () => !controller.isBlocked.value &&
-                      !controller.isBlockedByOppositeUser.value
-                  ? controller.initializeData.value
-                      ? Shimmer.fromColors(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                          child: Container(
-                            width: width * 0.1,
-                            height: height * 0.05,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius:
-                                    BorderRadius.circular(width * 0.025)),
-                          ),
-                        )
-                      : ZegoSendCallInvitationButton(
-                          isVideoCall: true,
-                          clickableBackgroundColor: Colors.white,
-                          timeoutSeconds: 30,
-                          buttonSize: Size(
-                            width * 0.1,
-                            height * 0.05,
-                          ),
-                          invitees: [
-                            ZegoUIKitUser(
-                              id: controller.oppositeUser.value!.uid,
-                              name: controller.oppositeUser.value!.name,
-                            ),
-                          ],
-                          iconSize: Size(width * 0.08, width * 0.08),
-                          icon: ButtonIcon(
-                            icon: SvgPicture.asset(
-                                'assets/svg/icons/Video_Icon.svg'),
-                          ),
-                        )
-                  : const SizedBox(),
-            ),
-          ],
+          Obx(
+                () {
+              bool isBlocked = controller.isBlocked.value;
+              bool isBlockedByOppositeUser = controller.isBlockedByOppositeUser.value;
+              bool isPremium = controller.platinum.value;
+              bool initializedData = controller.initializeData.value;
+print(isPremium);
+print('11111');
+              if (controller.platinum.value) {
+                return Row(
+                  children: [
+                    // For Voice Call
+                    !isBlocked && !isBlockedByOppositeUser
+                        ? initializedData
+                        ? Shimmer.fromColors(
+                      baseColor: Colors.grey[300]!,
+                      highlightColor: Colors.grey[100]!,
+                      child: Container(
+                        width: width * 0.1,
+                        height: height * 0.05,
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(width * 0.025),
+                        ),
+                      ),
+                    )
+                        : ZegoSendCallInvitationButton(
+                      isVideoCall: false,
+                      timeoutSeconds: 30,
+                      clickableBackgroundColor: Colors.white,
+                      buttonSize: Size(width * 0.1, height * 0.05),
+                      invitees: [
+                        ZegoUIKitUser(
+                          id: controller.oppositeUser.value!.uid,
+                          name: controller.oppositeUser.value!.name,
+                        ),
+                      ],
+                      onPressed: (code, message, p2) {
+                        print('Code: $code, Message: $message, P2: $p2');
+                        ZegoExpressEngine.instance.setAudioRouteToSpeaker(false);
+                      },
+                      iconSize: Size(width * 0.08, width * 0.08),
+                      icon: ButtonIcon(
+                        icon: SvgPicture.asset('assets/svg/icons/Call_icon.svg'),
+                      ),
+                    )
+                        : const SizedBox(),
+
+                    // For Video Call
+                    !isBlocked && !isBlockedByOppositeUser
+                        ? initializedData
+                        ? Shimmer.fromColors(
+                      baseColor: Colors.grey[300]!,
+                      highlightColor: Colors.grey[100]!,
+                      child: Container(
+                        width: width * 0.1,
+                        height: height * 0.05,
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(width * 0.025),
+                        ),
+                      ),
+                    )
+                        : ZegoSendCallInvitationButton(
+                      isVideoCall: true,
+                      clickableBackgroundColor: Colors.white,
+                      timeoutSeconds: 30,
+                      buttonSize: Size(width * 0.1, height * 0.05),
+                      invitees: [
+                        ZegoUIKitUser(
+                          id: controller.oppositeUser.value!.uid,
+                          name: controller.oppositeUser.value!.name,
+                        ),
+                      ],
+                      iconSize: Size(width * 0.08, width * 0.08),
+                      icon: ButtonIcon(
+                        icon: SvgPicture.asset('assets/svg/icons/Video_Icon.svg'),
+                      ),
+                    )
+                        : const SizedBox(),
+                  ],
+                );
+              } else {
+                return const SizedBox(); // If not premium, return an empty widget.
+              }
+            },
+          ),
+          // The Popup Menu Button remains unchanged
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
             onSelected: (String result) {
+              print(result);
               if (result == 'Block' || result == 'Unblock') {
                 controller.blockUser(controller.oppositeUser.value!.uid,
                     !controller.isBlocked.value);
+              }
+
+              else if(result =="Report"){
+                controller.reportUser(reportedBy: controller.userData.value?.uid??'', reportedUser: controller.oppositeUser.value?.uid??'');
               }
             },
             itemBuilder: (BuildContext context) {
@@ -200,9 +214,8 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                       ),
                       SizedBox(width: width * 0.01),
                       Obx(
-                        () => MySubHeadingText(
-                          text:
-                              controller.isBlocked.value ? 'Unblock' : 'Block',
+                            () => MySubHeadingText(
+                          text: controller.isBlocked.value ? 'Unblock' : 'Block',
                           color: Colors.black,
                           fontWeight: FontWeight.w600,
                           fontSize: width * 0.03,
@@ -234,6 +247,147 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
           ),
           SizedBox(width: width * 0.03),
         ],
+
+        // actions: [
+        //   if (controller.platinum.value) ...[
+        //     Obx(
+        //       () => !controller.isBlocked.value &&
+        //               !controller.isBlockedByOppositeUser.value
+        //           ? controller.initializeData.value
+        //               ? Shimmer.fromColors(
+        //                   baseColor: Colors.grey[300]!,
+        //                   highlightColor: Colors.grey[100]!,
+        //                   child: Container(
+        //                     width: width * 0.1,
+        //                     height: height * 0.05,
+        //                     margin: const EdgeInsets.symmetric(horizontal: 8),
+        //                     decoration: BoxDecoration(
+        //                         color: Colors.white,
+        //                         borderRadius:
+        //                             BorderRadius.circular(width * 0.025)),
+        //                   ),
+        //                 )
+        //               : ZegoSendCallInvitationButton(
+        //                   isVideoCall: false,
+        //                   timeoutSeconds: 30,
+        //                   clickableBackgroundColor: Colors.white,
+        //                   buttonSize: Size(
+        //                     width * 0.1,
+        //                     height * 0.05,
+        //                   ),
+        //                   invitees: [
+        //                     ZegoUIKitUser(
+        //                       id: controller.oppositeUser.value!.uid,
+        //                       name: controller.oppositeUser.value!.name,
+        //                     ),
+        //                   ],
+        //                   onPressed: (code, message, p2) {
+        //                     print('Code: $code, Message: $message, P2: $p2');
+        //                     ZegoExpressEngine.instance
+        //                         .setAudioRouteToSpeaker(false);
+        //                   },
+        //                   iconSize: Size(width * 0.08, width * 0.08),
+        //                   icon: ButtonIcon(
+        //                     icon: SvgPicture.asset(
+        //                         'assets/svg/icons/Call_icon.svg'),
+        //                   ),
+        //                 )
+        //           : const SizedBox(),
+        //     ),
+        //     Obx(
+        //       () => !controller.isBlocked.value &&
+        //               !controller.isBlockedByOppositeUser.value
+        //           ? controller.initializeData.value
+        //               ? Shimmer.fromColors(
+        //                   baseColor: Colors.grey[300]!,
+        //                   highlightColor: Colors.grey[100]!,
+        //                   child: Container(
+        //                     width: width * 0.1,
+        //                     height: height * 0.05,
+        //                     margin: const EdgeInsets.symmetric(horizontal: 8),
+        //                     decoration: BoxDecoration(
+        //                         color: Colors.white,
+        //                         borderRadius:
+        //                             BorderRadius.circular(width * 0.025)),
+        //                   ),
+        //                 )
+        //               : ZegoSendCallInvitationButton(
+        //                   isVideoCall: true,
+        //                   clickableBackgroundColor: Colors.white,
+        //                   timeoutSeconds: 30,
+        //                   buttonSize: Size(
+        //                     width * 0.1,
+        //                     height * 0.05,
+        //                   ),
+        //                   invitees: [
+        //                     ZegoUIKitUser(
+        //                       id: controller.oppositeUser.value!.uid,
+        //                       name: controller.oppositeUser.value!.name,
+        //                     ),
+        //                   ],
+        //                   iconSize: Size(width * 0.08, width * 0.08),
+        //                   icon: ButtonIcon(
+        //                     icon: SvgPicture.asset(
+        //                         'assets/svg/icons/Video_Icon.svg'),
+        //                   ),
+        //                 )
+        //           : const SizedBox(),
+        //     ),
+        //   ],
+        //   PopupMenuButton<String>(
+        //     icon: Icon(Icons.more_vert_outlined, size: width * 0.06),
+        //     onSelected: (String result) {
+        //       if (result == 'Block' || result == 'Unblock') {
+        //         controller.blockUser(controller.oppositeUser.value!.uid,
+        //             !controller.isBlocked.value);
+        //       }
+        //     },
+        //     itemBuilder: (BuildContext context) {
+        //       return <PopupMenuEntry<String>>[
+        //         PopupMenuItem<String>(
+        //           value: controller.isBlocked.value ? 'Unblock' : 'Block',
+        //           child: Row(
+        //             children: [
+        //               Icon(
+        //                 controller.isBlocked.value ? Icons.undo : Icons.block,
+        //                 size: width * 0.05,
+        //               ),
+        //               SizedBox(width: width * 0.01),
+        //               Obx(
+        //                 () => MySubHeadingText(
+        //                   text:
+        //                       controller.isBlocked.value ? 'Unblock' : 'Block',
+        //                   color: Colors.black,
+        //                   fontWeight: FontWeight.w600,
+        //                   fontSize: width * 0.03,
+        //                 ),
+        //               ),
+        //             ],
+        //           ),
+        //         ),
+        //         PopupMenuItem<String>(
+        //           value: 'Report',
+        //           child: Row(
+        //             children: [
+        //               Icon(
+        //                 Icons.flag_outlined,
+        //                 size: width * 0.05,
+        //               ),
+        //               SizedBox(width: width * 0.01),
+        //               MySubHeadingText(
+        //                 text: 'Report',
+        //                 color: Colors.black,
+        //                 fontWeight: FontWeight.w600,
+        //                 fontSize: width * 0.03,
+        //               ),
+        //             ],
+        //           ),
+        //         ),
+        //       ];
+        //     },
+        //   ),
+        //   SizedBox(width: width * 0.03),
+        // ],
       ),
       body: Column(
         children: [
