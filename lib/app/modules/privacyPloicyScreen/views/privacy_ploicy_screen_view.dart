@@ -58,15 +58,15 @@ controller.fetchPrivacyPolicy();
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontWeight: FontWeight.bold,
-        fontSize: MediaQuery.of(context).size.width * 0.045,
-      ),
-    );
-  }
+  // Widget _buildSectionTitle(BuildContext context, String title) {
+  //   return Text(
+  //     title,
+  //     style: TextStyle(
+  //       fontWeight: FontWeight.bold,
+  //       fontSize: MediaQuery.of(context).size.width * 0.045,
+  //     ),
+  //   );
+  // }
 
   Widget _buildSectionContent(BuildContext context, String content) {
     print(content);
