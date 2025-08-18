@@ -29,19 +29,19 @@ class OnBoardingScreenView extends GetView<OnBoardingScreenController> {
                   controller: controller,
                   headingText: 'Enhance Your Dating Experience',
                   subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                  image: AppImage.onbaordingScreenOne,
+                  image: "assets/onboarding/Onboading 1.jpg",
                 ),
                 OnBoardingWidget(
                   controller: controller,
                   headingText: 'Enhance Your Dating Experience',
                   subHeadingText: 'Upgrade to Premium Membership to unlock exclusive features and elevate your chances of finding meaningful relationships.',
-                  image: AppImage.onbaordingScreenTwo,
+                  image: "assets/onboarding/Onboading 2.jpg",
                 ),
                 OnBoardingWidget(
                   controller: controller,
                   headingText: 'Express Yourself Fully',
                   subHeadingText: 'Customise your profile with photos, interests, and more to showcase your personality and attract compatible matches.',
-                  image: AppImage.onbaordingScreenThree,              ),
+                  image: "assets/onboarding/Onboading 3.jpg",              ),
               ],
             ),
             Positioned(

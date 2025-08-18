@@ -13,7 +13,7 @@ class SplashScreenView extends GetView<SplashScreenController> {
     return Scaffold(
         body: Stack(
           children: [
-            Image.asset(AppImage.splashScreen,width: width,height: height,fit: BoxFit.cover,),
+            Image.asset("assets/onboarding/Splash Screen.jpg",width: width,height: height,fit: BoxFit.cover,),
             Container(
               height: height,
               width: width,

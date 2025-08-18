@@ -1,6 +1,5 @@
 import 'package:ability_amore/app/data/services/userPrefrences.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
-import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
@@ -8,10 +7,8 @@ import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/welcome_screen_controller.dart';
-
 class WelcomeScreenView extends GetView<WelcomeScreenController> {
   const WelcomeScreenView({super.key});
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -20,10 +17,10 @@ class WelcomeScreenView extends GetView<WelcomeScreenController> {
         body: Stack(
       children: [
         Image.asset(
-          AppImage.welcome,
+          "assets/onboarding/Sign up.jpg",
           width: width,
           height: height,
-          fit: BoxFit.cover,
+          fit: BoxFit.fitHeight,
         ),
         Container(
           height: height,

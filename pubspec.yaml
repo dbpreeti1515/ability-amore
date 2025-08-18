@@ -134,6 +134,8 @@ flutter:
     #    - assets/icons/socialIcons/
     - assets/lottieFiles/
     - assets/rington/
+    - assets/onboarding/
+    - assets/onboarding/Splash Screen.jpg
     #    - assets/svg/images
 
     #--------------- LOCAL FONTS ------------------#
