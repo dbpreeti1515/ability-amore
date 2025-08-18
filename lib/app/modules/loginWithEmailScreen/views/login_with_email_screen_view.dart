@@ -4,6 +4,7 @@ import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dar
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/widgets/socialIconswidget.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -83,6 +84,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                         CustomButton(
                           text: 'Login',
                           onPressed: () {
+                            // controller._getapp
 
                             if(formKey.currentState!.validate()){
                               controller.loginWithEmailPassword();
@@ -180,4 +182,5 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
       ],
     );
   }
+
 }

@@ -19,63 +19,51 @@ class SplashScreenController extends GetxController {
 
   String deviceToken = '';
 
-  void startFadeAnimation() {
-    Future.delayed(const Duration(seconds: 2), () {
-      opacity.value = 1.0;
-      Future.delayed(const Duration(seconds: 2), () async {
-        bool? value = await UserPreferenceStorage.getIsFirstTime();
-        if (value == null) {
-          Get.offNamed(Routes.ON_BOARDING_SCREEN);
-        } else {
-          bool loggedIn = await FirebaseAuthService().isUserLoggedIn();
+  void startFadeAnimation() async {
+    await Future.delayed(const Duration(seconds: 2));
+    opacity.value = 1.0;
 
-          print(loggedIn);
-          if (loggedIn) {
-            User? user = _auth.currentUser;
-            bool isProfileComplete = await _isProfileComplete();
-            print(isProfileComplete);
-            print(
-                '_______________________________******************************');
-            if (isProfileComplete) {
-              // If profile is complete, navigate to the main app
-              // await userController.loadCurrentUser();
-              updateFcmToken(user!.uid);
-            await  CallServiceInitializer.initialize(
-                  user.uid, user.displayName ?? "Gust");
+    // Fetch appStatus before proceeding with other logic
+    bool appStatus = await _getAppStatus();
 
-              // await initializeCallInvitationService(
-              //     user.uid, user.displayName ?? 'Guest');
-              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-              //  Get.offAllNamed(Routes.CONGRATS_SCREEN);
-              // Get.to(()=>HeightScreen());
-              // Get.to(RegistrationScreenView());
-            } else {
-              // If profile is incomplete, navigate to the profile completion screen
-              // Get.to(NDISNumberScreen());
-              Get.offNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
-            }
+    bool? value = await UserPreferenceStorage.getIsFirstTime();
+    if (value == null) {
+      // Redirect to Onboarding if first time
+      Get.offNamed(Routes.ON_BOARDING_SCREEN);
+    } else {
+      bool loggedIn = await FirebaseAuthService().isUserLoggedIn();
+      print(loggedIn);
+
+      if (loggedIn) {
+        User? user = _auth.currentUser;
+        bool isProfileComplete = await _isProfileComplete();
+        print(isProfileComplete);
+        print('_______________________________******************************');
+        if (isProfileComplete) {
+          // If profile is complete, navigate to the main app
+          updateFcmToken(user!.uid);
+          await CallServiceInitializer.initialize(user.uid, user.displayName ?? "Guest");
+
+          // Navigate based on appStatus
+          if (appStatus) {
+            // Navigate to main app screen if appStatus is true
+            // Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           } else {
-            Get.offNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+            // Navigate to a different screen (temp_Bottom) if appStatus is false
+            Get.offAllNamed(Routes.temp_Bottom);
           }
+        } else {
+          // If profile is incomplete, navigate to the profile completion screen
+          Get.offNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
         }
-        // Replace with your next screen route
-      });
-    });
+      } else {
+        // If the user is not logged in, navigate to login screen
+        Get.offNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+      }
+    }
   }
 
-  // Future<void> initializeCallInvitationService(
-  //     String userID, String userName) async {
-  //   ZegoUIKitPrebuiltCallInvitationService().init(
-  //     appID: 1611486029,
-  //     appSign:
-  //         "ea6c0e8835e63a51f11c6878d93d3ff398b873081490ec1bd4cb581fe3589c8a",
-  //     userID: userID,
-  //     userName: userName,
-  //     plugins: [ZegoUIKitSignalingPlugin()],
-  //   );
 
-  //   print('Zego Call Invitation Service initialized for user: $userName');
-  // }
   Future<bool> _isProfileComplete() async {
     try {
       // Get the currently logged-in user
@@ -177,6 +165,7 @@ class SplashScreenController extends GetxController {
   void onInit() {
     super.onInit();
     startFadeAnimation();
+    _getAppStatus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       initializeNotifications(Get.context!);
     });
@@ -251,4 +240,28 @@ class SplashScreenController extends GetxController {
       print("Failed to add hobbies: $error");
     });
   }
+  // Fetch appStatus from Firestore
+  // Fetch appStatus from Firestore
+  Future<bool> _getAppStatus() async {
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('AppStatus')
+          .doc('AppStatus')
+          .get();
+
+      if (snapshot.exists) {
+        bool appStatus = snapshot['Active'] ?? false;
+        print('AppStatus fetched: $appStatus'); // Printing the appStatus
+        return appStatus;
+      } else {
+        print('AppStatus document does not exist');
+        return false;
+      }
+    } catch (e) {
+      print('Error fetching appStatus: $e');
+      return false;
+    }
+  }
+
+
 }

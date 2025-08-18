@@ -46,6 +46,10 @@ abstract class Routes {
   static const CONGRATS_SCREEN = _Paths.CONGRATS_SCREEN;
   static const EAMIL_VERIFACTION_SCREEN = _Paths.EAMIL_VERIFACTION_SCREEN;
   static const NDIS_SCREEN = _Paths.NDIS_SCREEN;
+  /////Temporery========//
+
+  static const temp_Bottom = _Paths.temp_Bottom;
+  static const temp_Home = _Paths.temp_Home;
 }
 
 abstract class _Paths {
@@ -90,4 +94,9 @@ abstract class _Paths {
   static const CONGRATS_SCREEN = '/congrats-screen';
   static const EAMIL_VERIFACTION_SCREEN = '/eamil-verifaction-screen';
   static const NDIS_SCREEN = '/NDIS-Screen';
+
+
+  //===== Temp ==========
+  static const temp_Bottom = '/temp-bottom';
+  static const temp_Home = '/temp-home';
 }

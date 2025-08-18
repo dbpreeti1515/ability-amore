@@ -200,6 +200,7 @@ class FirebaseAuthService {
     if (!isValidEmail(email)) {
       throw BadRequestException('The email address is not valid.');
     }
+    bool appstatus = await _getAppStatus();
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
           email: email, password: password);
@@ -219,7 +220,12 @@ class FirebaseAuthService {
                   user.uid, user.displayName ?? 'Guest',
                   forceReinitialize: true);
               // initializeCallInvitationService(user.uid, user.displayName!);
-              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+              if(appstatus) {
+                Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+              }
+              else{
+                Get.toNamed(Routes.temp_Bottom);
+              }
             } else {
               Get.to(() => RegistrationScreenView());
             }
@@ -233,6 +239,26 @@ class FirebaseAuthService {
       throw _handleFirebaseAuthException(e);
     } catch (e) {
       throw Exception(e);
+    }
+  }
+  Future<bool> _getAppStatus() async {
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('AppStatus')
+          .doc('AppStatus')
+          .get();
+
+      if (snapshot.exists) {
+        bool appStatus = snapshot['Active'] ?? false;
+        print('AppStatus fetched: $appStatus'); // Printing the appStatus
+        return appStatus;
+      } else {
+        print('AppStatus document does not exist');
+        return false;
+      }
+    } catch (e) {
+      print('Error fetching appStatus: $e');
+      return false;
     }
   }
 

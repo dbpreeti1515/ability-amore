@@ -228,6 +228,7 @@ class SignUpScreenController extends GetxController {
 
   Future<void> saveToFirestore() async {
     String? deviceToken = await NotificationService().getToken();
+    bool appStatus = await _getAppStatus();
     isLoading.value = true;
     String prefCompleteHeight = '';
     if (height.text.isNotEmpty) {
@@ -350,9 +351,15 @@ class SignUpScreenController extends GetxController {
 
           CallServiceInitializer.initialize(
               user.uid, nameController.text.trim());
-          Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-          MySnackBar.showSuccess(
-              message: 'User information saved successfully!');
+          if(appStatus) {
+            Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+          }
+          else{
+            Get.toNamed(Routes.temp_Bottom);
+          }
+            MySnackBar.showSuccess(
+                message: 'User information saved successfully!');
+
         }
       } else {
         print('No authenticated user found.');
@@ -366,7 +373,26 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+  Future<bool> _getAppStatus() async {
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('AppStatus')
+          .doc('AppStatus')
+          .get();
 
+      if (snapshot.exists) {
+        bool appStatus = snapshot['Active'] ?? false;
+        print('AppStatus fetched: $appStatus'); // Printing the appStatus
+        return appStatus;
+      } else {
+        print('AppStatus document does not exist');
+        return false;
+      }
+    } catch (e) {
+      print('Error fetching appStatus: $e');
+      return false;
+    }
+  }
   // Future<void> initializeCallInvitationService(
   //     String userID, String userName) async {
   //   ZegoUIKitPrebuiltCallInvitationService().init(

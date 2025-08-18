@@ -29,6 +29,8 @@ class HomeController extends GetxController {
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
   RxList<UserModel> usersList =
       RxList<UserModel>([]); // Observable list of users
+  RxList<UserModel> AllusersList = RxList<UserModel>([]);
+
   List<String> targetedUserForUndo = [];
   GlobalUserController userController = Get.find<GlobalUserController>();
   Rxn<MatchPreferenceModel> matchPreferences = Rxn<MatchPreferenceModel>();
@@ -42,8 +44,10 @@ class HomeController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
+
     fetchUserData();
-    fetchAllUsers();
+    // fetchAllUsers();
+    fetchuser();
     pageController.addListener(() {
       if (isStackFinish.value) {
         pageController.jumpToPage(pageController.page!.round());
@@ -65,6 +69,7 @@ class HomeController extends GetxController {
   //     print("#################################");
   //   },);
   // }
+  // Method to fetch all users from Firestore
 
   Future<void> refreshUsers() async {
     isRefresh.value = true;
@@ -138,23 +143,75 @@ class HomeController extends GetxController {
   Future<void> fetchAllUsers({String? userId}) async {
     isLoading.value = true;
     try {
+      print("User list fetching");
 
       List<UserModel> fetchedUsers = await _userRepository.getAllUsersWithCompletedProfiles();
 
+      // Assign the fetched users to the observable list
+      usersList.assignAll(fetchedUsers);
 
-        usersList.assignAll(fetchedUsers); // Update observable user list
+      // Print the fetched users list
+      print("User list fetched successfully: $fetchedUsers");
 
-
-
+      // If the list is empty, set isStackFinish to true
       if (usersList.isEmpty) {
         isStackFinish.value = true;
       }
+
+      // Initialize the swipe items
       initializeSwipeItems();
+
       isLoading.value = false;
     } catch (e) {
       print("Error fetching all users: $e");
+      isLoading.value = false;
     }
   }
+
+  Future<void> fetchuser() async {
+    isLoading.value = true;
+    try {
+      final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (currentUserId == null) {
+        MySnackBar.showError(message: 'No user logged in.');
+        return;
+      }
+
+      print("User list fetching");
+
+      // Fetch all users from the 'users' collection without filtering
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
+
+      print("FetchedHome ${snapshot.docs.length} users from Firestore.");
+
+      if (snapshot.docs.isEmpty) {
+        print("No users found in Firestore.");
+        MySnackBar.showError(message: 'No users found.');
+        return;
+      }
+
+      // Store the fetched raw Firestore data in a simple list of maps
+      List<Map<String, dynamic>> fetchedUsersData = snapshot.docs.map((doc) {
+        print("User data: ${doc.data()}"); // Debugging print statement
+        return doc.data() as Map<String, dynamic>; // Store raw Firestore data as a map
+      }).toList();
+
+      // Now pass the fetched list (raw Firestore data) to the observable list AllusersList
+      // AllusersList.assignAll(fetchedUsersData);
+
+      print("User list fetched successfully: $fetchedUsersData");
+
+    } catch (e) {
+      print("Error fetching users: $e");
+      MySnackBar.showError(message: 'Error fetching users: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+
+
 
   bool skip = true;
 

@@ -688,6 +688,46 @@ class UserRepository {
     }
   }
 
+  Future<List<UserModel>> getAllUsersWithoutMatch() async {
+    List<UserModel> userListAll = [];
+    try {
+      final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (currentUserId == null) {
+        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+        return userListAll;
+      }
+
+      print("Fetching all users...");
+
+      // Fetch all users from the 'users' collection without filtering
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
+
+      // Check if any documents exist in the collection
+      if (snapshot.docs.isEmpty) {
+        print("No users found in Firestore.");
+        MySnackBar.showError(message: 'No users found.');
+        return userListAll;
+      }
+
+      print("FetchedHomeTAp ${snapshot.docs.length} users from Firestore.");
+
+      // Map Firestore data to UserModel
+      userListAll = snapshot.docs.map((doc) {
+        print("User data: ${doc.data()}"); // Debug print statement
+        return UserModel.fromMap(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      print("Successfully fetched ${userListAll.length} users.");
+      return userListAll;
+    } catch (e) {
+      print("Error fetching users: ${e.toString()}");
+      MySnackBar.showError(message: 'Error fetching users: $e');
+      return userListAll;
+    }
+  }
+
+
   // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
   //   List<UserModel> userList = [];
   //   try {
@@ -918,7 +958,7 @@ class UserRepository {
         exerciseMatches &&
         disabilityMatches;
 
-    print('All Conditions Match: $allMatches');
+    // print('All Conditions Match: $allMatches');
 
     return allMatches;
   }

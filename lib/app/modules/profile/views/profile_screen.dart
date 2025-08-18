@@ -104,7 +104,12 @@ class ProfileScreen extends StatelessWidget {
           // ),
         ],
       ),
-      body: Obx(() => SingleChildScrollView(
+      body: Obx((){
+          if (controller.currentUserData.value == null) {
+    return Center(child: CircularProgressIndicator()); // Show loading if data is null
+    }
+        return
+          SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04, vertical: height * 0.01),
@@ -153,7 +158,8 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-          )),
+          );
+        }),
       floatingActionButton: Container(
         margin: EdgeInsets.only(right: width * 0.02),
         width: width * 0.11, // Specify the desired width

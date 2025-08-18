@@ -16,13 +16,16 @@ import '../../../../utils/constants/list.dart';
 class RegistrationScreenView extends GetView<SignUpScreenController> {
   RegistrationScreenView({super.key});
 
+
   final formKey = GlobalKey<FormState>();
+
 
 
 
 
   @override
   Widget build(BuildContext context) {
+    Get.put(SignUpScreenController());
     controller.printAllData();
     var height = MediaQuery
         .sizeOf(context)

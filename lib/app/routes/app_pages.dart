@@ -23,6 +23,10 @@ import '../modules/ProfilePrivacyScreen/bindings/profile_privacy_screen_binding.
 import '../modules/ProfilePrivacyScreen/views/profile_privacy_screen_view.dart';
 import '../modules/SubscriptionScreen/bindings/subscription_screen_binding.dart';
 import '../modules/SubscriptionScreen/views/subscription_screen_view.dart';
+import '../modules/Temporary/Home/tempHomeBinding.dart';
+import '../modules/Temporary/Home/temp_Home.dart';
+import '../modules/Temporary/temp_bottom_Bar.dart';
+import '../modules/Temporary/temp_bottom_Binding.dart';
 import '../modules/TermaAndCondationScreen/bindings/terma_and_condation_screen_binding.dart';
 import '../modules/TermaAndCondationScreen/views/terma_and_condation_screen_view.dart';
 import '../modules/ThirdPartyIntegrationScreen/bindings/third_party_integration_screen_binding.dart';
@@ -294,6 +298,8 @@ class AppPages {
     //   page: () => const CallAcceptDeclinePage(),
     //   binding: VedioCallScreenBinding(),
     // ),
+
+
     GetPage(
       name: _Paths.TEST,
       page: () => const TestView(),
@@ -320,6 +326,20 @@ class AppPages {
       binding: EamilVerifactionScreenBinding(),
     ),
 
+///// Temporary files\\\\\\\\
 
+    GetPage(
+      name: _Paths.temp_Bottom,
+      page: () => const TempBottomBarView(),
+      binding: TempBottomBinding(),
+    ),
+
+    GetPage(
+      name: _Paths.temp_Home,
+      page: () => HomeTab(),
+      binding: TempHomeBinding(),
+      transition: CustomTransitions.defaultTransition(),
+
+    ),
   ];
 }
