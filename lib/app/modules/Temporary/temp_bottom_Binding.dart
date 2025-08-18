@@ -1,5 +1,6 @@
+import 'package:ability_amore/app/modules/Temporary/temp_bottom_Controller.dart';
 import 'package:get/get.dart';
-import 'temp_bottom_controller.dart';
+
 
 class TempBottomBinding extends Bindings {
   @override

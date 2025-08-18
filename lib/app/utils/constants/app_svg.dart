@@ -7,6 +7,7 @@ class AppSvg{
   static const String faceBookIconIcon = '$_icons/faceBook_icon.svg';
   static const String instagramIcon = '$_icons/instagram.svg';
   static const String xIcon = '$_icons/x_icon.svg';
+  static const String appleIcon = '$_icons/appleLogo.svg';
 
 
 
