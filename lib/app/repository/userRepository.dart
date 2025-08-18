@@ -682,7 +682,11 @@ class UserRepository {
         MySnackBar.showError(message: 'Error fetching users: ${e.message}');
       }
       return userList; // Return an empty list in case of error
-    } catch (e) {
+    } catch (e,s) {
+
+      print(s);
+      print(e);
+
       MySnackBar.showError(message: 'Unexpected error: $e');
       return userList; // Return an empty list in case of error
     }
