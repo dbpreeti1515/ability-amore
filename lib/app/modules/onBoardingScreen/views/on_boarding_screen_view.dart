@@ -48,6 +48,7 @@ class OnBoardingScreenView extends GetView<OnBoardingScreenController> {
               bottom: height * 0.02,
               child: const OnBoradingDotNavigation(),
             ),
+
             Obx(
               () => controller.showOverlay.value
                   ? AnimatedOpacity(
