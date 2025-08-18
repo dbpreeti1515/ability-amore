@@ -1,10 +1,11 @@
+import 'package:ability_amore/app/modules/Temporary/temp_bottom_Controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../global_controllers/globalUserController.dart';
 import '../chat/views/screen/chat_screen.dart';
 import '../profile/views/profile_screen.dart';
 import 'Home/temp_Home.dart';
-import 'temp_bottom_controller.dart';
+
 
 // Dummy pages (replace with your real screens)
 

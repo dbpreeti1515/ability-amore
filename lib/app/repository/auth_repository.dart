@@ -12,6 +12,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
@@ -277,6 +278,7 @@ class FirebaseAuthService {
 
   Future<User?> signInWithGoogle() async {
     await getDeviceToken();
+    bool appstatus = await _getAppStatus();
     try {
       await _googleSignIn.signOut();
       await _auth.signOut();
@@ -308,7 +310,12 @@ class FirebaseAuthService {
                 forceReinitialize: true);
 
             // CallServiceInitializer(user.uid, user.displayName!);
-            Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+            if(appstatus) {
+              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+            }
+            else{
+              Get.toNamed(Routes.temp_Bottom);
+            }
           } else {
             Get.to(() => RegistrationScreenView());
           }
@@ -326,6 +333,69 @@ class FirebaseAuthService {
       return null;
     }
   }
+
+  Future<User?> signInWithApple() async {
+    await getDeviceToken();
+    bool appstatus = await _getAppStatus();
+    try {
+      // Apple Sign-In popup
+      final appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      final OAuthCredential credential = OAuthProvider("apple.com").credential(
+        idToken: appleCredential.identityToken,
+        accessToken: appleCredential.authorizationCode,
+      );
+
+      UserCredential userCredential =
+      await FirebaseAuth.instance.signInWithCredential(credential);
+      User? user = userCredential.user;
+
+      if (user != null) {
+        DocumentSnapshot userDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
+
+        if (userDoc.exists) {
+          bool profileComplete =
+              userDoc['profileComplete'] ?? false;
+
+          if (profileComplete) {
+            updateFcmToken(user.uid);
+            await CallServiceInitializer.initialize(
+              user.uid,
+              user.displayName ?? 'Guest',
+              forceReinitialize: true,
+            );
+            if(appstatus) {
+              Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+            }
+            else{
+              Get.toNamed(Routes.temp_Bottom);
+            }
+          } else {
+            Get.to(() => RegistrationScreenView());
+          }
+        } else {
+          await saveUserToFirestore(user); // <-- create default user
+
+          Get.to(() => RegistrationScreenView());
+        }
+      }
+      return user;
+    } on FirebaseAuthException catch (e) {
+      throw _handleFirebaseAuthException(e);
+    } catch (e) {
+      MySnackBar.showError(message: 'Apple Sign-In failed: $e');
+      return null;
+    }
+  }
+
 
   Future<void> saveUserToFirestore(User user) async {
     await getDeviceToken();

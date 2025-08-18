@@ -163,7 +163,7 @@ class UserModel {
       totalSuperLikesPerDay: map['totalSuperLikesPerDay'] ?? 0, // Default to 0
       remainingLikes: map['remainingLikes'] ?? 0, // Default to 0
       remainingSuperLikes: map['remainingSuperLikes'] ?? 0, // Default to 0
-      ndisNumber: map['ndisNumber'] ?? '', // Retrieve NDIS number
+      ndisNumber: map['ndisNumber']?.toString() ?? '', // Retrieve NDIS number
 
     );
   }

@@ -6,13 +6,18 @@ import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../../../repository/auth_repository.dart';
+import '../../../utils/constants/app_svg.dart';
+import '../../../utils/snackBar/mySncakBar.dart';
 import '../controllers/login_with_email_screen_controller.dart';
 
 class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
-   LoginWithEmailScreenView({super.key});
+  LoginWithEmailScreenView({super.key});
   final formKey = GlobalKey<FormState>();
 
   @override
@@ -56,7 +61,9 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                         SizedBox(height: height * 0.07),
                         MyTextFeild(
                           controller: controller.emailController,
-                          hintText: 'Enter Email Address',validator: 'Email',),
+                          hintText: 'Enter Email Address',
+                          validator: 'Email',
+                        ),
                         SizedBox(height: height * 0.02),
                         MyTextFeild(
                           controller: controller.passwordController,
@@ -68,7 +75,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             InkWell(
-                              onTap: (){
+                              onTap: () {
                                 Get.toNamed(Routes.FORGOT_PASSWORD_SCREEN);
                               },
                               child: MySubHeadingText(
@@ -86,7 +93,7 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                           onPressed: () {
                             // controller._getapp
 
-                            if(formKey.currentState!.validate()){
+                            if (formKey.currentState!.validate()) {
                               controller.loginWithEmailPassword();
                               // Get.toNamed(Routes.NAVIGATION_SCREEN);
                             }
@@ -136,6 +143,36 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                         // ),
                         SizedBox(height: height * 0.02),
                         const SocialIconsWidget(),
+                        SizedBox(height: height * 0.02),
+                        SignInWithAppleButton(
+                          onPressed: () {
+                            try {
+                              // Check if the controller exists, if not, create it
+                              final controller = Get.isRegistered<
+                                  LoginWithEmailScreenController>()
+                                  ? Get.find<LoginWithEmailScreenController>()
+                                  : Get.put(LoginWithEmailScreenController());
+
+                              controller.isLoading.value = true;
+
+                              FirebaseAuthService()
+                                  .signInWithApple()
+                                  .then((value) {
+                                print('Apple Sign In Success $value');
+                                controller.isLoading.value = false;
+                              }).catchError((e) {
+                                MySnackBar.showError(message: e.toString());
+                                controller.isLoading.value = false;
+                              });
+                            }
+                            catch (e) {
+                              MySnackBar.showError(message: e.toString());
+                            }
+                          },
+
+                          style: SignInWithAppleButtonStyle.black,
+                        ),
+
                         SizedBox(height: height * 0.15),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -147,9 +184,8 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
                                 fontWeight: FontWeight.w800,
                                 fontSize: width * 0.035),
                             InkWell(
-                              onTap: (){
+                              onTap: () {
                                 Get.toNamed(Routes.SIGN_UP_SCREEN);
-
                               },
                               child: MySubHeadingText(
                                 text: ' Sign Up',
@@ -168,19 +204,18 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
             )),
         Obx(() => controller.isLoading.value
             ? Container(
-          width: width,
-          height: height,
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: AppColor.appColorDartPink,
-              strokeWidth: width * 0.0025,
-            ),
-          ),
-        )
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.appColorDartPink,
+                    strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
             : const SizedBox()),
       ],
     );
   }
-
 }
