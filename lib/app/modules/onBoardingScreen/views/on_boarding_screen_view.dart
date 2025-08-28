@@ -1,4 +1,3 @@
-import 'package:ability_amore/app/utils/constants/app_image.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/widgets/onBoardingWidget.dart';
 import 'package:flutter/material.dart';

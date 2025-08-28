@@ -16,7 +16,10 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
+
 class FirebaseAuthService {
+  RxBool? AppStatus;
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
@@ -251,6 +254,7 @@ class FirebaseAuthService {
 
       if (snapshot.exists) {
         bool appStatus = snapshot['Active'] ?? false;
+        AppStatus?.value = appStatus;
         print('AppStatus fetched: $appStatus'); // Printing the appStatus
         return appStatus;
       } else {
@@ -361,6 +365,9 @@ class FirebaseAuthService {
             .doc(user.uid)
             .get();
 
+
+        print("!!!!!!!!!!!!!!!!!!!!!!!!");
+        print(user.displayName);
         if (userDoc.exists) {
           bool profileComplete =
               userDoc['profileComplete'] ?? false;
@@ -379,12 +386,12 @@ class FirebaseAuthService {
               Get.toNamed(Routes.temp_Bottom);
             }
           } else {
-            Get.to(() => RegistrationScreenView());
+            Get.to(() => RegistrationScreenView(fromWare: 'Apple',userName: user.displayName,));
           }
         } else {
           await saveUserToFirestore(user); // <-- create default user
 
-          Get.to(() => RegistrationScreenView());
+          Get.to(() => RegistrationScreenView(fromWare: 'Apple',userName: user.displayName,));
         }
       }
       return user;

@@ -4,24 +4,19 @@ import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dar
 import 'package:ability_amore/app/utils/customeText/myText.dart';
 import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/widgets/socialIconswidget.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-
 import 'package:get/get.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-
 import '../../../repository/auth_repository.dart';
-import '../../../utils/constants/app_svg.dart';
 import '../../../utils/snackBar/mySncakBar.dart';
 import '../controllers/login_with_email_screen_controller.dart';
-
 class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
   LoginWithEmailScreenView({super.key});
   final formKey = GlobalKey<FormState>();
-
+LoginWithEmailScreenController controller = Get.put(LoginWithEmailScreenController());
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     var ratio =
@@ -172,7 +167,6 @@ class LoginWithEmailScreenView extends GetView<LoginWithEmailScreenController> {
 
                           style: SignInWithAppleButtonStyle.black,
                         ),
-
                         SizedBox(height: height * 0.15),
                         Row(
                           mainAxisSize: MainAxisSize.min,

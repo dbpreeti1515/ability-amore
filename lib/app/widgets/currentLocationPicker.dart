@@ -1,5 +1,6 @@
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeText/myText.dart';
+import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
@@ -32,6 +33,7 @@ class CurrentLocationPicker extends StatelessWidget {
       return false;
     }
 
+
     // Check if app has location permissions
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -43,8 +45,9 @@ class CurrentLocationPicker extends StatelessWidget {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      // Permissions are denied forever, open app settings
-      await Geolocator.openAppSettings(); // Navigate to app settings
+      // Permissions are denied forever, open app settingsA
+      MySnackBar.showToast(message: 'Please allow location from settings.');
+      // await Geolocator.openAppSettings(); // Navigate to app settings
       return false;
     }
 
@@ -92,7 +95,6 @@ class CurrentLocationPicker extends StatelessWidget {
       isLoading.value = false;
     }
   }
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.sizeOf(context).height;
@@ -145,7 +147,6 @@ class CurrentLocationPicker extends StatelessWidget {
                 textAlign: TextAlign.start,
               ),
             )),
-
             Icon(
               Icons.my_location,
               size: iconSize,

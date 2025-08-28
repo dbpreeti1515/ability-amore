@@ -68,6 +68,14 @@ class CommonList {
     CustomDropdownModel(text: 'Activity Partner'),
     CustomDropdownModel(text: 'Explore All Options'),
   ];
+  static List<CustomDropdownModel> searchTypeList1 = [
+    CustomDropdownModel(text: 'Friendship'),
+    // CustomDropdownModel(text: 'Casual Dating'),
+    // CustomDropdownModel(text: 'Short-Term Relationship'),
+    // CustomDropdownModel(text: 'Long-Term Relationship'),
+    CustomDropdownModel(text: 'Activity Partner'),
+    CustomDropdownModel(text: 'Explore All Options'),
+  ];
 
   static List<CustomDropdownModel> searchForList = [
     CustomDropdownModel(text: 'Friends'),

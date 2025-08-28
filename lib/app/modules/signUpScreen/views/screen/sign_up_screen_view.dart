@@ -1,3 +1,4 @@
+import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
@@ -8,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../../utils/customeText/myText.dart';
+import '../../../loginWithEmailScreen/controllers/login_with_email_screen_controller.dart';
 import '../../controllers/sign_up_screen_controller.dart';
 
 class SignUpScreenView extends GetView<SignUpScreenController> {
@@ -185,7 +188,38 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                         ),
                         SizedBox(height: height * 0.03),
                         const SocialIconsWidget(),
-                        SizedBox(height: height * 0.12),
+                        SizedBox(height: height * 0.02),
+
+                        SignInWithAppleButton(
+                          onPressed: () {
+                            try {
+                              // Check if the controller exists, if not, create it
+                              final controller = Get.isRegistered<
+                                  LoginWithEmailScreenController>()
+                                  ? Get.find<LoginWithEmailScreenController>()
+                                  : Get.put(LoginWithEmailScreenController());
+
+                              controller.isLoading.value = true;
+
+                              FirebaseAuthService()
+                                  .signInWithApple()
+                                  .then((value) {
+                                print('Apple Sign In Success $value');
+                                controller.isLoading.value = false;
+                              }).catchError((e) {
+                                MySnackBar.showError(message: e.toString());
+                                controller.isLoading.value = false;
+                              });
+                            }
+                            catch (e) {
+                              MySnackBar.showError(message: e.toString());
+                            }
+                          },
+
+                          style: SignInWithAppleButtonStyle.black,
+                        ),
+                        SizedBox(height: height * 0.09),
+
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,

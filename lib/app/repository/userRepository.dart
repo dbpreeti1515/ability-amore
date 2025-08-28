@@ -1023,7 +1023,8 @@ class UserRepository {
     required String imageId,
     required String imageUrl,
     required String comment,
-  }) async {
+  }) async
+  {
     try {
       String? currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {

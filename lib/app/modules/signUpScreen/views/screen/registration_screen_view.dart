@@ -14,25 +14,20 @@ import 'package:get/get.dart';
 import '../../../../utils/constants/list.dart';
 
 class RegistrationScreenView extends GetView<SignUpScreenController> {
-  RegistrationScreenView({super.key});
+  RegistrationScreenView({super.key, this.fromWare, this.userName});
 
+  String? fromWare;
+  String? userName;
 
   final formKey = GlobalKey<FormState>();
 
-
-
-
-
   @override
   Widget build(BuildContext context) {
+    controller.nameController.text = userName??'';
     Get.put(SignUpScreenController());
     controller.printAllData();
-    var height = MediaQuery
-        .sizeOf(context)
-        .height;
-    var width = MediaQuery
-        .sizeOf(context)
-        .width;
+    var height = MediaQuery.sizeOf(context).height;
+    var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -64,7 +59,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                           SizedBox(height: height * 0.02),
                           const MySubHeadingText(
                             text:
-                            "Complete your basic details to enhance your profile ",
+                                "Complete your basic details to enhance your profile ",
                             color: Colors.black,
                             fontWeight: FontWeight.w500,
                           ),
@@ -72,14 +67,15 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                       ),
                     ),
                     SizedBox(height: height * 0.035),
+                    if(fromWare?.isEmpty??false ||fromWare != 'Apple')...[
                     MyTextFeild(
                       hintText: 'Name',
                       validator: "Name",
                       controller: controller.nameController,
                     ),
                     SizedBox(height: height * 0.02),
-                    Obx(() =>
-                        CustomDatePicker(
+                    ],
+                    Obx(() => CustomDatePicker(
                           hintText: controller.selectedDob.value.isNotEmpty
                               ? controller.selectedDob.value
                               : 'Birthday',
@@ -91,7 +87,6 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                               0.05, // Adjust icon size based on your design
                         )),
                     SizedBox(height: height * 0.02),
-
                     CustomeDropDownWidget(
                       list: CommonList.genderList,
                       hint: 'Gender',
@@ -109,8 +104,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                       },
                     ),
                     SizedBox(height: height * 0.02),
-                    Obx(() =>
-                        CurrentLocationPicker(
+                    Obx(() => CurrentLocationPicker(
                           hintText: controller.selectLocation.value.isNotEmpty
                               ? controller.selectLocation.value
                               : 'Location',
@@ -135,8 +129,8 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                         if (formKey.currentState!.validate()) {
                           if (controller.selectedDob.isNotEmpty) {
                             if (controller.selectedGender.isNotEmpty) {
-                              if (controller.selectPronouns.isNotEmpty) {
-                                if (controller.selectLocation.isNotEmpty) {
+                              if (true) {
+                                if (true) {
                                   if (true) {
                                     print(controller.selectedGender);
                                     print(controller.selectPronouns);
@@ -152,9 +146,7 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
                                     MySnackBar.showToast(
                                         message: "Please select your Religion");
                                   }
-                                }
-
-                                else {
+                                } else {
                                   MySnackBar.showToast(
                                       message: "Please select your Location");
                                 }

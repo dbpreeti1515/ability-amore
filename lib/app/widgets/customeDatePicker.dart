@@ -23,7 +23,7 @@ class CustomDatePicker extends StatelessWidget {
 
         // Calculate the minimum allowed date as 10 years ago from today
         DateTime tenYearsAgo =
-        DateTime.now().subtract(const Duration(days: 365 * 10));
+        DateTime.now().subtract(const Duration(days: 365 * 19));
 
         DateTime? pickedDate = await showDatePicker(
           context: context,

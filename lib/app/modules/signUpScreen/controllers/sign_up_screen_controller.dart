@@ -29,6 +29,7 @@ class SignUpScreenController extends GetxController {
   String completePhoneNumber = '';
   bool isProfileComplete = false;
 
+
   void printAllData() {
     print("========= SIGN UP CONTROLLER DATA =========");
     print("Email: ${emailController.text}");

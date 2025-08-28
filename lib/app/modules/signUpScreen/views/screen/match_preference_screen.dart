@@ -1,5 +1,5 @@
 import 'package:ability_amore/app/commanModels/userModel.dart';
-import 'package:ability_amore/app/global_controllers/globalUserController.dart';
+import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/utils/constants/app_text.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +14,7 @@ import '../../../../widgets/customeDropDownWidget.dart';
 
 class MatchPreferencesScreen extends StatelessWidget {
   String fromWhere = '';
+  FirebaseAuthService repo = FirebaseAuthService();
 
   MatchPreferencesScreen({
     Key? key,
@@ -30,6 +31,8 @@ class MatchPreferencesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool appStatus = repo.AppStatus?.value ?? true;
+
     bool goldAndPlatinum = true;
     if (fromWhere == 'HOME') {
       goldAndPlatinum = controller.userData.value?.subscriptionPlan ==
@@ -54,7 +57,6 @@ class MatchPreferencesScreen extends StatelessWidget {
                   size: width * 0.05,
                 )),
           ),
-
           body: SafeArea(
             child: SingleChildScrollView(
               child: Column(
@@ -113,11 +115,13 @@ class MatchPreferencesScreen extends StatelessWidget {
                                 controller.whomToConnectWidth.value = value;
                               },
                             ),
-            
+
                             if (goldAndPlatinum) ...[
                               Obx(() => buildDropdown(
                                     AppText.searchingFor,
-                                    CommonList.searchTypeList,
+                                    appStatus
+                                        ? CommonList.searchTypeList1
+                                        : CommonList.searchTypeList,
                                     controller.whatAreYouSearchingFor.value,
                                     (String value, IconData? icon) {
                                       print(value);
@@ -128,9 +132,10 @@ class MatchPreferencesScreen extends StatelessWidget {
                             ],
                             Text(
                               AppText.height,
-                              style: TextStyle(color: Colors.pink, fontSize: 16),
+                              style:
+                                  TextStyle(color: Colors.pink, fontSize: 16),
                             ),
-            
+
                             Obx(
                               () => Form(
                                 key: formKey,
@@ -199,7 +204,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                                     controller.exercise.value = value;
                                   },
                                 )),
-            
+
                             if (goldAndPlatinum) ...[
                               Obx(() => buildDropdown(
                                     AppText.disability,
@@ -211,7 +216,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                                     },
                                   )),
                             ],
-            
+
                             SizedBox(height: height * 0.01),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -222,7 +227,7 @@ class MatchPreferencesScreen extends StatelessWidget {
                                   onPressed: () {
                                     controller.clearData();
                                     // controller.smoking.refresh();
-            
+
                                     controller
                                         .update(); // Ensure the controller's observables refresh
                                   },
@@ -235,8 +240,8 @@ class MatchPreferencesScreen extends StatelessWidget {
                                     print(controller.whomToConnectWidth);
                                     if (controller
                                         .whomToConnectWidth.value.isNotEmpty) {
-                                      if (controller.whatAreYouSearchingFor.value
-                                          .isNotEmpty) {
+                                      if (controller.whatAreYouSearchingFor
+                                          .value.isNotEmpty) {
                                         controller.isProfileComplete = true;
                                         controller.saveToFirestore();
                                         // if (formKey.currentState!.validate()) {

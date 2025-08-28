@@ -69,12 +69,13 @@ class NDISNumberScreen extends GetView<SignUpScreenController> {
                   CustomButton(
                     text: 'Continue',
                     onPressed: () {
-                      if (formKey.currentState!.validate()) {
-                        // Proceed to the next screen or action
-                        // Get.to(/()); // Replace with your next screen
-                        Get.to(SimpleVideoPlayer());
-
-                      }
+                      Get.to(SimpleVideoPlayer());
+                      //
+                      // if (formKey.currentState!.validate()) {
+                      //   // Proceed to the next screen or action
+                      //   // Get.to(/()); // Replace with your next screen
+                      //
+                      // }
                     },
                   ),
                   SizedBox(height: height * 0.15),

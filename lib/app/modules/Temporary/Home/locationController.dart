@@ -46,7 +46,12 @@ class LocationController extends GetxController {
           }
 
 
+
         if (lat == null || lng == null) return null;
+        if (currentUserPosition.value?.latitude == null || currentUserPosition.value?.longitude == null) {
+          // _handleLocationPermission();
+          return null;
+        };
 
         final distance = calculateDistance(
           currentUserPosition.value!.latitude,

@@ -29,7 +29,12 @@ class SplashScreenController extends GetxController {
     bool? value = await UserPreferenceStorage.getIsFirstTime();
     if (value == null) {
       // Redirect to Onboarding if first time
-      Get.offNamed(Routes.ON_BOARDING_SCREEN);
+      if(appStatus) {
+        Get.offNamed(Routes.ON_BOARDING_SCREEN);
+      }else{
+        Get.offNamed(Routes.LOGIN_WITH_EMAIL_SCREEN);
+
+      }
     } else {
       bool loggedIn = await FirebaseAuthService().isUserLoggedIn();
       print(loggedIn);
@@ -47,7 +52,7 @@ class SplashScreenController extends GetxController {
           // Navigate based on appStatus
           if (appStatus) {
             // Navigate to main app screen if appStatus is true
-            // Get.offAllNamed(Routes.NAVIGATION_SCREEN);
+            Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           } else {
             // Navigate to a different screen (temp_Bottom) if appStatus is false
             Get.offAllNamed(Routes.temp_Bottom);
