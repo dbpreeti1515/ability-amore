@@ -24,13 +24,17 @@ class UserDetailScreenView extends GetView<UserDetailScreenController> {
   UserDetailScreenController controller = Get.put(UserDetailScreenController());
   @override
   Widget build(BuildContext context) {
+    print("!!!!!!!!####");
+    print(userData);
     if (userData != null && from == 'fromHome') {
       controller.currentUserData.value = userData;
     } else {
       controller.currentUserData.value = Get.arguments['userData'] as UserModel;
       from = Get.arguments['from'];
+      print("!!!!!!!!!!!!!!!!!!!!!");
       print(from);
     }
+
     final homeController = Get.put(HomeController());
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;

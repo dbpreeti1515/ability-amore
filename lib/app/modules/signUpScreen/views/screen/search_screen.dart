@@ -25,10 +25,12 @@ class SearchScreen extends GetView<SignUpScreenController> {
     var width = MediaQuery.sizeOf(context).width;
     controller.printAllData();
 
+    print(appStatus);
+    print("1111111");
     return SingleInput(
       title: 'What Are You Searching For?',
       subtitle: "Let's define what you're searching for in a potential match!",
-      list: appStatus ? CommonList.searchTypeList1 : CommonList.searchTypeList,
+      list: appStatus ? CommonList.searchTypeList : CommonList.searchTypeList1,
       onSelected: (value) {
         controller.whatAreYouSearchingFor.value = value;
       },

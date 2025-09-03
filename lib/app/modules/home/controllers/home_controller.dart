@@ -46,8 +46,15 @@ class HomeController extends GetxController {
     super.onInit();
 
     fetchUserData();
-    // fetchAllUsers();
-    fetchuser();
+
+    fetchAllUsers();
+
+    // if(FirebaseAuthService().AppStatus?.value??false){
+    //
+    // }else{
+    //   fetchuser();
+    //
+    // }
     pageController.addListener(() {
       if (isStackFinish.value) {
         pageController.jumpToPage(pageController.page!.round());
@@ -489,6 +496,7 @@ class HomeController extends GetxController {
       from: 'fromHome',
     )
   ];
+
 
   void iniliatizePage(UserModel userDetail) {
     pageSections = [

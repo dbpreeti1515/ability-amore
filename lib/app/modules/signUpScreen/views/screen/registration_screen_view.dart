@@ -20,9 +20,10 @@ class RegistrationScreenView extends GetView<SignUpScreenController> {
   String? userName;
 
   final formKey = GlobalKey<FormState>();
-
+SignUpScreenController controller = Get.put(SignUpScreenController());
   @override
   Widget build(BuildContext context) {
+
     controller.nameController.text = userName??'';
     Get.put(SignUpScreenController());
     controller.printAllData();

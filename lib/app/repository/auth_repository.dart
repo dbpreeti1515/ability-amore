@@ -63,19 +63,26 @@ class FirebaseAuthService {
     }
   }
 
+
   Future<void> sendEmailVerificationAndCheck({bool resend = false}) async {
     try {
       User? user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         throw Exception('No user is currently logged in.');
       }
+      print("&&&&&&&&&&&&&&U");
       if (!user.emailVerified) {
+        print('(((((((object)))))))');
         await user.sendEmailVerification();
+        MySnackBar.showSuccess(message: "Email sent successfully");
+
         if (!resend) {
           Get.toNamed(Routes.EAMIL_VERIFACTION_SCREEN, arguments: user.email);
         }
+
       } else {
-        // MySnackBar.showError(message: 'Email is already verified');
+        print('%%%%%%%%%%%%%%%%');
+        MySnackBar.showError(message: 'Email is already verified');
         return;
       }
       bool isVerified = false;
@@ -117,9 +124,12 @@ class FirebaseAuthService {
           await _auth.currentUser?.linkWithCredential(credential);
         },
         verificationFailed: (FirebaseAuthException e) {
+          MySnackBar.showToast(message:  e.toString());
           throw e;
         },
         codeSent: (String verificationId, int? resendToken) async {
+          print(resendToken);
+          print("!!!!!!!!!!!!!!!!!!!!!!!!323232!!!");
           await Get.toNamed(Routes.OTP_VERIFICATION_SCEEN, arguments: {
             'verificationId': verificationId,
             'phoneNumber': phoneNumber,
@@ -157,7 +167,8 @@ class FirebaseAuthService {
   }
 
   Future<void> resendOtp(
-      {required String phoneNumber, required int resendToken}) async {
+      {required String phoneNumber, required int? resendToken}) async
+  {
     try {
       await _auth.verifyPhoneNumber(
         phoneNumber: phoneNumber,
@@ -170,7 +181,7 @@ class FirebaseAuthService {
         codeAutoRetrievalTimeout: (String verificationId) {
           print('Auto-retrieval timeout: $verificationId');
         },
-        forceResendingToken: resendToken,
+        // forceResendingToken: resendToken,
         codeSent: (String verificationId, int? forceResendingToken) {},
       );
     } on FirebaseAuthException catch (e) {

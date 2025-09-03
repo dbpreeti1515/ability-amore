@@ -96,14 +96,15 @@ class UplodePhotoScreenView extends GetView<SignUpScreenController> {
 
                           if (controller.imageList[0].value != null &&
                               controller.imageList[1].value != null &&
-                              controller.imageList[2].value != null &&
-                              controller.imageList[3].value != null &&
-                              controller.imageList[4].value != null &&
-                              controller.imageList[5].value != null) {
+                              controller.imageList[2].value != null
+                              // controller.imageList[3].value != null &&
+                              // controller.imageList[4].value != null &&
+                              // controller.imageList[5].value != null
+                          ) {
                             controller.uploadProfilePhotos();
 
                           } else {
-                            MySnackBar.showToast(message: "Please select 6 images");
+                            MySnackBar.showToast(message: "Please select at least 3 images.");
                           }
                         },
                         horizontalPadding: width * 0.2,

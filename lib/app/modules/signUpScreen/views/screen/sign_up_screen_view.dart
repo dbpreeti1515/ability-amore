@@ -101,7 +101,8 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                               filled: true,
                               focusColor: Colors.black,
                             ),
-                            initialCountryCode: 'IN',
+
+                            initialCountryCode: 'AU',
                             style: GoogleFonts.lato(
                               fontSize: width * 0.043,
                               // Customize input text font size here

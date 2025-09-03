@@ -661,8 +661,10 @@ class UserRepository {
           UserModel user = UserModel.fromMap(userData);
           UserModel? currentUser = await getCurrentUser();
           Position? currentUserPosition = await getCurrentUserLocation();
+          print("121212121212121212");
           Map<String, double>? userCoordinates =
           await getCoordinatesFromAddress(user.location);
+          print("!!!!!!!!!!!!!!!!!!!!!");
 
           // Apply additional filtering based on preferences
           if (_matchesUserPreferences(user, userPreferences, currentUser!,
@@ -682,7 +684,10 @@ class UserRepository {
         MySnackBar.showError(message: 'Error fetching users: ${e.message}');
       }
       return userList; // Return an empty list in case of error
-    } catch (e) {
+    } catch (e,s) {
+      print(e);
+      print(s);
+      print("@@@@@@@@@@@@@@@@@@@@@@");
       MySnackBar.showError(message: 'Unexpected error: $e');
       return userList; // Return an empty list in case of error
     }
@@ -836,8 +841,7 @@ class UserRepository {
     print(
         "-------------------++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
 
-    print(currentUserPosition.latitude);
-    print(currentUserPosition.longitude);
+
     // print( userCoordinates['latitude']?? '');
     // print(userCoordinates['longitude']?? '');
 

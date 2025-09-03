@@ -21,21 +21,36 @@ class OtpVerificationSceenController extends GetxController {
   var resendCountdown = 30.obs; // Countdown timer for resend
   late Timer _timer;
 
+RxBool isLoading = false.obs;
   // Method to verify the OTP entered by the user
   Future<void> verifyOTP() async {
-    String otp = otpController.text.trim();
-    verificationId  = data['verificationId'];
-    if(otpController.text.isNotEmpty) {
-      FirebaseAuthService().verifyOTP(otp, verificationId).then((value) {
-        MySnackBar.showSuccess(message: 'Phone verification Complete');
-        Get.to(() => RegistrationScreenView());
-      }).catchError((e) {
-        MySnackBar.showError(message: e.toString());
-      });
-    }
-    else{
-      MySnackBar.showWarning(message: "Please Enter The OTP");
+    print("!!!!!!");
+    isLoading.value  = true;
+print(isLoading.value);
+    try{
+      String otp = otpController.text.trim();
+      verificationId  = data['verificationId'];
+      if(otpController.text.isNotEmpty) {
+        FirebaseAuthService().verifyOTP(otp, verificationId).then((value) {
+          MySnackBar.showSuccess(message: 'Phone verification Complete');
+          Get.to(() => RegistrationScreenView());
+          isLoading.value = false;
 
+        }).catchError((e) {
+          MySnackBar.showError(message: e.toString());
+          isLoading.value = false;
+
+        });
+      }
+      else{
+        MySnackBar.showWarning(message: "Please Enter The OTP");
+        isLoading.value = false;
+
+
+      }
+
+
+    }catch(e){}finally{
     }
 
   }
@@ -44,7 +59,7 @@ class OtpVerificationSceenController extends GetxController {
      if (isResending.value) return;
      startResendCountdown();
     phoneNumber = data['phoneNumber'];
-    int resendToken = data['resendToken'];
+    int resendToken = data?['resendToken']??0;
     FirebaseAuthService().resendOtp(phoneNumber: phoneNumber, resendToken: resendToken).then((value) {
       MySnackBar.showToast(message: 'OTP sent successfully');
     }).catchError((e){
@@ -72,7 +87,7 @@ class OtpVerificationSceenController extends GetxController {
     data = Get.arguments;
     verificationId = data['verificationId'];
     phoneNumber = data['phoneNumber'];
-    resendToken = data['resendToken'];
+    resendToken = data?['resendToken'] ?? 0;
     startResendCountdown();
   }
 
