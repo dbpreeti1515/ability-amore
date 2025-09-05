@@ -848,7 +848,7 @@ class UserRepository {
 
 
 
-    if (!preferences.isGlobalSearch && isPermissionGranted) {
+    if (!preferences.isGlobalSearch && isPermissionGranted && userCoordinates != null) {
       distance = calculateDistance(
         currentUserPosition.latitude,
         currentUserPosition.longitude,
@@ -916,8 +916,7 @@ class UserRepository {
 
 
     // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
-    bool smokeMatches =
-        preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
+    bool smokeMatches = preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
     bool drinkMatches = preferences.alcohol.isEmpty ||
         user.doYouDrinkAlcohol == preferences.alcohol;
     bool exerciseMatches = preferences.exercise.isEmpty ||

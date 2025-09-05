@@ -97,8 +97,8 @@ class SwipeCardWidget extends GetView<HomeController> {
                         controller.usersList[controller.index.value].uid),
                     _buildHeartsAnimation(height, width),
                     _buildStarsAnimation(height, width),
-                    // if (controller.isReachedMaxLimitOfLike.value)
-                    //   swipeLimitOverlay(context)
+                    if (controller.isReachedMaxLimitOfLike.value)
+                      swipeLimitOverlay(context)
                   ],
                 );
               })
@@ -133,113 +133,113 @@ class SwipeCardWidget extends GetView<HomeController> {
     );
   }
 
-  // Widget swipeLimitOverlay(BuildContext context) {
-  //   final size = MediaQuery.of(context).size;
-  //   final width = size.width;
-  //   final height = size.height;
-  //   return Positioned.fill(
-  //     child: Container(
-  //       color: Colors.black.withOpacity(0.3), // Semi-transparent overlay
-  //       child: BackdropFilter(
-  //         filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-  //         // Apply blur effect
-  //         child: Center(
-  //           child: Container(
-  //             padding: EdgeInsets.all(width * 0.05),
-  //             margin: EdgeInsets.symmetric(horizontal: width * 0.1),
-  //             decoration: BoxDecoration(
-  //               color: Colors.white,
-  //               gradient: LinearGradient(
-  //                 begin: Alignment.topCenter,
-  //                 end: Alignment.bottomCenter,
-  //                 colors: [
-  //                   AppColor.appColorPink.withOpacity(0.05),
-  //                   AppColor.appColorPink.withOpacity(0.1),
-  //                   AppColor.appColorPink.withOpacity(0.3),
-  //                   AppColor.appColorPink.withOpacity(0.5),
-  //                   AppColor.appColorPink.withOpacity(0.6),
-  //                   AppColor.appColorPink.withOpacity(0.7),
-  //                   AppColor.appColorPink.withOpacity(0.8),
-  //                   AppColor.appColorPink.withOpacity(0.95),
-  //                 ],
-  //               ),
-  //               borderRadius: BorderRadius.circular(20),
-  //               boxShadow: [
-  //                 BoxShadow(
-  //                   color: Colors.black.withOpacity(0.2),
-  //                   blurRadius: 10,
-  //                 ),
-  //               ],
-  //             ),
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: [
-  //                 SvgPicture.asset(
-  //                   'assets/svg/icons/Heart.svg',
-  //                   height: height * 0.06,
-  //                   width: width * 0.06,
-  //                 ),
-  //                 // Icon(
-  //                 //   Icons.lock,
-  //                 //   size: 50,
-  //                 //   color: Colors.white,
-  //                 // ),
-  //                 SizedBox(height: height * 0.01),
-  //                 MySubHeadingText(
-  //                   text: 'Whoa!\nYou’ve Hit Your Swipe Limit',
-  //                   fontWeight: FontWeight.w700,
-  //                   fontSize: width * 0.045,
-  //                 ),
-  //                 // Text(
-  //                 //   "Whoa!\nYou’ve Hit Your Swipe Limit",
-  //                 //   textAlign: TextAlign.center,
-  //                 //   style: TextStyle(
-  //                 //     fontSize: width * 0.05,
-  //                 //     // Adjust font size for different screen sizes
-  //                 //     fontWeight: FontWeight.bold,
-  //                 //     color: Colors.white,
-  //                 //   ),
-  //                 // ),
-  //                 SizedBox(height: height * 0.02),
-  //                 MySubHeadingText(
-  //                     text:
-  //                         "You’ve used up all 10 free swipes for today.\nWe love your enthusiasm! Come back tomorrow to keep discovering amazing people."),
-  //
-  //                 SizedBox(height: height * 0.03),
-  //                 CustomButton(
-  //                   text: "Upgrade Plan",
-  //                   onPressed: () {
-  //                     Get.toNamed(
-  //                       Routes.SUBSCRIPTION_SCREEN,
-  //                     );
-  //                   },
-  //                   colour: Colors.white,
-  //                   textColour: AppColor.appColorPink,
-  //                 )
-  //                 // ElevatedButton(
-  //                 //   onPressed: () {
-  //                 //     // Navigate to upgrade screen
-  //                 //   },
-  //                 //   child: Text("Upgrade Plan"),
-  //                 //   style: ElevatedButton.styleFrom(
-  //                 //     backgroundColor: Colors.pink.shade400,
-  //                 //     padding: EdgeInsets.symmetric(
-  //                 //       horizontal: width * 0.2,
-  //                 //       vertical: height * 0.015,
-  //                 //     ),
-  //                 //     shape: RoundedRectangleBorder(
-  //                 //       borderRadius: BorderRadius.circular(10),
-  //                 //     ),
-  //                 //   ),
-  //                 // ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+  Widget swipeLimitOverlay(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withOpacity(0.3), // Semi-transparent overlay
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+          // Apply blur effect
+          child: Center(
+            child: Container(
+              padding: EdgeInsets.all(width * 0.05),
+              margin: EdgeInsets.symmetric(horizontal: width * 0.1),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColor.appColorPink.withOpacity(0.05),
+                    AppColor.appColorPink.withOpacity(0.1),
+                    AppColor.appColorPink.withOpacity(0.3),
+                    AppColor.appColorPink.withOpacity(0.5),
+                    AppColor.appColorPink.withOpacity(0.6),
+                    AppColor.appColorPink.withOpacity(0.7),
+                    AppColor.appColorPink.withOpacity(0.8),
+                    AppColor.appColorPink.withOpacity(0.95),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    'assets/svg/icons/Heart.svg',
+                    height: height * 0.06,
+                    width: width * 0.06,
+                  ),
+                  // Icon(
+                  //   Icons.lock,
+                  //   size: 50,
+                  //   color: Colors.white,
+                  // ),
+                  SizedBox(height: height * 0.01),
+                  MySubHeadingText(
+                    text: 'Whoa!\nYou’ve Hit Your Swipe Limit',
+                    fontWeight: FontWeight.w700,
+                    fontSize: width * 0.045,
+                  ),
+                  // Text(
+                  //   "Whoa!\nYou’ve Hit Your Swipe Limit",
+                  //   textAlign: TextAlign.center,
+                  //   style: TextStyle(
+                  //     fontSize: width * 0.05,
+                  //     // Adjust font size for different screen sizes
+                  //     fontWeight: FontWeight.bold,
+                  //     color: Colors.white,
+                  //   ),
+                  // ),
+                  SizedBox(height: height * 0.02),
+                  MySubHeadingText(
+                      text:
+                          "You’ve used up all 10 free swipes for today.\nWe love your enthusiasm! Come back tomorrow to keep discovering amazing people."),
+
+                  SizedBox(height: height * 0.03),
+                  CustomButton(
+                    text: "Upgrade Plan",
+                    onPressed: () {
+                      Get.toNamed(
+                        Routes.SUBSCRIPTION_SCREEN,
+                      );
+                    },
+                    colour: Colors.white,
+                    textColour: AppColor.appColorPink,
+                  )
+                  // ElevatedButton(
+                  //   onPressed: () {
+                  //     // Navigate to upgrade screen
+                  //   },
+                  //   child: Text("Upgrade Plan"),
+                  //   style: ElevatedButton.styleFrom(
+                  //     backgroundColor: Colors.pink.shade400,
+                  //     padding: EdgeInsets.symmetric(
+                  //       horizontal: width * 0.2,
+                  //       vertical: height * 0.015,
+                  //     ),
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(10),
+                  //     ),
+                  //   ),
+                  // ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildEmptyState(BuildContext context, double height, double width) {
     return Center(

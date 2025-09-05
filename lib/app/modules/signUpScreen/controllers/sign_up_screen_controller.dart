@@ -31,44 +31,44 @@ class SignUpScreenController extends GetxController {
 
 
   void printAllData() {
-    print("========= SIGN UP CONTROLLER DATA =========");
-    print("Email: ${emailController.text}");
-    print("Phone: ${phoneController.text}");
-    print("Password: ${passwordController.text}");
-    print("Complete Phone: $completePhoneNumber");
-    print("Is Profile Complete: $isProfileComplete");
-
-    print("Name: ${nameController.text}");
-    print("DOB: ${selectedDob.value}");
-    print("Gender: $selectedGender");
-    print("Pronouns: $selectPronouns");
-    print("Location: ${selectLocation.value}");
-    print("Religion: $selectReligion");
-
-    print("Who Are You: ${whoAreYouController.text}");
-    print("Height: ${heightController.text} ${heightType.value}");
-    print("Do you Smoke: $doYouSmoke");
-    print("Do you Drink Alcohol: $doYouDrinkAlcohol");
-    print("Do you Exercise: $doYouExercise");
-    print("Disability Type: $yourDisabilityType");
-    print("Describe Disability: ${describeDisabilityController.text}");
-
-    print("Min Age Range: ${minAgeRange.value}");
-    print("Max Age Range: ${maxAgeRange.value}");
-    print("Distance Range: ${distanceRange.value}");
-
-    print("Height Format: ${heightFormat.value}");
-    print("Smoking: ${smoking.value}");
-    print("Alcohol: ${alcohol.value}");
-    print("Exercise: ${exercise.value}");
-    print("Disability: ${disability.value}");
-
-    print("Whom to Connect With: ${whomToConnectWidth.value}");
-    print("What are you searching for: ${whatAreYouSearchingFor.value}");
-
-    print("Photos: $photoUrls");
-    print("Video URL: ${videoUrl.value}");
-    print("==========================================");
+    // print("========= SIGN UP CONTROLLER DATA =========");
+    // print("Email: ${emailController.text}");
+    // print("Phone: ${phoneController.text}");
+    // print("Password: ${passwordController.text}");
+    // print("Complete Phone: $completePhoneNumber");
+    // print("Is Profile Complete: $isProfileComplete");
+    //
+    // print("Name: ${nameController.text}");
+    // print("DOB: ${selectedDob.value}");
+    // print("Gender: $selectedGender");
+    // print("Pronouns: $selectPronouns");
+    // print("Location: ${selectLocation.value}");
+    // print("Religion: $selectReligion");
+    //
+    // print("Who Are You: ${whoAreYouController.text}");
+    // print("Height: ${heightController.text} ${heightType.value}");
+    // print("Do you Smoke: $doYouSmoke");
+    // print("Do you Drink Alcohol: $doYouDrinkAlcohol");
+    // print("Do you Exercise: $doYouExercise");
+    // print("Disability Type: $yourDisabilityType");
+    // print("Describe Disability: ${describeDisabilityController.text}");
+    //
+    // print("Min Age Range: ${minAgeRange.value}");
+    // print("Max Age Range: ${maxAgeRange.value}");
+    // print("Distance Range: ${distanceRange.value}");
+    //
+    // print("Height Format: ${heightFormat.value}");
+    // print("Smoking: ${smoking.value}");
+    // print("Alcohol: ${alcohol.value}");
+    // print("Exercise: ${exercise.value}");
+    // print("Disability: ${disability.value}");
+    //
+    // print("Whom to Connect With: ${whomToConnectWidth.value}");
+    // print("What are you searching for: ${whatAreYouSearchingFor.value}");
+    //
+    // print("Photos: $photoUrls");
+    // print("Video URL: ${videoUrl.value}");
+    // print("==========================================");
   }
 
   Future<void> registerUser() {
@@ -263,28 +263,28 @@ class SignUpScreenController extends GetxController {
                 ? existingUserData['email'] as String
                 : emailController.text.trim();
 
-        print(
-            "######################################_________________________________________________________");
-        print(email);
-        print(nameController.text.trim());
-        print(phoneController.text.trim());
-        print(selectedDob.value);
-        print(selectedGender);
-        print(selectPronouns);
-        print(selectLocation.value);
-        print(selectReligion);
-        print(whoAreYouController.text.trim());
-        print(selectedHobbies.value);
-        print(heightController.text.trim());
-        print(heightType.value);
-        print(doYouSmoke);
-        print(doYouDrinkAlcohol);
-        print(doYouExercise);
-        print(yourDisabilityType);
-        print(describeDisabilityController.text.trim());
-        print(photoUrls);
-        print(isProfileComplete);
-        print(whatAreYouSearchingFor.value);
+        // print(
+        //     "######################################_________________________________________________________");
+        // print(email);
+        // print(nameController.text.trim());
+        // print(phoneController.text.trim());
+        // print(selectedDob.value);
+        // print(selectedGender);
+        // print(selectPronouns);
+        // print(selectLocation.value);
+        // print(selectReligion);
+        // print(whoAreYouController.text.trim());
+        // print(selectedHobbies.value);
+        // print(heightController.text.trim());
+        // print(heightType.value);
+        // print(doYouSmoke);
+        // print(doYouDrinkAlcohol);
+        // print(doYouExercise);
+        // print(yourDisabilityType);
+        // print(describeDisabilityController.text.trim());
+        // print(photoUrls);
+        // print(isProfileComplete);
+        // print(whatAreYouSearchingFor.value);
         UserModel userModel = UserModel(
             uid: user.uid,
             email: email,
@@ -330,11 +330,11 @@ class SignUpScreenController extends GetxController {
             profileVisitCount: 0,
             subscriptionStartDate: '',
             subscriptionEndDate: '',
-            subscriptionPlan: SubscriptionPlan.Platinum,
-            remainingLikes: 1000,
-            remainingSuperLikes: 1000,
-            totalLikesPerDay: 1000,
-            totalSuperLikesPerDay: 1000,
+            subscriptionPlan: SubscriptionPlan.Basic,
+            remainingLikes: 5,
+            remainingSuperLikes: 2,
+            totalLikesPerDay: 5,
+            totalSuperLikesPerDay: 2,
             ndisNumber: NDISNumber.text);
         await FirebaseFirestore.instance
             .collection('users')

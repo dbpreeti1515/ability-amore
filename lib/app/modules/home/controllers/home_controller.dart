@@ -41,6 +41,7 @@ class HomeController extends GetxController {
   final RxInt remainingSuperLikes = 0.obs;
   RxBool isReachedMaxLimitOfLike = false.obs;
   RxBool isReachedMaxLimitOfSuperLike = false.obs;
+
   @override
   void onInit() async {
     super.onInit();
@@ -111,11 +112,16 @@ class HomeController extends GetxController {
       totalLikesPerDay.value = userData.value?.totalLikesPerDay ?? 0;
       totalSuperLikesPerDay.value = userData.value?.totalSuperLikesPerDay ?? 0;
       remainingSuperLikes.value = userData.value?.remainingSuperLikes ?? 0;
+print('^^^^^^^^^^^^^^^^^^^^^^^^%%%^^%^%^%^^%^^%^^%%^^%^^%^%^');
+      print(userData.value?.subscriptionPlan);
+      print(remainingLikes.value);
+      print(totalLikesPerDay.value);
+
 
 
       isReachedMaxLimitOfLike.value = (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum)
-          ? remainingLikes <= 0
-          : false;
+              ? remainingLikes <= 0
+              : true;
 
       // if (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum) {
       //   if (remainingLikes <= 0) {
@@ -142,6 +148,7 @@ class HomeController extends GetxController {
       matchPreferences.refresh();
     });
   }
+
   void setCanSwitchPage(bool value) {
     isStackFinish.value = value;
     update();
@@ -152,7 +159,8 @@ class HomeController extends GetxController {
     try {
       print("User list fetching");
 
-      List<UserModel> fetchedUsers = await _userRepository.getAllUsersWithCompletedProfiles();
+      List<UserModel> fetchedUsers =
+          await _userRepository.getAllUsersWithCompletedProfiles();
 
       // Assign the fetched users to the observable list
       usersList.assignAll(fetchedUsers);
@@ -188,7 +196,8 @@ class HomeController extends GetxController {
       print("User list fetching");
 
       // Fetch all users from the 'users' collection without filtering
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
+      QuerySnapshot snapshot =
+          await FirebaseFirestore.instance.collection('users').get();
 
       print("FetchedHome ${snapshot.docs.length} users from Firestore.");
 
@@ -201,14 +210,14 @@ class HomeController extends GetxController {
       // Store the fetched raw Firestore data in a simple list of maps
       List<Map<String, dynamic>> fetchedUsersData = snapshot.docs.map((doc) {
         print("User data: ${doc.data()}"); // Debugging print statement
-        return doc.data() as Map<String, dynamic>; // Store raw Firestore data as a map
+        return doc.data()
+            as Map<String, dynamic>; // Store raw Firestore data as a map
       }).toList();
 
       // Now pass the fetched list (raw Firestore data) to the observable list AllusersList
       // AllusersList.assignAll(fetchedUsersData);
 
       print("User list fetched successfully: $fetchedUsersData");
-
     } catch (e) {
       print("Error fetching users: $e");
       MySnackBar.showError(message: 'Error fetching users: $e');
@@ -216,9 +225,6 @@ class HomeController extends GetxController {
       isLoading.value = false;
     }
   }
-
-
-
 
   bool skip = true;
 
@@ -450,6 +456,7 @@ class HomeController extends GetxController {
       isLoading.value = false;
     }
   }
+
   void clearData() {
     smoking.value = '';
     alcohol.value = '';
@@ -458,6 +465,7 @@ class HomeController extends GetxController {
     height.clear();
     smoking.refresh();
   }
+
   void updateRange(double min, double max) {
     minAgeRange.value = min;
     maxAgeRange.value = max;
@@ -473,6 +481,7 @@ class HomeController extends GetxController {
   RxDouble currentPage = 0.0.obs;
   List<SwipeItem> swipeItems = [];
   var swipeValue = ''.obs;
+
   void goToFirstPage({String? from, String? userId}) {
     pageController.jumpToPage(0);
     if (from != null && userId != null) {
@@ -487,16 +496,17 @@ class HomeController extends GetxController {
       });
     }
   }
+
   void goToSecondPage() {
     pageController.jumpToPage(1);
   }
+
   List pageSections = [
     SwipeCardWidget(),
     UserDetailScreenView(
       from: 'fromHome',
     )
   ];
-
 
   void iniliatizePage(UserModel userDetail) {
     pageSections = [
@@ -513,7 +523,9 @@ class HomeController extends GetxController {
     pageController?.dispose();
     super.onClose();
   }
+
   late MatchEngine matchEngine;
+
   void initializeSwipeItems() {
     if (usersList.isEmpty) {
       // showNoMoreUsersMessage();
@@ -640,7 +652,6 @@ class HomeController extends GetxController {
 
     matchEngine = MatchEngine(swipeItems: swipeItems);
   }
-
 
   void showSuperLikeLimitSheet() {
     showModalBottomSheet(

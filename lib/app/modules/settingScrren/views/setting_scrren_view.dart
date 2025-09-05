@@ -3,10 +3,8 @@ import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import '../../../routes/app_pages.dart';
 import '../controllers/setting_scrren_controller.dart';
 
@@ -51,19 +49,20 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                 color: Colors.grey.shade300,
               ),
 
-              // Obx(
-              //   () {
-              //     if (Get.find<ProfileController>().isUserPlatinum.value) {
-              //       return const SizedBox();
-              //     } else {
-              //       return InkWell(
-              //           onTap: () {
-              //             Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
-              //           },
-              //           child: _buildUpgradeSection(context, height, width));
-              //     }
-              //   },
-              // ),
+
+              Obx(
+                () {
+                  if (Get.find<ProfileController>().isUserPlatinum.value) {
+                    return const SizedBox();
+                  } else {
+                    return InkWell(
+                        onTap: () {
+                          Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+                        },
+                        child: _buildUpgradeSection(context, height, width));
+                  }
+                },
+              ),
               _buildSettingsOption(context, height, width,
                   icon: Icons.location_on_outlined,
                   title: 'Discovery Preferences', onTap: () {
@@ -84,10 +83,10 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   title: 'Notification', onTap: () {
                 Get.toNamed(Routes.NOTIFICATION_SCREEN);
               }),
-              // _buildSettingsOption(context, height, width,
-              //     icon: Icons.star_border, title: 'Subscription', onTap: () {
-              //   Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
-              // }),
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.star_border, title: 'Subscription', onTap: () {
+                Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+              }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.color_lens_outlined,
                   title: 'App Appearance', onTap: () {

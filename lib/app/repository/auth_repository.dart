@@ -82,7 +82,9 @@ class FirebaseAuthService {
 
       } else {
         print('%%%%%%%%%%%%%%%%');
-        MySnackBar.showError(message: 'Email is already verified');
+        if(resend) {
+          MySnackBar.showError(message: 'Email is already verified');
+        }
         return;
       }
       bool isVerified = false;
@@ -415,6 +417,20 @@ class FirebaseAuthService {
   }
 
 
+/* <<<<<<<<<<<<<<  ✨ Windsurf Command ⭐ >>>>>>>>>>>>>>>> */
+  /// Save user data to Firestore.
+  ///
+  /// This function is called when a user is created with Apple sign-in.
+  /// It creates a default user and saves their data to Firestore.
+  /// It also creates a default match preference and saves it to Firestore.
+  ///
+  /// Parameters:
+  ///   user (User): the newly created user
+  ///
+  /// Returns:
+  ///   Future<void>: a future that resolves when the data has been saved
+  ///
+/* <<<<<<<<<<  df81642f-690d-414e-a99b-9c312a57ad42  >>>>>>>>>>> */
   Future<void> saveUserToFirestore(User user) async {
     await getDeviceToken();
     try {
@@ -475,11 +491,11 @@ class FirebaseAuthService {
         profileVisitCount: 0,
         subscriptionStartDate: '',
         subscriptionEndDate: '',
-        subscriptionPlan: SubscriptionPlan.Platinum,
-        totalSuperLikesPerDay: 1000,
-        totalLikesPerDay: 1000,
-        remainingSuperLikes: 1000,
-        remainingLikes: 1000,
+        subscriptionPlan: SubscriptionPlan.Basic,
+        totalSuperLikesPerDay: 2,
+        totalLikesPerDay: 5,
+        remainingSuperLikes: 2,
+        remainingLikes: 5,
           ndisNumber: ""
       );
       await FirebaseFirestore.instance

@@ -288,11 +288,11 @@ class AppPages {
       page: () => const NewconnectionScreenView(),
       binding: NewconnectionScreenBinding(),
     ),
-    // GetPage(
-    //   name: _Paths.SUBSCRIPTION_SCREEN,
-    //   page: () =>  SubscriptionScreenView(),
-    //   binding: SubscriptionScreenBinding(),
-    // ),
+    GetPage(
+      name: _Paths.SUBSCRIPTION_SCREEN,
+      page: () =>  SubscriptionScreenView(),
+      binding: SubscriptionScreenBinding(),
+    ),
     // GetPage(
     //   name: _Paths.VEDIO_CALL_SCREEN,
     //   page: () => const CallAcceptDeclinePage(),

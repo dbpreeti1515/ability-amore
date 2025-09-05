@@ -34,57 +34,54 @@ class ProfileScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         leadingWidth: width * 0.3,
-        // leading: Obx(
-        //   () {
-        //     if (controller.isUserPlatinum.value) {
-        //       return SizedBox();
-        //     }
-        //     else {
-        //       return InkWell(
-        //         onTap: () {
-        //           // Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
-        //         },
-        //         child: Container(
-        //           margin: EdgeInsets.only(
-        //             top: height * 0.015,
-        //             bottom: height * 0.015,
-        //             left: width * 0.06,
-        //           ),
-        //           decoration: BoxDecoration(
-        //               color: AppColor.yellow,
-        //               borderRadius: BorderRadius.circular(width * 0.55)),
-        //           child: Center(
-        //             child: Row(
-        //               crossAxisAlignment: CrossAxisAlignment.center,
-        //               mainAxisAlignment: MainAxisAlignment.center,
-        //               children: [
-        //                 CustomImageView(
-        //                   imagePath: AppSvg.star,
-        //                   color: Colors.black,
-        //                   height: height * 0.03,
-        //                   width: width * 0.03,
-        //                 ),
-        //                 SizedBox(
-        //                   width: width * 0.015,
-        //                 ),
-        //                 MySubHeadingText(
-        //                   text: 'Upgrade',
-        //                   color: Colors.black,
-        //                   fontSize: width * 0.03,
-        //                 )
-        //                 // Text(
-        //                 //   'Upgrade',
-        //                 //   style: theme.textTheme.labelMedium!
-        //                 //       .copyWith(fontWeight: FontWeight.bold),
-        //                 // )
-        //               ],
-        //             ),
-        //           ),
-        //         ),
-        //       );
-        //     }
-        //   },
-        // ),
+
+        leading: Obx(
+          () {
+            if (controller.isUserPlatinum.value) {
+              return SizedBox();
+            }
+            else {
+              return InkWell(
+                onTap: () {
+                  Get.toNamed(Routes.SUBSCRIPTION_SCREEN);
+                },
+                child: Container(
+                  margin: EdgeInsets.only(
+                    top: height * 0.015,
+                    bottom: height * 0.015,
+                    left: width * 0.06,
+                  ),
+                  decoration: BoxDecoration(
+                      color: AppColor.yellow,
+                      borderRadius: BorderRadius.circular(width * 0.55)),
+                  child: Center(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomImageView(
+                          imagePath: AppSvg.star,
+                          color: Colors.black,
+                          height: height * 0.03,
+                          width: width * 0.03,
+                        ),
+                        SizedBox(
+                          width: width * 0.015,
+                        ),
+                        MySubHeadingText(
+                          text: 'Upgrade',
+                          color: Colors.black,
+                          fontSize: width * 0.03,
+                        )
+
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+          },
+        ),
         centerTitle: true,
         titleTextStyle: GoogleFonts.libreBaskerville(
           color: AppColor.appColorPink,
