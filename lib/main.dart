@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
@@ -11,6 +12,7 @@ import 'app/data/services/pushNotification.dart' show NotificationService;
 import 'app/data/services/userPrefrences.dart';
 import 'app/modules/signUpScreen/controllers/sign_up_screen_controller.dart';
 import 'app/routes/app_pages.dart';
+import 'app/utils/constants/stripe_keys.dart';
 import 'firebase_options.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -38,7 +40,8 @@ Future<void> loadTextScaleFactor() async {
 }
   void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  Stripe.publishableKey = stripePublishableKey; // Replace with your actual key
+  await Stripe.instance.applySettings();
   print("Step 1: Initializing Firebase...");
   try {
     await Firebase.initializeApp(

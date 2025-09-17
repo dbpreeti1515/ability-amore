@@ -50,6 +50,7 @@ abstract class Routes {
 
   static const temp_Bottom = _Paths.temp_Bottom;
   static const temp_Home = _Paths.temp_Home;
+  static const VIDEO_PLAYER = _Paths.VIDEO_PLAYER;
 }
 
 abstract class _Paths {
@@ -95,8 +96,8 @@ abstract class _Paths {
   static const EAMIL_VERIFACTION_SCREEN = '/eamil-verifaction-screen';
   static const NDIS_SCREEN = '/NDIS-Screen';
 
-
   //===== Temp ==========
   static const temp_Bottom = '/temp-bottom';
   static const temp_Home = '/temp-home';
+  static const VIDEO_PLAYER = '/video-player';
 }

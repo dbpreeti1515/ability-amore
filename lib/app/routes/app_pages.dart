@@ -1,4 +1,3 @@
-import 'package:ability_amore/app/modules/signUpScreen/views/screen/NDIS_number_screen.dart';
 import 'package:get/get.dart';
 
 import '../modules/AppAppearanceScreen/bindings/app_appearance_screen_binding.dart';
@@ -74,6 +73,7 @@ import '../modules/profile/views/profile_screen.dart';
 import '../modules/settingScrren/bindings/setting_scrren_binding.dart';
 import '../modules/settingScrren/views/setting_scrren_view.dart';
 import '../modules/signUpScreen/bindings/sign_up_screen_binding.dart';
+import '../modules/signUpScreen/views/screen/NDIS_number_screen.dart';
 import '../modules/signUpScreen/views/screen/sign_up_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
@@ -81,6 +81,8 @@ import '../modules/test/bindings/test_binding.dart';
 import '../modules/test/views/test_view.dart';
 import '../modules/userDetailScreen/bindings/user_detail_screen_binding.dart';
 import '../modules/userDetailScreen/views/user_detail_screen_view.dart';
+import '../modules/video_player/bindings/video_player_binding.dart';
+import '../modules/video_player/views/video_player_view.dart';
 import '../modules/welcomeScreen/bindings/welcome_screen_binding.dart';
 import '../modules/welcomeScreen/views/welcome_screen_view.dart';
 
@@ -117,7 +119,6 @@ class AppPages {
       page: () => HomePage(),
       binding: HomeBinding(),
       transition: CustomTransitions.defaultTransition(),
-
     ),
     GetPage(
       name: _Paths.SPLASH_SCREEN,
@@ -290,7 +291,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.SUBSCRIPTION_SCREEN,
-      page: () =>  SubscriptionScreenView(),
+      page: () => SubscriptionScreenView(),
       binding: SubscriptionScreenBinding(),
     ),
     // GetPage(
@@ -298,7 +299,6 @@ class AppPages {
     //   page: () => const CallAcceptDeclinePage(),
     //   binding: VedioCallScreenBinding(),
     // ),
-
 
     GetPage(
       name: _Paths.TEST,
@@ -339,7 +339,11 @@ class AppPages {
       page: () => HomeTab(),
       binding: TempHomeBinding(),
       transition: CustomTransitions.defaultTransition(),
-
+    ),
+    GetPage(
+      name: _Paths.VIDEO_PLAYER,
+      page: () =>  VideoPlayerView(),
+      binding: VideoPlayerBinding(),
     ),
   ];
 }

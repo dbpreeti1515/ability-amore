@@ -92,6 +92,13 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   title: 'App Appearance', onTap: () {
                 Get.toNamed(Routes.APP_APPEARANCE_SCREEN);
               }),
+
+
+              _buildSettingsOption(context, height, width,
+                  icon: Icons.video_collection_outlined,
+                  title: 'Video Tutorial', onTap: () {
+                    Get.toNamed(Routes.VIDEO_PLAYER);
+                  }),
               // _buildSettingsOption(context, height, width,
               //     icon: Icons.sync_alt,
               //     title: 'Third Party Integrations',

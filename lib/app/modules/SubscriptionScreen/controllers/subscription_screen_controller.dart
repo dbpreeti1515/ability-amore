@@ -9,10 +9,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:square_in_app_payments/in_app_payments.dart';
-import 'package:square_in_app_payments/models.dart';
+// import 'package:square_in_app_payments/in_app_payments.dart';
+// import 'package:square_in_app_payments/models.dart';
 
 import '../../../commanModels/subscription_model.dart';
+import '../../../data/services/stripe_service.dart';
 
 class SubscriptionScreenController extends GetxController {
   Rx<UserModel?> userData = Rx<UserModel?>(null); // Observable UserModel
@@ -151,135 +152,176 @@ class SubscriptionScreenController extends GetxController {
     print("Profile boosted successfully.");
   }
 
-  Future<void> makeSquarePayment({
-    required double amount,
-    required String currency,
-    required BuildContext context,
-    required SubscriptionPlan plan,
-  }) async {
-    if (userData.value?.uid == null) {
-      MySnackBar.showError(message: "User not logged in..");
 
-      return;
-    }
+  RxBool isSubscriptionLoading = false.obs;
+  Future<void> handlePayment(BuildContext context, String amount,
+      String currency, String planId,      SubscriptionPlan plan,
+      ) async
+  {
+    isSubscriptionLoading.value = true;
+
     try {
-      await InAppPayments.setSquareApplicationId("sandbox-sq0idb-11OoeaXjEtl0LzGyw0mttw");
 
-      await InAppPayments.startCardEntryFlow(
-        onCardNonceRequestSuccess: (CardDetails details) async {
-          try {
-            _showSnackBar(context, 'Processing payment...');
-
-            bool success = await sendPaymentToBackend(
-              userId: userData.value!.uid,
-              nonce: details.nonce,
-              amount: amount,
-              currency: currency,
-              plan: plan,
-              context: context,
-            );
-
-print(success);
-print("✅ Payment nonce: $details");
-            if (success) {
-              await InAppPayments.completeCardEntry(onCardEntryComplete: () {
-                MySnackBar.showSuccess(message: "Payment processed successfully!");
-                // _showDialog(context, 'Payment Successful', 'Your payment was processed successfully!');
-              });
-            } else {
-              await InAppPayments.showCardNonceProcessingError('Payment failed on server.');
-              MySnackBar.showError(message: "Payment failed on server.");
-              // _showDialog(context, 'Payment Failed', 'There was an issue processing your payment.');
-            }
-          } catch (error) {
-            await InAppPayments.showCardNonceProcessingError('Payment processing error.');
-            MySnackBar.showError(message: "Payment processing error.");
-            // _showDialog(context, 'Error', 'An error occurred during payment processing.');
-            print("Payment processing error: $error");
-          }
-        },
-        onCardEntryCancel: () {
-          MySnackBar.showError(message: "Payment canceled.");
-          // _showSnackBar(context, 'Payment canceled.');
-        },
-        collectPostalCode: false,
+      final success = await StripePaymentService.instance.makePayment(
+        amount: amount,
+        currency: currency,
+        planId: planId,
+        context: context,
       );
-    } catch (e) {
-      MySnackBar.showError(message: "Error initializing payment: $e");
-      // _showSnackBar(context, 'Error initializing payment: $e');
-    }
-  }
+      if (success) {
+
+        MySnackBar.showSuccess(
+            title: "Success",
+            message: "Payment successful",
+        );
+        updateUserSubscription(plan: plan);
+        await Future.delayed(Duration(seconds: 1));
+        // getSubscription();
 
 
-  Future<bool> sendPaymentToBackend({
-    required String userId,
-    required String nonce,
-    required double amount,
-    required String currency,
-    required SubscriptionPlan plan,
-    required BuildContext context,
-  }) async {
-    try {
-      print("✅ Payment nonce: $nonce");
-      final now = DateTime.now();
-      final paymentId = 'payment_${now.millisecondsSinceEpoch}';
-
-      final firestore = FirebaseFirestore.instance;
-print("!!!!!!!!!!!!!!!!!");
-      DocumentReference paymentDocRef = await firestore.collection('payments').add({
-        'userId': userId,
-        'paymentId': paymentId,
-        'nonce': nonce,
-        'amount': amount,
-        'currency': currency,
-        'plan': plan.name,
-        'status': 'pending',
-        'createdAt': now.toIso8601String(),
-      });
-
-      final response = await startPayment(context, nonce, amount, currency, paymentId);
-
-      if (response.statusCode == 200) {
-        await firestore
-            .collection('payments')
-            .doc(paymentDocRef.id) // Optionally update with returned doc id
-            .update({'status': 'success'});
-        await updateUserSubscription(plan: plan);
-        return true;
-      } else {
-        await firestore
-            .collection('payments')
-            .doc(paymentDocRef.id) // update with correct id
-            .update({'status': 'failed'});
-
-        _showDialog(context, 'Payment Failed', 'Failed to process the payment. Please try again.\n${response.body}');
-        return false;
       }
-    } catch (e, st) {
-      print('❌ Error processing payment in backend: $e\n$st');
-      _showDialog(context, 'Payment Error', 'An error occurred while processing payment.');
-      return false;
+    } catch (e) {
+      MySnackBar.showToast(message: 'Payment failed.');
+    } finally {
+      isSubscriptionLoading.value = false;
     }
   }
 
-  Future<http.Response> startPayment(
-      BuildContext context, String nonce, double amount, String currency, String idempotencyKey) {
-    const accessToken = "EAAAl1N8poNx7QLuj6uYD9-8o-LtV3DjYl8doc1HaVY72fHQGVwPtyqiMZNijiCj";
 
-    return http.post(
-      Uri.parse('https://connect.squareupsandbox.com/v2/payments'), // Sandbox endpoint
-      headers: {
-        'Authorization': 'Bearer $accessToken',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({
-        'idempotency_key': idempotencyKey,
-        'amount_money': {'amount': amount.toInt(), 'currency': currency},
-        'source_id': nonce,
-      }),
-    );
 
-  }
+
+//   Future<void> makeSquarePayment({
+//     required double amount,
+//     required String currency,
+//     required BuildContext context,
+//     required SubscriptionPlan plan,
+//   }) async
+//   {
+//     if (userData.value?.uid == null) {
+//       MySnackBar.showError(message: "User not logged in..");
+//
+//       return;
+//     }
+//     try {
+//       await InAppPayments.setSquareApplicationId("sandbox-sq0idb-11OoeaXjEtl0LzGyw0mttw");
+//
+//       await InAppPayments.startCardEntryFlow(
+//         onCardNonceRequestSuccess: (CardDetails details) async {
+//           try {
+//             _showSnackBar(context, 'Processing payment...');
+//
+//             bool success = await sendPaymentToBackend(
+//               userId: userData.value!.uid,
+//               nonce: details.nonce,
+//               amount: amount,
+//               currency: currency,
+//               plan: plan,
+//               context: context,
+//             );
+//
+// print(success);
+// print("✅ Payment nonce: $details");
+//             if (success) {
+//               await InAppPayments.completeCardEntry(onCardEntryComplete: () {
+//                 MySnackBar.showSuccess(message: "Payment processed successfully!");
+//                 // _showDialog(context, 'Payment Successful', 'Your payment was processed successfully!');
+//               });
+//             } else {
+//               await InAppPayments.showCardNonceProcessingError('Payment failed on server.');
+//               MySnackBar.showError(message: "Payment failed on server.");
+//               // _showDialog(context, 'Payment Failed', 'There was an issue processing your payment.');
+//             }
+//           } catch (error) {
+//             await InAppPayments.showCardNonceProcessingError('Payment processing error.');
+//             MySnackBar.showError(message: "Payment processing error.");
+//             // _showDialog(context, 'Error', 'An error occurred during payment processing.');
+//             print("Payment processing error: $error");
+//           }
+//         },
+//         onCardEntryCancel: () {
+//           MySnackBar.showError(message: "Payment canceled.");
+//           // _showSnackBar(context, 'Payment canceled.');
+//         },
+//         collectPostalCode: false,
+//       );
+//     } catch (e) {
+//       MySnackBar.showError(message: "Error initializing payment: $e");
+//       // _showSnackBar(context, 'Error initializing payment: $e');
+//     }
+//   }
+
+
+//   Future<bool> sendPaymentToBackend({
+//     required String userId,
+//     required String nonce,
+//     required double amount,
+//     required String currency,
+//     required SubscriptionPlan plan,
+//     required BuildContext context,
+//   }) async
+//   {
+//     try {
+//       print("✅ Payment nonce: $nonce");
+//       final now = DateTime.now();
+//       final paymentId = 'payment_${now.millisecondsSinceEpoch}';
+//
+//       final firestore = FirebaseFirestore.instance;
+// print("!!!!!!!!!!!!!!!!!");
+//       DocumentReference paymentDocRef = await firestore.collection('payments').add({
+//         'userId': userId,
+//         'paymentId': paymentId,
+//         'nonce': nonce,
+//         'amount': amount,
+//         'currency': currency,
+//         'plan': plan.name,
+//         'status': 'pending',
+//         'createdAt': now.toIso8601String(),
+//       });
+//
+//       // final response = await startPayment(context, nonce, amount, currency, paymentId);
+//
+//       if (response.statusCode == 200) {
+//         await firestore
+//             .collection('payments')
+//             .doc(paymentDocRef.id) // Optionally update with returned doc id
+//             .update({'status': 'success'});
+//         await updateUserSubscription(plan: plan);
+//         return true;
+//       } else {
+//         await firestore
+//             .collection('payments')
+//             .doc(paymentDocRef.id) // update with correct id
+//             .update({'status': 'failed'});
+//
+//         _showDialog(context, 'Payment Failed', 'Failed to process the payment. Please try again.\n${response.body}');
+//         return false;
+//       }
+//     } catch (e, st) {
+//       print('❌ Error processing payment in backend: $e\n$st');
+//       _showDialog(context, 'Payment Error', 'An error occurred while processing payment.');
+//       return false;
+//     }
+//   }
+
+  // Future<http.Response> startPayment(
+  //     BuildContext context, String nonce, double amount, String currency, String idempotencyKey)
+  // {
+  //   const accessToken = "EAAAl1N8poNx7QLuj6uYD9-8o-LtV3DjYl8doc1HaVY72fHQGVwPtyqiMZNijiCj";
+  //
+  //   return http.post(
+  //     Uri.parse('https://connect.squareupsandbox.com/v2/payments'), // Sandbox endpoint
+  //     headers: {
+  //       'Authorization': 'Bearer $accessToken',
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: json.encode({
+  //       'idempotency_key': idempotencyKey,
+  //       'amount_money': {'amount': amount.toInt(), 'currency': currency},
+  //       'source_id': nonce,
+  //     }),
+  //   );
+  //
+  // }
 
   void _showSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(

@@ -1,4 +1,4 @@
-# Set the minimum deployment target to 13.0
+# Uncomment this line to define a global platform for your project
 platform :ios, '14.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
@@ -29,7 +29,21 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
-  use_modular_headers!
+#   pod 'SquareInAppPaymentsSDK', '~> 1.6.3' # or the version you need
+
+  # Add the post-install hook here to modify architectures
+  post_install do |installer|
+    installer.pods_project.targets.each do |target|
+      # Exclude arm64 for simulators to fix architecture mismatch issue
+      if target.name == 'SquareInAppPaymentsSDK'
+        target.build_configurations.each do |config|
+          config.build_settings['EXCLUDED_ARCHITECTURES'] = 'arm64'
+        end
+      end
+
+      flutter_additional_ios_build_settings(target)
+    end
+  end
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 
@@ -37,54 +51,9 @@ target 'Runner' do
     inherit! :search_paths
   end
 end
-post_install do |installer|
-  installer.pods_project.targets.each do |target|
-    flutter_additional_ios_build_settings(target)
-
-    # Force the deployment target for square_in_app_payments to 14.0
-    if target.name == 'square_in_app_payments'
-      target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
-      end
-    end
-
-    # Other build settings for other pods can go here
-    target.build_configurations.each do |config|
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-        '$(inherited)',
-        'PERMISSION_CAMERA=1',
-        'PERMISSION_MICROPHONE=1',
-      ]
-    end
-  end
-end
-
-# # Force deployment target for square_in_app_payments
-# post_install do |installer|
-#   installer.pods_project.targets.each do |target|
-#     flutter_additional_ios_build_settings(target)
-#
-#     # Force the deployment target for square_in_app_payments to 13.0
-# #     if target.name == 'square_in_app_payments'
-#       target.build_configurations.each do |config|
-#         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
-#       end
-# #     end
-#
-#     # Other build settings for other pods can go here
-#     target.build_configurations.each do |config|
-#       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-#         '$(inherited)',
-#         'PERMISSION_CAMERA=1',
-#         'PERMISSION_MICROPHONE=1',
-#       ]
-#     end
-#   end
-# end
-
 
 # # Uncomment this line to define a global platform for your project
-# platform :ios, '13.0'
+# platform :ios, '14.0'
 #
 # # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 # ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -114,47 +83,19 @@ end
 #
 # target 'Runner' do
 #   use_frameworks!
-#   use_modular_headers!
+#   pod 'SquareInAppPaymentsSDK', '~> 1.6.3' # or the version you need
 #
 #   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 #   target 'RunnerTests' do
 #     inherit! :search_paths
 #   end
 # end
+#
 # post_install do |installer|
 #   installer.pods_project.targets.each do |target|
+#
+#
+#
 #     flutter_additional_ios_build_settings(target)
-#
-#     # Ensure the deployment target for square_in_app_payments is at least iOS 13
-#     if target.name == 'square_in_app_payments'
-#       target.build_configurations.each do |config|
-#         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
-#       end
-#     end
-#
-#     # Start of the permission_handler configuration
-#     target.build_configurations.each do |config|
-#       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-#         '$(inherited)',
-#         'PERMISSION_CAMERA=1',
-#         'PERMISSION_MICROPHONE=1',
-#       ]
-#     end
-#     # End of the permission_handler configuration
 #   end
 # end
-# #
-# # post_install do |installer|
-# #   installer.pods_project.targets.each do |target|
-# #     flutter_additional_ios_build_settings(target)
-# #     # Start of the permission_handler configuration
-# #     target.build_configurations.each do |config|
-# #       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-# #         '$(inherited)',
-# #         'PERMISSION_CAMERA=1',
-# #         'PERMISSION_MICROPHONE=1',
-# #       ]
-# #     end
-# #     # End of the permission_handler configuration`
-# #   end
-# # end
