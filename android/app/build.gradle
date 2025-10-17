@@ -8,7 +8,7 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 // Load keystore properties
-def keystorePropertiesFile = rootProject.file("android/app/keystore.properties")
+def keystorePropertiesFile = rootProject.file("key.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
@@ -45,7 +45,7 @@ android {
         release {
             keyAlias = keystoreProperties['keyAlias']
             keyPassword = keystoreProperties['keyPassword']
-            storeFile = keystoreProperties['storeFile']
+            storeFile = file(keystoreProperties['storeFile'])
             storePassword = keystoreProperties['storePassword']
         }
     }
@@ -53,10 +53,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
-
+            signingConfig = signingConfigs.release
             minifyEnabled false  // Disable minification
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
