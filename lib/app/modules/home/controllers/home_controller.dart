@@ -112,7 +112,6 @@ class HomeController extends GetxController {
       totalLikesPerDay.value = userData.value?.totalLikesPerDay ?? 0;
       totalSuperLikesPerDay.value = userData.value?.totalSuperLikesPerDay ?? 0;
       remainingSuperLikes.value = userData.value?.remainingSuperLikes ?? 0;
-print('^^^^^^^^^^^^^^^^^^^^^^^^%%%^^%^%^%^^%^^%^^%%^^%^^%^%^');
       print(userData.value?.subscriptionPlan);
       print(remainingLikes.value);
       print(totalLikesPerDay.value);
@@ -121,8 +120,10 @@ print('^^^^^^^^^^^^^^^^^^^^^^^^%%%^^%^%^%^^%^^%^^%%^^%^^%^%^');
 
       isReachedMaxLimitOfLike.value = (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum)
               ? remainingLikes <= 0
-              : true;
+              : false;
+      print('^^^^^^^^^^^^^^^^^^^^^^^^%%%^^%^%^%^^%^^%^^%%^^%^^%^%^');
 
+      print(isReachedMaxLimitOfLike.value);
       // if (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum) {
       //   if (remainingLikes <= 0) {
       //     isReachedMaxLimitOfLike.value = true;

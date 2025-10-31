@@ -16,6 +16,8 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
+import '../data/services/firebase_error_handler.dart';
+
 
 class FirebaseAuthService {
   RxBool? AppStatus;
@@ -64,6 +66,31 @@ class FirebaseAuthService {
   }
 
 
+  Future<void> checkIfEmailVerified() async {
+    try {
+      User? user = FirebaseAuth.instance.currentUser;
+      await user?.reload();
+      user = FirebaseAuth.instance.currentUser;
+
+      if (user?.emailVerified ?? false) {
+        MySnackBar.showSuccess(message: "Email verified successfully!");
+
+        // Continue your registration / next operation logic here
+
+      } else {
+        MySnackBar.showError(
+          message: "Email not verified yet. Please check your inbox.",
+        );
+      }
+    } catch (e) {
+      MySnackBar.showError(message: e.toString());
+    } finally {
+    }
+  }
+
+
+  static bool isVerified = false;
+
   Future<void> sendEmailVerificationAndCheck({bool resend = false}) async {
     try {
       User? user = FirebaseAuth.instance.currentUser;
@@ -80,22 +107,22 @@ class FirebaseAuthService {
           Get.toNamed(Routes.EAMIL_VERIFACTION_SCREEN, arguments: user.email);
         }
 
-      } else {
+      }
+      else {
         print('%%%%%%%%%%%%%%%%');
         if(resend) {
           MySnackBar.showError(message: 'Email is already verified');
         }
         return;
       }
-      bool isVerified = false;
+      // bool isVerified = false;
       while (!isVerified) {
         print("}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}");
         print('Checking email verification status...');
-        await Future.delayed(
-            const Duration(seconds: 3)); // Wait before checking again
-        await user?.reload(); // Reload user data
-        user = FirebaseAuth.instance.currentUser; // Reload user object
-        isVerified = user?.emailVerified ?? false;
+        await Future.delayed(const Duration(seconds: 3)); // Wait before checking again
+        // await user?.reload(); // Reload user data
+        // user = FirebaseAuth.instance.currentUser; // Reload user object
+        // isVerified = user?.emailVerified ?? false;
       }
       int retries = 0;
       const maxRetries = 20; // Adjust as needed
@@ -103,19 +130,27 @@ class FirebaseAuthService {
       while (!isVerified && retries < maxRetries) {
         await Future.delayed(const Duration(seconds: 3));
         retries++;
-        await user?.reload();
-        user = FirebaseAuth.instance.currentUser;
-        isVerified = user?.emailVerified ?? false;
+        // await user?.reload();
+        // user = FirebaseAuth.instance.currentUser;
+        // isVerified = user?.emailVerified ?? false;
       }
 
       if (!isVerified) {
         throw TimeoutException('Email verification timed out.');
       }
+    }on FirebaseAuthException catch (e) {
+      FirebaseErrorHandler.handleFirebaseAuthError(e);
     } catch (e) {
-
-      MySnackBar.showToast(message: e.toString());
-      throw e;
+      FirebaseErrorHandler.handleGeneralError(e);
     }
+
+//     catch (e) {
+// print(e);
+// print("@@@@");
+//       MySnackBar.showToast(message: e.toString());
+//
+//       throw e;
+//     }
   }
 
   Future<void> verifyPhoneNumber({String? phoneNumber}) async {
@@ -143,10 +178,16 @@ class FirebaseAuthService {
         },
       );
     } on FirebaseAuthException catch (e) {
-      throw e;
+      FirebaseErrorHandler.handleFirebaseAuthError(e);
     } catch (e) {
-      throw e;
+      FirebaseErrorHandler.handleGeneralError(e);
     }
+
+    // catch (e) {
+    //
+    //   print(e);
+    //   throw e;
+    // }
   }
 
   Future<void> verifyOTP(String otp, var verificationId) async {

@@ -2,7 +2,7 @@ name: ability_amore
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -56,7 +56,7 @@ dependencies:
   geolocator: ^10.1.0
   geocoding: ^3.0.0
   google_sign_in: ^6.2.1
-  shimmer: ^3.0.0  # Make sure to get the latest version
+  shimmer: ^3.0.0 # Make sure to get the latest version
   flutter_tts: ^4.0.2
   file_picker: ^10.1.2
   url_launcher: ^6.3.1
@@ -64,8 +64,8 @@ dependencies:
   path_provider: ^2.1.4
   flutter_sound: 9.28.0
   pull_to_refresh:
-  permission_handler: ^11.0.1
-  just_audio: ^0.9.40
+  permission_handler: ^12.0.1
+  just_audio: ^0.10.5
   particles_flutter: ^1.0.1
   http:
   app_settings: ^6.1.1
@@ -75,13 +75,13 @@ dependencies:
   flutter_email_sender: ^6.0.3
   proximity_sensor: ^1.2.1
   wakelock_plus: ^1.2.8
-  rxdart: ^0.27.0  # Make sure you use the latest version available
+  rxdart: ^0.27.0 # Make sure you use the latest version available
   speech_to_text: ^7.2.0
   video_player: ^2.10.0
   dotted_border: ^2.0.0
   screen_brightness: ^2.1.1
   rename: ^3.1.0
-  zego_uikit_prebuilt_call: ^4.17.10
+  zego_uikit_prebuilt_call: ^4.19.2
   zego_uikit_signaling_plugin: ^2.8.15
   flutter_html:
   sign_in_with_apple: ^7.0.1
@@ -97,11 +97,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-
 flutter_icons:
   android: true
-#  ios: true
-#  remove_alpha_ios: true
+  #  ios: true
+  #  remove_alpha_ios: true
 
   image_path: "assets/icon/icon.png"
 
@@ -117,7 +116,6 @@ flutter_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -201,4 +199,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-

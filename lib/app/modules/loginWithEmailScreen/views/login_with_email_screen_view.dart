@@ -167,7 +167,7 @@ LoginWithEmailScreenController controller = Get.put(LoginWithEmailScreenControll
 
                           style: SignInWithAppleButtonStyle.black,
                         ),
-                        SizedBox(height: height * 0.15),
+                        SizedBox(height: height * 0.12),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -189,7 +189,8 @@ LoginWithEmailScreenController controller = Get.put(LoginWithEmailScreenControll
                               ),
                             ),
                           ],
-                        )
+                        ),
+
                       ],
                     ),
                   ),
