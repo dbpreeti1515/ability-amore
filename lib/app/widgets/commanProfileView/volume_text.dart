@@ -39,9 +39,12 @@ class VolumeText extends StatelessWidget {
         ),
         IconButton(onPressed: (){
           if(isPlaying.value) {
+            print("speaking--==--");
             ttsController.speak('$text$holeText');
             isPlaying.value= false;
+            print("not speaking--==--");
           }else {
+            print("else part--==--");
             ttsController.stop();
             isPlaying.value= true;
           }

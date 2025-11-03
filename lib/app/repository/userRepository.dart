@@ -667,7 +667,8 @@ class UserRepository {
           print("!!!!!!!!!!!!!!!!!!!!!");
 
           // Apply additional filtering based on preferences
-          if (_matchesUserPreferences(user, userPreferences, currentUser!,
+          if(currentUser !=null)
+          if (_matchesUserPreferences(user, userPreferences, currentUser,
               currentUserPosition, userCoordinates)) {
             userList.add(user);
           }

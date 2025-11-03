@@ -58,9 +58,6 @@ class ProfilePrivacyScreenView extends GetView<ProfilePrivacyScreenController> {
             trailing: controller.userData.value!.profileVerification
                 ? Icon(Icons.verified, color: Colors.pink, size: width * 0.06)
                 : null,
-            onTap: () {
-              // Handle the tap for profile verification
-            },
           ),
 
 

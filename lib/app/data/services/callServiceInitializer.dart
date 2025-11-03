@@ -32,11 +32,11 @@ class CallServiceInitializer {
     try {
       ZegoUIKitPrebuiltCallInvitationService().init(
         // appID: 117450759,
-        appID: 716280145,
+        appID: 1112214254,
         // appSign:
         // "57260cdf8b8a22f5fc4cc22b719ae43f32f490025f1ba79cb5e6f4f0fe44222e",
         appSign:
-        "37a20077fe9e319a95b21821cb1bec3e41e4b84c400eb48cde0d3da9f47b277e",
+        "51915917fc94f10c6c70447224559b2b026b560cc13153a0dbefb40b0a5348d9",
         userID: userID,
         userName: userName,
         plugins: [ZegoUIKitSignalingPlugin()],

@@ -3,6 +3,12 @@
 //
 
 
+//--------------   test keys  ---------
 
-const stripePublishableKey = "pk_test_51S7ZoBRXsqWUryrLL6J6o50zzxEi5m0uv6jwbPzneXTFPYKkGuCV6YC50WmS3YcGTYN5ZpOyvJO5GTfGjeDco5Nm00esjfwikb";
-const stripeSecretKey = "sk_test_51S7ZoBRXsqWUryrL9f47UHwVAyGhWI7bJdjxg4nXTUx5vUClUdmXCmfXwiu75uycQ36opdTh0lub68Fz4YXk4IcH00eaxnWPSG";
+// const stripePublishableKey = "pk_test_51S7ZoBRXsqWUryrLL6J6o50zzxEi5m0uv6jwbPzneXTFPYKkGuCV6YC50WmS3YcGTYN5ZpOyvJO5GTfGjeDco5Nm00esjfwikb";
+// const stripeSecretKey = "sk_test_51S7ZoBRXsqWUryrL9f47UHwVAyGhWI7bJdjxg4nXTUx5vUClUdmXCmfXwiu75uycQ36opdTh0lub68Fz4YXk4IcH00eaxnWPSG";
+
+// -------------   live keys ------------
+
+const stripePublishableKey = "pk_live_51S7ZoBRXsqWUryrL9xBwnUAW9OESR9OUslglYHJ6CzPXjix30Kj04nP930AmhNKXrGEXxcRyPZuNaU0mdC710N0700A8d4iOFU";
+const stripeSecretKey = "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";

@@ -15,11 +15,14 @@ import 'package:get/get.dart';
 import 'package:ability_amore/app/repository/chatRepo.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ability_amore/app/commanModels/chatRoomModel.dart' as chatModel;
 import 'package:http/http.dart' as http;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+
+import '../../../data/services/callServiceInitializer.dart';
 
 
 class ChateDetailScreenController extends GetxController {
@@ -33,6 +36,8 @@ class ChateDetailScreenController extends GetxController {
   UserModel? currentUser;
   final textController = TextEditingController().obs;
   RxString messageText = ''.obs;
+  final _noScreenshot = NoScreenshot.instance;
+
 
   // UserModel? oppositeUser;
   RxString audioDuration = '00:00'.obs;
@@ -83,12 +88,20 @@ class ChateDetailScreenController extends GetxController {
     }
   }
 
+
+  //block screenshot
+  Future<void> disableScreenshot() async {
+    bool result = await _noScreenshot.screenshotOff();
+    print('Screenshot Off: $result');
+  }
+
   @override
   void onInit() async {
+
     initializeData.value = true;
     super.onInit();
     giftsList.value = await UserRepository().fetchGiftsFromFirestore();
-
+    disableScreenshot();
     print(giftsList);
     print("#####################");
     var arguments = Get.arguments;
@@ -121,7 +134,18 @@ class ChateDetailScreenController extends GetxController {
     // _listenForIncomingCalls();
     initializeData.value = false;
     initializeData.refresh();
+    print("abhijeet");
+    if(currentUser!=null){
+      print("abhijeet11111");
+    await CallServiceInitializer.initialize(
+        currentUser?.uid ?? "0"  , currentUser?.name ?? 'Guest',
+        forceReinitialize: true);
+    }
   }
+
+
+
+
 
   void bindCurrentUser() {
     ever(userController.currentUser, (user) {

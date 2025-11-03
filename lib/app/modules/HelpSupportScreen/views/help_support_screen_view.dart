@@ -160,20 +160,20 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
                     color: Colors.grey,
                     thickness: 0.1,
                   ),
-                  ListTile(
-                    leading: Icon(Icons.star_rate, size: width * 0.05),
-                    title: Text(
-                      'Rate us',
-                      style: TextStyle(
-                        fontSize: width * 0.04,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Icon(Icons.arrow_forward_ios, size: width * 0.04),
-                    onTap: () {
-                      // Handle the tap for Rate us
-                    },
-                  ),
+                  // ListTile(
+                  //   leading: Icon(Icons.star_rate, size: width * 0.05),
+                  //   title: Text(
+                  //     'Rate us',
+                  //     style: TextStyle(
+                  //       fontSize: width * 0.04,
+                  //       fontWeight: FontWeight.w500,
+                  //     ),
+                  //   ),
+                  //   trailing: Icon(Icons.arrow_forward_ios, size: width * 0.04),
+                  //   onTap: () {
+                  //     // Handle the tap for Rate us
+                  //   },
+                  // ),
                 ],
               ),
             ),
@@ -270,7 +270,7 @@ class HelpSupportScreenView extends GetView<HelpSupportScreenController> {
   }
 
   void _sendEmail() async {
-    const String email = 'dbtrilok@gmail.com';
+    const String email = 'info@abilityamore.com.au';
     final String subject = Uri.encodeComponent('Help & Support Request');
     final String body = Uri.encodeComponent('Hello, I need assistance with...');
     final Uri emailUri = Uri.parse('mailto:$email?subject=$subject&body=$body');

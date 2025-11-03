@@ -16,6 +16,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 import 'package:swipe_cards/draggable_card.dart';
 import 'package:swipe_cards/swipe_cards.dart';
 
@@ -41,11 +42,13 @@ class HomeController extends GetxController {
   final RxInt remainingSuperLikes = 0.obs;
   RxBool isReachedMaxLimitOfLike = false.obs;
   RxBool isReachedMaxLimitOfSuperLike = false.obs;
+  final _noScreenshot = NoScreenshot.instance;
 
   @override
   void onInit() async {
     super.onInit();
 
+    disableScreenshot();
     fetchUserData();
 
     fetchAllUsers();
@@ -78,6 +81,13 @@ class HomeController extends GetxController {
   //   },);
   // }
   // Method to fetch all users from Firestore
+
+  //block screenshot
+  Future<void> disableScreenshot() async {
+    bool result = await _noScreenshot.screenshotOff();
+    print('Screenshot Off: $result');
+  }
+
 
   Future<void> refreshUsers() async {
     isRefresh.value = true;

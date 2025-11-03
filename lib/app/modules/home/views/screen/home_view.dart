@@ -17,7 +17,17 @@ class HomePage extends GetView<HomeController> {
     Get.put(HomeController());
     return Obx(() {
       return controller.isLoading.value
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Center(child: CircularProgressIndicator()),
+                SizedBox(height: height *0.01,),
+                const Text("Finding Profiles For You...")
+              ],
+            ),
+          )
           : Stack(
         children: [
           GetBuilder<HomeController>(

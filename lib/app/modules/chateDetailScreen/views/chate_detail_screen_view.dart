@@ -31,6 +31,9 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
 
   @override
   Widget build(BuildContext context) {
+
+
+
     // var oppositeParticipant = controller.chatRoomData.value.participants!
     //     .firstWhere((participant) =>
     //         participant.userId != FirebaseAuth.instance.currentUser!.uid);
@@ -140,8 +143,9 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                           ),
                         ],
                         onPressed: (code, message, p2) {
+                          print("onpressed call----");
                           print('Code: $code, Message: $message, P2: $p2');
-                          ZegoExpressEngine.instance.setAudioRouteToSpeaker(false);
+                          ZegoExpressEngine.instance.setAudioRouteToSpeaker(true);
                         },
                         iconSize: Size(width * 0.08, width * 0.08),
                         icon: ButtonIcon(
@@ -171,6 +175,11 @@ class ChateDetailScreenView extends GetView<ChateDetailScreenController> {
                         clickableBackgroundColor: Colors.white,
                         timeoutSeconds: 30,
                         buttonSize: Size(width * 0.1, height * 0.05),
+                        onPressed: (code, message, p2) {
+                          print("onpressed call----");
+                          print('Code: $code, Message: $message, P2: $p2');
+                          ZegoExpressEngine.instance.setAudioRouteToSpeaker(true);
+                        },
                         invitees: [
                           ZegoUIKitUser(
                             id: controller.oppositeUser.value!.uid,

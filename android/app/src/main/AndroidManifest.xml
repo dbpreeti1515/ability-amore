@@ -28,7 +28,7 @@
 
     <application
         android:label="ability_amore"
-        android:name="${applicationName}"
+        android:name="com.ability.abilityAmore.MainApplication"
         android:icon="@mipmap/launcher_icon">
 
         <activity
