@@ -493,14 +493,14 @@ class HomeTab extends StatelessWidget {
   Widget _buildAppBarTitle(HomeController controller, double height,
       double width) {
     return Obx(() {
-      if (controller.isLoading.value) {
+      if (false) {
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.02),
           child: Row(
             children: [
               // Show a loading indicator while the data is being fetched
               CircularProgressIndicator(
-                color: AppColor.appColorDartPink,
+                color: AppColor.blue,
                 strokeWidth: width * 0.003, // Adjust size as needed
               ),
             ],
@@ -547,7 +547,11 @@ class HomeTab extends StatelessWidget {
             ),
             SizedBox(width: 10),
 
+
+
             Obx(() {
+              print(locationController.isGlobalSearch.value);
+              print("@@@@@@@@@@1111");
               return IconButton(onPressed: () {
                 locationController.isGlobalSearch.value =
                 !locationController.isGlobalSearch.value;
@@ -556,7 +560,7 @@ class HomeTab extends StatelessWidget {
                     locationController.filterUsers(users));
               },
                   icon: Icon(Icons.language,
-                    color: locationController.isGlobalSearch.value ? Colors
+                    color: !locationController.isGlobalSearch.value ? Colors
                         .black : Colors.blue,));
             }),
 

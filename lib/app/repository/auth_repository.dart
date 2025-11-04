@@ -161,7 +161,50 @@ class FirebaseAuthService {
           await _auth.currentUser?.linkWithCredential(credential);
         },
         verificationFailed: (FirebaseAuthException e) {
-          MySnackBar.showToast(message:  e.toString());
+          String userMessage = 'Verification failed due to an unknown error. Please try again.';
+
+          Get.offAll(Routes.LOGIN_WITH_EMAIL_SCREEN);
+
+          switch (e.code) {
+            case 'invalid-phone-number':
+              userMessage = 'The phone number you entered is not valid or incorrectly formatted.';
+              break;
+
+            case 'operation-not-allowed':
+            // Usually means Phone Sign-in is disabled in the Firebase Console.
+              userMessage = 'Phone sign-in is disabled. Please contact the app support team.';
+              break;
+
+            case 'quota-exceeded':
+            // The daily limit for SMS messages has been reached.
+              userMessage = 'We’ve hit our daily limit for sending SMS codes. Please try again tomorrow.';
+              break;
+
+            case 'unknown':
+            // The 'unknown' code is often used when an error from the underlying
+            // Google service occurs. We check the message for specific text.
+              if (e.message?.contains('BILLING_NOT_ENABLED') ?? false) {
+                // This is the error from your logs: requires a developer action.
+                userMessage = 'SMS sending is currently inactive. Please contact the app developers.';
+              } else if (e.message?.contains('Network Error') ?? false) {
+                // Handle common network issues that manifest as 'unknown'
+                userMessage = 'Please check your internet connection and try again.';
+              }
+              break;
+
+            default:
+            // Catch any other Firebase Auth error codes
+              userMessage = 'Verification failed. Error code: ${e.code}. Please contact support.';
+              // Log the full error to the console for developer debugging
+              print('Firebase Phone Auth Error Code: ${e.code}');
+              print('Firebase Phone Auth Error Message: ${e.message}');
+              break;
+          }
+
+          // Display the clean, user-friendly message using your toast
+          MySnackBar.showToast(message: userMessage);
+
+          // Still throw the exception so you can log it with a crash reporting service like Crashlytics
           throw e;
         },
         codeSent: (String verificationId, int? resendToken) async {

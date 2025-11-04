@@ -26,23 +26,22 @@ class UserDetailScreenController extends GetxController {
     // currentUserData.value = Get.arguments['userData'] as UserModel;
     // from = Get.arguments['from'];
   }
-  final List<String> images = [
-    'assets/images/user_image.png',
-    'assets/images/a.png',
-    'assets/images/b.png',
-    'assets/images/c.png',
-    'assets/dummyImages/Frame 48095569.png',
-    'assets/images/user_image.png',
-    'assets/images/a.png',
-    'assets/images/b.png',
-    'assets/images/c.png',
-    'assets/dummyImages/Frame 48095569.png',
-    'assets/images/user_image.png',
-    'assets/images/a.png',
-    'assets/images/b.png',
-    'assets/images/c.png',
-    'assets/dummyImages/Frame 48095569.png'
-  ];
+  // final List<String> images = [
+  //   'assets/images/user_image.png',
+  //   'assets/images/a.png',
+  //   'assets/images/b.png',
+  //   'assets/images/c.png',
+  //   'assets/images/user_image.png',
+  //   'assets/images/a.png',
+  //   'assets/images/b.png',
+  //   'assets/images/c.png',
+  //   'assets/dummyImages/Frame 48095569.png',
+  //   'assets/images/user_image.png',
+  //   'assets/images/a.png',
+  //   'assets/images/b.png',
+  //   'assets/images/c.png',
+  //   'assets/dummyImages/Frame 48095569.png'
+  // ];
 
   Future sendNotification(
       {required String fcmToken,

@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 
 class LocationController extends GetxController {
   var currentUserPosition = Rx<Position?>(null);
-  var isGlobalSearch = false.obs;
+  var isGlobalSearch = true.obs;
   var isLoading = false.obs;
 
 
@@ -83,7 +83,7 @@ class LocationController extends GetxController {
       await updateGlobalSearch();
       isGlobalSearch.value = true;
     } else {
-      isGlobalSearch.value = false;
+      isGlobalSearch.value = true;
     }
   }
 

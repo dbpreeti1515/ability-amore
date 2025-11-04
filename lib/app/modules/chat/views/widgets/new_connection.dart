@@ -220,7 +220,7 @@ class NewConnectionsSection extends GetView<ChatController> {
 //                           child: CircleAvatar(
 //                             radius: 35.0,
 //                             backgroundImage: const AssetImage(
-//                                 'assets/dummyImages/Frame 48095569.png'),
+//                                 ''),
 //                             child: Align(
 //                               alignment: Alignment.bottomRight,
 //                               child: Container(

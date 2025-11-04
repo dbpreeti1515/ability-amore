@@ -138,7 +138,7 @@ class ChatList extends GetView<ChatController> {
 //                 ListTile(
 //                   leading: CircleAvatar(
 //                     radius: 35.0,
-//                     backgroundImage: AssetImage('assets/dummyImages/Frame 48095569.png'),
+//                     backgroundImage: AssetImage(''),
 //                   ),
 //                   title: Padding(
 //                     padding:  EdgeInsets.symmetric(vertical: height*0.01),

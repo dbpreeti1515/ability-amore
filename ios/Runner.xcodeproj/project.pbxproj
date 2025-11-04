@@ -425,13 +425,6 @@
 			remoteGlobalIDString = AAADC8F9E79993A9C7C0FAC1203C0C62;
 			remoteInfo = flutter_localization;
 		};
-		7395A8212E715016007C14AC /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 6738A48318E9B88BE33A9C192F22E971;
-			remoteInfo = flutter_logs;
-		};
 		7395A8232E715016007C14AC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
@@ -1103,6 +1096,41 @@
 			proxyType = 2;
 			remoteGlobalIDString = 07B86FEE5E4676ED01EB950B6DE17FA7;
 			remoteInfo = "StripeUICore-StripeUICoreBundle";
+		};
+		73D49FB82EB9E8B400EF19EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 9A6BA304A85B27B24BB2C431BAA6F22A;
+			remoteInfo = flutter_logs_yoer;
+		};
+		73D49FBA2EB9E8B400EF19EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = B2990AFE1B6C7E1EFACEC520F09DA163;
+			remoteInfo = no_screenshot;
+		};
+		73D49FBC2EB9E8B400EF19EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 9695C73A863DC7E53CB2E6B46CA0630C;
+			remoteInfo = ScreenProtectorKit;
+		};
+		73D49FBE2EB9E8B400EF19EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 670C8E8BC3F615901CAE735C0CBBE8CA;
+			remoteInfo = share_plus;
+		};
+		73D49FC02EB9E8B400EF19EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = C839C9567748BADA576920A5CFC4D59E;
+			remoteInfo = "share_plus-share_plus_privacy";
 		};
 /* End PBXContainerItemProxy section */
 
@@ -28406,7 +28434,7 @@
 				7395A81C2E715016007C14AC /* flutter_local_notifications.framework */,
 				7395A81E2E715016007C14AC /* flutter_local_notifications_privacy.bundle */,
 				7395A8202E715016007C14AC /* flutter_localization.framework */,
-				7395A8222E715016007C14AC /* flutter_logs.framework */,
+				73D49FB92EB9E8B400EF19EE /* flutter_logs_yoer.framework */,
 				7395A8242E715016007C14AC /* flutter_ringtone_player.framework */,
 				7395A8262E715016007C14AC /* flutter_sound.framework */,
 				7395A8282E715016007C14AC /* flutter_sound_core.framework */,
@@ -28445,6 +28473,7 @@
 				7395A86A2E715016007C14AC /* nanopb.framework */,
 				7395A86C2E715016007C14AC /* nanopb_Privacy.bundle */,
 				7395A86E2E715016007C14AC /* native_device_orientation.framework */,
+				73D49FBB2EB9E8B400EF19EE /* no_screenshot.framework */,
 				7395A8702E715016007C14AC /* open_filex.framework */,
 				7395A8722E715016007C14AC /* package_info_plus.framework */,
 				7395A8742E715016007C14AC /* package_info_plus_privacy.bundle */,
@@ -28460,8 +28489,11 @@
 				7395A8882E715016007C14AC /* RecaptchaInterop.framework */,
 				7395A88A2E715016007C14AC /* screen_brightness_ios.framework */,
 				7395A88C2E715016007C14AC /* screen_brightness_ios_privacy.bundle */,
+				73D49FBD2EB9E8B400EF19EE /* ScreenProtectorKit.framework */,
 				7395A88E2E715016007C14AC /* SDWebImage.framework */,
 				7395A8902E715016007C14AC /* SDWebImage.bundle */,
+				73D49FBF2EB9E8B400EF19EE /* share_plus.framework */,
+				73D49FC12EB9E8B400EF19EE /* share_plus_privacy.bundle */,
 				7395A8922E715016007C14AC /* shared_preferences_foundation.framework */,
 				7395A8942E715016007C14AC /* shared_preferences_foundation_privacy.bundle */,
 				7395A8962E715016007C14AC /* sign_in_with_apple.framework */,
@@ -29096,13 +29128,6 @@
 			fileType = wrapper.framework;
 			path = flutter_localization.framework;
 			remoteRef = 7395A81F2E715016007C14AC /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7395A8222E715016007C14AC /* flutter_logs.framework */ = {
-			isa = PBXReferenceProxy;
-			fileType = wrapper.framework;
-			path = flutter_logs.framework;
-			remoteRef = 7395A8212E715016007C14AC /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 		7395A8242E715016007C14AC /* flutter_ringtone_player.framework */ = {
@@ -29777,6 +29802,41 @@
 			remoteRef = 73BBB26D2E7980520025638C /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		73D49FB92EB9E8B400EF19EE /* flutter_logs_yoer.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = flutter_logs_yoer.framework;
+			remoteRef = 73D49FB82EB9E8B400EF19EE /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73D49FBB2EB9E8B400EF19EE /* no_screenshot.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = no_screenshot.framework;
+			remoteRef = 73D49FBA2EB9E8B400EF19EE /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73D49FBD2EB9E8B400EF19EE /* ScreenProtectorKit.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = ScreenProtectorKit.framework;
+			remoteRef = 73D49FBC2EB9E8B400EF19EE /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73D49FBF2EB9E8B400EF19EE /* share_plus.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = share_plus.framework;
+			remoteRef = 73D49FBE2EB9E8B400EF19EE /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73D49FC12EB9E8B400EF19EE /* share_plus_privacy.bundle */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.cfbundle;
+			path = share_plus_privacy.bundle;
+			remoteRef = 73D49FC02EB9E8B400EF19EE /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXReferenceProxy section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -29809,9 +29869,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -29826,9 +29890,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -30103,6 +30171,8 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
+				FLUTTER_BUILD_NAME = 1.1;
+				FLUTTER_BUILD_NUMBER = 1;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks",
@@ -30116,6 +30186,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks/CorePaymentCard.framework",
 				);
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -30299,6 +30370,8 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
+				FLUTTER_BUILD_NAME = 1.1;
+				FLUTTER_BUILD_NUMBER = 1;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks",
@@ -30312,6 +30385,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks/CorePaymentCard.framework",
 				);
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -30336,6 +30410,8 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
+				FLUTTER_BUILD_NAME = 1.1;
+				FLUTTER_BUILD_NUMBER = 1;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks",
@@ -30349,6 +30425,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks/CorePaymentCard.framework",
 				);
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
