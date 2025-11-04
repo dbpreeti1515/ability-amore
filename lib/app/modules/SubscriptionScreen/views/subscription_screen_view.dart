@@ -8,7 +8,6 @@ import '../controllers/subscription_screen_controller.dart';
 
 class SubscriptionScreenView extends GetView<SubscriptionScreenController> {
   const SubscriptionScreenView({super.key});
-
   SubscriptionPlan _mapTypeToEnum(String type) {
     // print(")))");
     // print(type);
@@ -58,8 +57,7 @@ class SubscriptionScreenView extends GetView<SubscriptionScreenController> {
                       return Container(
                         color: AppColor.white,
                           height: height*0.75,
-                          child: const Center(child: CircularProgressIndicator()));
-                    }
+                          child: const Center(child: CircularProgressIndicator()));}
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
