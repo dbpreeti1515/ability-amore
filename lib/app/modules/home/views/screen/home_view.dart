@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../controllers/home_controller.dart';
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery
@@ -70,7 +69,6 @@ class HomePage extends GetView<HomeController> {
             ),
           )
               : const SizedBox()),
-
         ],
       );
     });
