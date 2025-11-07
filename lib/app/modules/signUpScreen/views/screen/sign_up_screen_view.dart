@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ability_amore/app/repository/auth_repository.dart';
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
@@ -6,6 +8,7 @@ import 'package:ability_amore/app/utils/customeTextField/myTextField.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/widgets/socialIconswidget.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -193,6 +196,11 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
 
                         SignInWithAppleButton(
                           onPressed: () {
+                            if(Platform.isAndroid){
+                              MySnackBar.showError(message: "Sign in with Apple only works on Ios device");
+                              // Fluttertoast.showToast(msg: "Sign in with Apple only works on Ios device");
+                              return;
+                            }
                             try {
                               // Check if the controller exists, if not, create it
                               final controller = Get.isRegistered<

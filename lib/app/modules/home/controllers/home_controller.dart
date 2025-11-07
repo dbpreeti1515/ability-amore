@@ -47,7 +47,7 @@ class HomeController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
-
+    // _handleLocationPermission();
     disableScreenshot();
     fetchUserData();
 
@@ -112,11 +112,18 @@ class HomeController extends GetxController {
   Future<void> fetchUserData() async {
     userData.value = userController.currentUser.value;
     matchPreferences.value = userController.matchPreferences.value;
+
+    if (userData.value == null || (userData.value?.uid.isEmpty ?? true)) {
+      print('⚠️ Current user is empty — skipping CallServiceInitializer');
+    }
+    // await CallServiceInitializer.initialize(
+    //     userData.value?.uid ??"", userData.value?.name   ?? 'Guest',
+    //     forceReinitialize: true);
     bindCurrentUser();
   }
 
   void bindCurrentUser() {
-    ever(userController.currentUser, (user) {
+    ever(userController.currentUser, (user) async{
       userData.value = user;
       remainingLikes.value = userData.value?.remainingLikes ?? 0;
       totalLikesPerDay.value = userData.value?.totalLikesPerDay ?? 0;
@@ -151,6 +158,9 @@ class HomeController extends GetxController {
       // }else{
       //   isReachedMaxLimitOfSuperLike.value = false;
       // }
+      await CallServiceInitializer.initialize(
+          userData.value?.uid ??"", userData.value?.name   ?? 'Guest',
+          forceReinitialize: true);
 
       userData.refresh();
     });

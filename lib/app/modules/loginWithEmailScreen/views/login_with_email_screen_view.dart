@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ability_amore/app/routes/app_pages.dart';
 import 'package:ability_amore/app/utils/constants/application_colors.dart';
 import 'package:ability_amore/app/utils/customeButtons/customeElevatedButton.dart';
@@ -141,28 +143,32 @@ LoginWithEmailScreenController controller = Get.put(LoginWithEmailScreenControll
                         SizedBox(height: height * 0.02),
                         SignInWithAppleButton(
                           onPressed: () {
-                            try {
-                              // Check if the controller exists, if not, create it
-                              final controller = Get.isRegistered<
-                                  LoginWithEmailScreenController>()
-                                  ? Get.find<LoginWithEmailScreenController>()
-                                  : Get.put(LoginWithEmailScreenController());
+                           if(Platform.isAndroid){
+                             MySnackBar.showError(message: "Sign in with Apple only works on Ios device");
+                             return;
+                           }
+                           try {
+                             // Check if the controller exists, if not, create it
+                             final controller = Get.isRegistered<
+                                 LoginWithEmailScreenController>()
+                                 ? Get.find<LoginWithEmailScreenController>()
+                                 : Get.put(LoginWithEmailScreenController());
 
-                              controller.isLoading.value = true;
+                             controller.isLoading.value = true;
 
-                              FirebaseAuthService()
-                                  .signInWithApple()
-                                  .then((value) {
-                                print('Apple Sign In Success $value');
-                                controller.isLoading.value = false;
-                              }).catchError((e) {
-                                MySnackBar.showError(message: e.toString());
-                                controller.isLoading.value = false;
-                              });
-                            }
-                            catch (e) {
-                              MySnackBar.showError(message: e.toString());
-                            }
+                             FirebaseAuthService()
+                                 .signInWithApple()
+                                 .then((value) {
+                               print('Apple Sign In Success $value');
+                               controller.isLoading.value = false;
+                             }).catchError((e) {
+                               MySnackBar.showError(message: e.toString());
+                               controller.isLoading.value = false;
+                             });
+                           }
+                           catch (e) {
+                             MySnackBar.showError(message: e.toString());
+                           }
                           },
 
                           style: SignInWithAppleButtonStyle.black,

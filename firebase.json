@@ -1,1 +1,46 @@
-{"flutter":{"platforms":{"ios":{"default":{"projectId":"abilityamore-c9ad6","appId":"1:78190814480:ios:4fcd7991f0effcd787b195","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"abilityamore-c9ad6","configurations":{"android":"1:78190814480:android:ed8f2be0f08785fc87b195"}}},"android":{"default":{"projectId":"abilityamore-c9ad6","appId":"1:78190814480:android:ed8f2be0f08785fc87b195","fileOutput":"android/app/google-services.json"}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "ios": {
+        "default": {
+          "projectId": "abilityamore-c9ad6",
+          "appId": "1:78190814480:ios:4fcd7991f0effcd787b195",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "abilityamore-c9ad6",
+          "configurations": {
+            "android": "1:78190814480:android:ed8f2be0f08785fc87b195"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "abilityamore-c9ad6",
+          "appId": "1:78190814480:android:ed8f2be0f08785fc87b195",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint"
+      ]
+    }
+  ]
+}

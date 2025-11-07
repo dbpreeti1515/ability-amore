@@ -30,6 +30,8 @@ class CallServiceInitializer {
   /// Internal method to initialize the Zego service
   static void _initializeService(String userID, String userName) {
     try {
+
+      print('is zego11 initialise');
       ZegoUIKitPrebuiltCallInvitationService().init(
         // appID: 117450759,
         appID: 1112214254,

@@ -350,8 +350,8 @@ class SignUpScreenController extends GetxController {
         if (isProfileComplete) {
           // initializeCallInvitationService(user.uid, user.displayName!);
 
-          CallServiceInitializer.initialize(
-              user.uid, nameController.text.trim());
+          // CallServiceInitializer.initialize(
+          //     user.uid, nameController.text.trim());
           if(appStatus) {
             Get.offAllNamed(Routes.NAVIGATION_SCREEN);
           }

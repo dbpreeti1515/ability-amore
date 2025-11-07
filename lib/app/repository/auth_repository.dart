@@ -317,9 +317,9 @@ class FirebaseAuthService {
                 false; // Check the 'profileComplete' field
             if (profileComplete) {
               updateFcmToken(user.uid);
-              await CallServiceInitializer.initialize(
-                  user.uid, user.displayName ?? 'Guest',
-                  forceReinitialize: true);
+              // await CallServiceInitializer.initialize(
+              //     user.uid, user.displayName ?? 'Guest',
+              //     forceReinitialize: true);
               // initializeCallInvitationService(user.uid, user.displayName!);
               if(appstatus) {
                 Get.offAllNamed(Routes.NAVIGATION_SCREEN);
@@ -406,9 +406,9 @@ class FirebaseAuthService {
               false; // Fetch the profileComplete field, default to false
           if (profileComplete) {
             updateFcmToken(user.uid);
-            await CallServiceInitializer.initialize(
-                user.uid, user.displayName ?? 'Guest',
-                forceReinitialize: true);
+            // await CallServiceInitializer.initialize(
+            //     user.uid, user.displayName ?? 'Guest',
+            //     forceReinitialize: true);
 
             // CallServiceInitializer(user.uid, user.displayName!);
             if(appstatus) {
@@ -471,11 +471,11 @@ class FirebaseAuthService {
 
           if (profileComplete) {
             updateFcmToken(user.uid);
-            await CallServiceInitializer.initialize(
-              user.uid,
-              user.displayName ?? 'Guest',
-              forceReinitialize: true,
-            );
+            // await CallServiceInitializer.initialize(
+            //   user.uid,
+            //   user.displayName ?? 'Guest',
+            //   forceReinitialize: true,
+            // );
             if(appstatus) {
               Get.offAllNamed(Routes.NAVIGATION_SCREEN);
             }

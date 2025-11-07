@@ -137,9 +137,9 @@ class ChateDetailScreenController extends GetxController {
     print("abhijeet");
     if(currentUser!=null){
       print("abhijeet11111");
-    await CallServiceInitializer.initialize(
-        currentUser?.uid ?? "0"  , currentUser?.name ?? 'Guest',
-        forceReinitialize: true);
+    // await CallServiceInitializer.initialize(
+    //     currentUser?.uid ?? "0"  , currentUser?.name ?? 'Guest',
+    //     forceReinitialize: true);
     }
   }
 

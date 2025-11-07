@@ -7,6 +7,7 @@ import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -425,8 +426,10 @@ class UserRepository {
 
   // Function to get current location and convert it to an address
   Future<Position?> getCurrentUserLocation() async {
-    final hasPermission = await _handleLocationPermission();
-    if (!hasPermission) {
+    // final hasPermission = await _handleLocationPermission();
+    LocationPermission   permission = await Geolocator.checkPermission();
+
+    if (permission ==  LocationPermission.denied) {
       // Handle the case where location permissions are not granted
       print("Location permissions are not granted");
       return null;
@@ -601,6 +604,264 @@ class UserRepository {
   //   return userList; // Return the list even if no users found
   // }
 
+  // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
+  //   List<UserModel> userList = [];
+  //   try {
+  //     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+  //
+  //     if (currentUserId == null) {
+  //       MySnackBar.showError(
+  //           message: 'Error: Unable to retrieve current user.');
+  //       return userList;
+  //     }
+  //
+  //     // Fetch match preferences for the current user
+  //     MatchPreferenceModel? userPreferences =
+  //         await _fetchUserPreferences(currentUserId);
+  //     if (userPreferences == null) {
+  //       MySnackBar.showError(
+  //           message: 'Error: Unable to retrieve user preferences.');
+  //       return userList;
+  //     }
+  //
+  //     // Query users based on profile completeness
+  //     QuerySnapshot querySnapshot = await _firestore
+  //         .collection('users')
+  //         .where('profileComplete', isEqualTo: true)
+  //         .get();
+  //
+  //     // Filter results based on user preferences
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
+  //       if (doc.id != currentUserId) {
+  //         // Exclude the current user
+  //         UserModel user = UserModel.fromMap(userData);
+  //         UserModel? currentUser = await getCurrentUser();
+  //         Position? currentUserPosition = await getCurrentUserLocation();
+  //         Map<String, double>? userCoordinates =
+  //             await getCoordinatesFromAddress(user.location);
+  //
+  //         // Apply additional filtering based on preferences
+  //         if (_matchesUserPreferences(user, userPreferences, currentUser!,
+  //             currentUserPosition, userCoordinates)) {
+  //           userList.add(user);
+  //         }
+  //       }
+  //     }
+  //
+  //     return userList;
+  //   } on FirebaseException catch (e) {
+  //     if (e.code == 'permission-denied') {
+  //       MySnackBar.showError(
+  //           message:
+  //               'Permission denied. You do not have access to fetch users.');
+  //     } else {
+  //       MySnackBar.showError(message: 'Error fetching users: ${e.message}');
+  //     }
+  //     return userList; // Return an empty list in case of error
+  //   } catch (e) {
+  //     MySnackBar.showError(message: 'Unexpected error: $e');
+  //     return userList; // Return an empty list in case of error
+  //   }
+  // }
+
+// Helper function to filter users based on match preferences
+
+
+
+
+
+/// this is thee original code
+  Future<List<UserModel>> getAllUsersWithoutMatch() async {
+    List<UserModel> userListAll = [];
+    try {
+      final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (currentUserId == null) {
+        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+        return userListAll;
+      }
+
+      print("Fetching all users...");
+
+      // Fetch all users from the 'users' collection without filtering
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
+
+      // Check if any documents exist in the collection
+      if (snapshot.docs.isEmpty) {
+        print("No users found in Firestore.");
+        MySnackBar.showError(message: 'No users found.');
+        return userListAll;
+      }
+
+      print("FetchedHomeTAp ${snapshot.docs.length} users from Firestore.");
+
+      // Map Firestore data to UserModel
+      userListAll = snapshot.docs.map((doc) {
+        print("User data: ${doc.data()}"); // Debug print statement
+        return UserModel.fromMap(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      print("Successfully fetched ${userListAll.length} users.");
+      return userListAll;
+    } catch (e) {
+      print("Error fetching users: ${e.toString()}");
+      MySnackBar.showError(message: 'Error fetching users: $e');
+      return userListAll;
+    }
+  }
+  Map<String, dynamic> convertToMapOfStringDynamic(dynamic input) {
+    if (input is Map) {
+      return input.map((key, value) => MapEntry(
+          key.toString(),
+          value is Map || value is List ? convertToMapOfStringDynamic(value) : value
+      ));
+    } else if (input is List) {
+      return {
+        'list': input.map((e) => e is Map || e is List ? convertToMapOfStringDynamic(e) : e).toList()
+      };
+    } else {
+      throw Exception("Expected Map or List, got ${input.runtimeType}");
+    }
+  }
+
+
+  //*********
+  // Future<List<UserModel>> getAllUsersWithCompletedProfiles({bool debug = true}) async {
+  //   try {
+  //     if (debug) print("STEP 1 → ENTER getAllUsersWithCompletedProfiles");
+  //
+  //     final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
+  //         .httpsCallable(
+  //       'fetchFilteredMatches',
+  //       options:  HttpsCallableOptions(timeout: Duration(seconds: 30)),
+  //     );
+  //
+  //     if (debug) print("STEP 2 → calling Cloud Function fetchFilteredMatches");
+  //
+  //     final result = await callable.call({
+  //       "preferences": {},
+  //       "latitude": 0,
+  //       "longitude": 0,
+  //       "debug": debug,
+  //     });
+  //
+  //     if (debug) print("STEP 3 → function raw response: ${result.data}");
+  //
+  //     if (result.data == null) {
+  //       if (debug) print("ERROR → result.data is null");
+  //       return [];
+  //     }
+  //
+  //     if (result.data is! List) {
+  //       if (debug) print("ERROR → result.data is not list → ${result.data.runtimeType}");
+  //       return [];
+  //     }
+  //
+  //
+  //     final List<dynamic> rawUsers = result.data;
+  //
+  //     final List<UserModel> users = rawUsers.map((u) {
+  //       // Ensure 'u' is treated as a generic Map first
+  //       final rawMap = u as Map;
+  //
+  //       // 1. Create a new, empty Map<String, dynamic>
+  //       final Map<String, dynamic> map = {};
+  //
+  //       // 2. Iterate over the raw map's entries (which are Object?/Object?)
+  //       // 3. For each entry, explicitly assign the key/value to the new map.
+  //       //    This forces the structure to conform to Map<String, dynamic>.
+  //       rawMap.forEach((key, value) {
+  //         if (key is String) {
+  //           map[key] = value;
+  //         } else {
+  //           // Handle cases where a key might unexpectedly NOT be a String
+  //           // Though highly unlikely for Cloud Function response, it's safer.
+  //           print('Warning: Skipping map entry with non-string key: $key');
+  //         }
+  //       });
+  //
+  //       return UserModel.fromMap(map);
+  //     }).toList();
+  //
+  //     if (debug) print("STEP 5 → parsed user count: ${users.length}");
+  //
+  //     return users;
+  //   } catch (e, st) {
+  //     print("🔥 FUNCTION ERROR => $e");
+  //     print("STACK TRACE => $st");
+  //     return [];
+  //   }
+  // }
+
+  //+++++++++++++++++++++++++
+  // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
+  //   print("STEP 1: ENTER getAllUsersWithCompletedProfiles");
+  //
+  //   try {
+  //     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
+  //     print("STEP 2: currentUserId = $currentUserId");
+  //     if (currentUserId == null) {
+  //       print("ERROR: User Not Authenticated");
+  //       MySnackBar.showError(message: 'Error: User not authenticated.');
+  //       return [];
+  //     }
+  //
+  //     // 1. Fetch user preferences
+  //     print("STEP 3: Fetching user preferences...");
+  //     MatchPreferenceModel? userPreferences = await _fetchUserPreferences(currentUserId);
+  //     print("STEP 4: userPreferences = ${userPreferences?.toMap()}");
+  //     if (userPreferences == null) {
+  //       print("ERROR: userPreferences null");
+  //       return [];
+  //     }
+  //
+  //     // 2. Location
+  //     print("STEP 5: Getting User Location...");
+  //     Position? currentUserPosition = await getCurrentUserLocation();
+  //     print("STEP 6: currentUserPosition = ${currentUserPosition?.latitude} , ${currentUserPosition?.longitude}");
+  //
+  //     final dataToSend = {
+  //       'preferences': userPreferences.toMap(),
+  //       'latitude': currentUserPosition?.latitude ?? 28.6139,
+  //       'longitude': currentUserPosition?.longitude ?? 77.2090,
+  //     };
+  //
+  //     print("STEP 7: Data Sending to Cloud Function => $dataToSend");
+  //
+  //     // 3. Call Cloud Function
+  //     print("STEP 8: Calling Cloud Function...");
+  //     final HttpsCallable callable = FirebaseFunctions.instanceFor(region: 'us-central1')
+  //         .httpsCallable(
+  //       'fetchFilteredMatches',
+  //       options: HttpsCallableOptions(timeout: Duration(seconds: 30)),
+  //     );
+  //
+  //     final HttpsCallableResult result = await callable.call(dataToSend);
+  //     print("STEP 9: Cloud Function Response Raw => ${result.data}");
+  //
+  //     // 4. Process result
+  //     final List<dynamic> rawUserList = result.data as List<dynamic>;
+  //     print("STEP 10: rawUserList length => ${rawUserList.length}");
+  //
+  //     List<UserModel> userList = rawUserList
+  //         .map((userData) => UserModel.fromMap(userData as Map<String, dynamic>))
+  //         .toList();
+  //
+  //     print("STEP 11: FINAL USER LIST => $userList");
+  //
+  //     return userList;
+  //
+  //   } on FirebaseFunctionsException catch (e) {
+  //     print("STEP ERROR FirebaseFunctionsException => code: ${e.code} , message: ${e.message} , details: ${e.details}");
+  //     MySnackBar.showError(message: 'Function Error: ${e.code} - ${e.message}');
+  //     return [];
+  //   } catch (e) {
+  //     print("STEP ERROR Unexpected => $e");
+  //     MySnackBar.showError(message: 'Unexpected error: $e');
+  //     return [];
+  //   }
+  // }
 
   Future<List<UserModel>> getAllUsersWithCompletedProfiles( ) async {
     List<UserModel> userList = [];
@@ -694,108 +955,8 @@ class UserRepository {
     }
   }
 
-  Future<List<UserModel>> getAllUsersWithoutMatch() async {
-    List<UserModel> userListAll = [];
-    try {
-      final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
-
-      if (currentUserId == null) {
-        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
-        return userListAll;
-      }
-
-      print("Fetching all users...");
-
-      // Fetch all users from the 'users' collection without filtering
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
-
-      // Check if any documents exist in the collection
-      if (snapshot.docs.isEmpty) {
-        print("No users found in Firestore.");
-        MySnackBar.showError(message: 'No users found.');
-        return userListAll;
-      }
-
-      print("FetchedHomeTAp ${snapshot.docs.length} users from Firestore.");
-
-      // Map Firestore data to UserModel
-      userListAll = snapshot.docs.map((doc) {
-        print("User data: ${doc.data()}"); // Debug print statement
-        return UserModel.fromMap(doc.data() as Map<String, dynamic>);
-      }).toList();
-
-      print("Successfully fetched ${userListAll.length} users.");
-      return userListAll;
-    } catch (e) {
-      print("Error fetching users: ${e.toString()}");
-      MySnackBar.showError(message: 'Error fetching users: $e');
-      return userListAll;
-    }
-  }
 
 
-  // Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
-  //   List<UserModel> userList = [];
-  //   try {
-  //     final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
-  //
-  //     if (currentUserId == null) {
-  //       MySnackBar.showError(
-  //           message: 'Error: Unable to retrieve current user.');
-  //       return userList;
-  //     }
-  //
-  //     // Fetch match preferences for the current user
-  //     MatchPreferenceModel? userPreferences =
-  //         await _fetchUserPreferences(currentUserId);
-  //     if (userPreferences == null) {
-  //       MySnackBar.showError(
-  //           message: 'Error: Unable to retrieve user preferences.');
-  //       return userList;
-  //     }
-  //
-  //     // Query users based on profile completeness
-  //     QuerySnapshot querySnapshot = await _firestore
-  //         .collection('users')
-  //         .where('profileComplete', isEqualTo: true)
-  //         .get();
-  //
-  //     // Filter results based on user preferences
-  //     for (var doc in querySnapshot.docs) {
-  //       Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
-  //       if (doc.id != currentUserId) {
-  //         // Exclude the current user
-  //         UserModel user = UserModel.fromMap(userData);
-  //         UserModel? currentUser = await getCurrentUser();
-  //         Position? currentUserPosition = await getCurrentUserLocation();
-  //         Map<String, double>? userCoordinates =
-  //             await getCoordinatesFromAddress(user.location);
-  //
-  //         // Apply additional filtering based on preferences
-  //         if (_matchesUserPreferences(user, userPreferences, currentUser!,
-  //             currentUserPosition, userCoordinates)) {
-  //           userList.add(user);
-  //         }
-  //       }
-  //     }
-  //
-  //     return userList;
-  //   } on FirebaseException catch (e) {
-  //     if (e.code == 'permission-denied') {
-  //       MySnackBar.showError(
-  //           message:
-  //               'Permission denied. You do not have access to fetch users.');
-  //     } else {
-  //       MySnackBar.showError(message: 'Error fetching users: ${e.message}');
-  //     }
-  //     return userList; // Return an empty list in case of error
-  //   } catch (e) {
-  //     MySnackBar.showError(message: 'Unexpected error: $e');
-  //     return userList; // Return an empty list in case of error
-  //   }
-  // }
-
-// Helper function to filter users based on match preferences
   bool _matchesUserPreferences(UserModel user, MatchPreferenceModel preferences,
       UserModel currentUser, var currentUserPosition, var userCoordinates)
   {

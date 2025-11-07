@@ -1,11 +1,14 @@
 import 'package:ability_amore/app/commanModels/userModel.dart';
 import 'package:ability_amore/app/repository/userRepository.dart';
 import 'package:ability_amore/main.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
 class NotificationService {
@@ -57,6 +60,64 @@ class NotificationService {
       }
     } else {
       print("[DEBUG] User declined or has not yet accepted permissions.");
+    }
+   await _handleLocationPermission();
+  }
+
+  bool isPermissionGranted = false;
+
+  Future<bool> _handleLocationPermission() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+    isPermissionGranted = false;
+
+    // Check if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      await Geolocator.openLocationSettings(); // Open location settings
+      return false;
+    }
+
+    // Check location permission
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return false;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      // isGlobalSearchEnabled = true;
+      await updateGlobalSearch();
+      return false;
+    }
+
+    // isGlobalSearchEnabled = false;
+    isPermissionGranted = true;
+    return true;
+  }
+
+
+  Future<void> updateGlobalSearch() async {
+    try {
+      String? userId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (userId != null) {
+        // Reference to the document in the `match_preferences` collection
+        DocumentReference userPreferencesRef = FirebaseFirestore.instance
+            .collection('match_preferences')
+            .doc(userId);
+
+        // Update the `isGlobalSearch` field to `true`
+        await userPreferencesRef.update({'isGlobalSearch': true});
+
+        print("Global search enabled successfully.");
+      } else {
+        print("Error: User is not logged in.");
+      }
+    } catch (e) {
+      print("Error updating global search: $e");
     }
   }
   // Future<void> _requestPermission() async {

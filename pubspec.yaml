@@ -88,7 +88,8 @@ dependencies:
   flutter_stripe: ^11.3.0
   chewie: ^1.7.1
   no_screenshot: ^0.3.1
-
+  cloud_functions: ^5.6.1
+  firebase_app_check: ^0.3.2+10
 #  square_in_app_payments: ^1.7.11
 #  square_in_app_payments: ^1.5.3
 

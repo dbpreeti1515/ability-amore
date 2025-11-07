@@ -1,4 +1,5 @@
 import 'package:ability_amore/theme/theme.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +48,12 @@ Future<void> loadTextScaleFactor() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform, // use generated Firebase options
     );
-      print("Step 2: Firebase Initialized");
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.debug,
+    );
+
+    FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
+    print("Step 2: Firebase Initialized");
 
 
     print("Step 2: Firebase Initialized");

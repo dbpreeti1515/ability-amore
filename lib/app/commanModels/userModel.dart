@@ -123,6 +123,15 @@ class UserModel {
       hobbies: List<Hobby>.from(
           map['hobbies']?.map((hobbyMap) => Hobby.fromFirestore(hobbyMap)) ??
               []),
+      // Corrected (Must be applied in your userModel.dart file)
+      // hobbies: List<Hobby>.from(
+      //     (map['hobbies'] as List<dynamic>?)?.map((rawHobbyMap) {
+      //       // 1. Cast the raw element to Map.
+      //       // 2. Use .cast() to create a compatible Map<String, dynamic> instance.
+      //       final hobbyMap = (rawHobbyMap as Map).cast<String, dynamic>();
+      //       return Hobby.fromFirestore(hobbyMap);
+      //     }) ??
+      //         []),
       height: map['height'] ?? '',
       doYouSmoke: map['doYouSmoke'] ?? '',
       doYouDrinkAlcohol: map['doYouDrinkAlcohol'] ?? '',

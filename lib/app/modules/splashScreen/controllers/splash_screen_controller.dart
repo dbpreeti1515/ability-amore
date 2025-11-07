@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
 
@@ -47,7 +48,7 @@ class SplashScreenController extends GetxController {
         if (isProfileComplete) {
           // If profile is complete, navigate to the main app
           updateFcmToken(user!.uid);
-          await CallServiceInitializer.initialize(user.uid, user.displayName ?? "Guest");
+          // await CallServiceInitializer.initialize(user.uid, user.displayName ?? "Guest");
 
           // Navigate based on appStatus
           if (appStatus) {
@@ -147,6 +148,8 @@ class SplashScreenController extends GetxController {
       }
     }
   }
+
+
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
