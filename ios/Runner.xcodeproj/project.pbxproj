@@ -1132,6 +1132,41 @@
 			remoteGlobalIDString = C839C9567748BADA576920A5CFC4D59E;
 			remoteInfo = "share_plus-share_plus_privacy";
 		};
+		73E950602EE2DDDE00961D5E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 3D708FF62E739B226C4FE877EAFD3145;
+			remoteInfo = cloud_functions;
+		};
+		73E950622EE2DDDE00961D5E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = A429C6E5416FD8565AAD21E2F029C932;
+			remoteInfo = firebase_app_check;
+		};
+		73E950642EE2DDDE00961D5E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 573F796DD962AEF103509216FB56906B;
+			remoteInfo = FirebaseAppCheck;
+		};
+		73E950662EE2DDDE00961D5E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = C97D54F8AE0DD025EC3C6C5D86099019;
+			remoteInfo = FirebaseFunctions;
+		};
+		73E950682EE2DDDE00961D5E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7395A7192E715015007C14AC /* Pods.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 8D3E2C48892156BBD47AC1CC37B6B978;
+			remoteInfo = FirebaseMessagingInterop;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -9144,6 +9179,7 @@
 		7395A8C52E71505E007C14AC /* CorePaymentCard */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = CorePaymentCard; path = "Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks/CorePaymentCard.framework/CorePaymentCard"; sourceTree = "<group>"; };
 		7395A8C92E7150AD007C14AC /* CorePaymentCard.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CorePaymentCard.framework; path = "Pods/SquareInAppPaymentsSDK/XCFrameworks/SquareInAppPaymentsSDK.xcframework/ios-arm64_x86_64-simulator/SquareInAppPaymentsSDK.framework/Frameworks/CorePaymentCard.framework"; sourceTree = "<group>"; };
 		73C233382E7035DE00C822C3 /* RunnerRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RunnerRelease.entitlements; sourceTree = "<group>"; };
+		73E94FB72EE2DDDE00961D5E /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -28389,6 +28425,7 @@
 				7395A7C22E715016007C14AC /* openssl_grpc.framework */,
 				7395A7C42E715016007C14AC /* openssl_grpc.bundle */,
 				7395A7C62E715016007C14AC /* cloud_firestore.framework */,
+				73E950612EE2DDDE00961D5E /* cloud_functions.framework */,
 				7395A7C82E715016007C14AC /* connectivity_plus.framework */,
 				7395A7CA2E715016007C14AC /* connectivity_plus_privacy.bundle */,
 				7395A7CC2E715016007C14AC /* CryptoSwift.framework */,
@@ -28403,11 +28440,13 @@
 				7395A7DE2E715016007C14AC /* DKPhotoGallery.bundle */,
 				7395A7E02E715016007C14AC /* file_picker.framework */,
 				7395A7E22E715016007C14AC /* file_picker_ios_privacy.bundle */,
+				73E950632EE2DDDE00961D5E /* firebase_app_check.framework */,
 				7395A7E42E715016007C14AC /* firebase_auth.framework */,
 				7395A7E62E715016007C14AC /* firebase_core.framework */,
 				7395A7E82E715016007C14AC /* firebase_messaging.framework */,
 				7395A7EA2E715016007C14AC /* firebase_messaging_Privacy.bundle */,
 				7395A7EC2E715016007C14AC /* firebase_storage.framework */,
+				73E950652EE2DDDE00961D5E /* FirebaseAppCheck.framework */,
 				7395A7EE2E715016007C14AC /* FirebaseAppCheckInterop.framework */,
 				7395A7F02E715016007C14AC /* FirebaseAuth.framework */,
 				7395A7F22E715016007C14AC /* FirebaseAuth_Privacy.bundle */,
@@ -28422,10 +28461,12 @@
 				7395A8042E715016007C14AC /* FirebaseFirestore_Privacy.bundle */,
 				7395A8062E715016007C14AC /* FirebaseFirestoreInternal.framework */,
 				7395A8082E715016007C14AC /* FirebaseFirestoreInternal_Privacy.bundle */,
+				73E950672EE2DDDE00961D5E /* FirebaseFunctions.framework */,
 				7395A80A2E715016007C14AC /* FirebaseInstallations.framework */,
 				7395A80C2E715016007C14AC /* FirebaseInstallations_Privacy.bundle */,
 				7395A80E2E715016007C14AC /* FirebaseMessaging.framework */,
 				7395A8102E715016007C14AC /* FirebaseMessaging_Privacy.bundle */,
+				73E950692EE2DDDE00961D5E /* FirebaseMessagingInterop.framework */,
 				7395A8122E715016007C14AC /* FirebaseSharedSwift.framework */,
 				7395A8142E715016007C14AC /* FirebaseStorage.framework */,
 				7395A8162E715016007C14AC /* flutter_callkit_incoming.framework */,
@@ -28574,6 +28615,7 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
+				73E94FB72EE2DDDE00961D5E /* Runner.entitlements */,
 				73C233382E7035DE00C822C3 /* RunnerRelease.entitlements */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
@@ -29837,6 +29879,41 @@
 			remoteRef = 73D49FC02EB9E8B400EF19EE /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		73E950612EE2DDDE00961D5E /* cloud_functions.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = cloud_functions.framework;
+			remoteRef = 73E950602EE2DDDE00961D5E /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73E950632EE2DDDE00961D5E /* firebase_app_check.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = firebase_app_check.framework;
+			remoteRef = 73E950622EE2DDDE00961D5E /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73E950652EE2DDDE00961D5E /* FirebaseAppCheck.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = FirebaseAppCheck.framework;
+			remoteRef = 73E950642EE2DDDE00961D5E /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73E950672EE2DDDE00961D5E /* FirebaseFunctions.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = FirebaseFunctions.framework;
+			remoteRef = 73E950662EE2DDDE00961D5E /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		73E950692EE2DDDE00961D5E /* FirebaseMessagingInterop.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = FirebaseMessagingInterop.framework;
+			remoteRef = 73E950682EE2DDDE00961D5E /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXReferenceProxy section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -30160,6 +30237,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
@@ -30181,6 +30261,7 @@
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -30359,6 +30440,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
@@ -30380,6 +30464,7 @@
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -30399,6 +30484,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerRelease.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = SBCPACSX5W;
 				ENABLE_BITCODE = NO;
@@ -30420,6 +30507,7 @@
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ability.abilityAmore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;

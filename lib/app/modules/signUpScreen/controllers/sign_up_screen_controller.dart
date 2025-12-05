@@ -87,8 +87,10 @@ class SignUpScreenController extends GetxController {
         FirebaseAuthService()
             .verifyPhoneNumber(phoneNumber: phoneNumber)
             .then((_) {
+              print("@@@@@@@@@@@@32232");
           saveToFirestore();
         }).catchError((e) {
+          print("2121121212121");
           isLoading.value = false;
           MySnackBar.showError(message: e.toString());
         });

@@ -44,25 +44,57 @@ class NotificationService {
     // Handle the call if needed
   }
   Future<void> _requestPermission() async {
+    // Request notification permission from the user
     NotificationSettings settings = await _firebaseMessaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
     print("[DEBUG] Notification permission status: ${settings.authorizationStatus}");
+
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      print("[DEBUG] User accepted notification permissions. Getting token...");
-      String token = await getToken(); // <-- Call getToken() here!
-      if (token.isNotEmpty) {
-        print("[DEBUG] Successfully retrieved token: $token");
+      print("[DEBUG] User accepted notification permissions.");
+
+      // Retrieve the APNs token first
+      String? apnsToken = await _firebaseMessaging.getAPNSToken();
+      if (apnsToken != null && apnsToken.isNotEmpty) {
+        print("[DEBUG] APNs Token: $apnsToken");
+
+        // Now, get the FCM token after getting the APNs token
+        String token = await getToken();
+        if (token.isNotEmpty) {
+          print("[DEBUG] Successfully retrieved FCM token: $token");
+        } else {
+          print("[DEBUG] Failed to retrieve FCM token.");
+        }
       } else {
-        print("[DEBUG] Failed to retrieve token.");
+        print("[DEBUG] Failed to retrieve APNs token.");
       }
     } else {
       print("[DEBUG] User declined or has not yet accepted permissions.");
     }
-   await _handleLocationPermission();
   }
+
+  // Future<void> _requestPermission() async {
+  //   NotificationSettings settings = await _firebaseMessaging.requestPermission(
+  //     alert: true,
+  //     badge: true,
+  //     sound: true,
+  //   );
+  //   print("[DEBUG] Notification permission status: ${settings.authorizationStatus}");
+  //   if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+  //     print("[DEBUG] User accepted notification permissions. Getting token...");
+  //     String token = await getToken(); // <-- Call getToken() here!
+  //     if (token.isNotEmpty) {
+  //       print("[DEBUG] Successfully retrieved token: $token");
+  //     } else {
+  //       print("[DEBUG] Failed to retrieve token.");
+  //     }
+  //   } else {
+  //     print("[DEBUG] User declined or has not yet accepted permissions.");
+  //   }
+  //  await _handleLocationPermission();
+  // }
 
   bool isPermissionGranted = false;
 
