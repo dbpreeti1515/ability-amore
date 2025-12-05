@@ -88,9 +88,7 @@ class FirebaseAuthService {
     }
   }
 
-
   static bool isVerified = false;
-
   Future<void> sendEmailVerificationAndCheck({bool resend = false}) async {
     try {
       User? user = FirebaseAuth.instance.currentUser;
