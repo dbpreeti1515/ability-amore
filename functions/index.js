@@ -127,72 +127,164 @@ const createTransporter = (password) => {
 };
 
 // ============================================
-// EMAIL TEMPLATE
+// EMAIL TEMPLATE - Ability Amore Brand Design
+// Supports both Light and Dark mode
 // ============================================
 
 const getWelcomeEmailHtml = (name) => {
     const safeName = sanitizeName(name);
-    const displayName = safeName || "there";
+    const displayName = safeName || "friend";
     const currentYear = new Date().getFullYear();
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>Welcome to Ability Amore</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .email-bg { background-color: #1a1a1a !important; }
+      .email-card { background-color: #2d2d2d !important; }
+      .text-dark { color: #f5f5f5 !important; }
+      .text-muted { color: #b0b0b0 !important; }
+      .quote-box { background-color: #3a3a3a !important; border-color: #444 !important; }
+      .quote-box p, .quote-box span { color: #e0e0e0 !important; }
+      .feature-card { background-color: #363636 !important; }
+      .footer-bg { background: #3a3a3a !important; }
+      .link-muted { color: #aaa !important; }
+    }
+  </style>
 </head>
-<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f5f5f5;">
+<body class="email-bg" style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #FFF5F7;">
   <table role="presentation" style="width: 100%; border-collapse: collapse;">
     <tr>
-      <td align="center" style="padding: 40px 0;">
-        <table role="presentation" style="width: 600px; max-width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+      <td align="center" style="padding: 40px 16px;">
+        <table role="presentation" class="email-card" style="width: 100%; max-width: 560px; border-collapse: collapse; background-color: #ffffff; border-radius: 16px;">
+          
+          <!-- Logo Section -->
           <tr>
-            <td style="padding: 40px 40px 20px 40px; text-align: center; background: linear-gradient(135deg, #E91E63 0%, #FF6B9D 100%); border-radius: 10px 10px 0 0;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 28px;">Welcome to Ability Amore!</h1>
+            <td style="padding: 32px 32px 20px 32px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+              <img src="https://firebasestorage.googleapis.com/v0/b/abilityamore-c9ad6.appspot.com/o/logo.png?alt=media&token=b3716b2c-ad21-4014-9e79-b3b2036fae47" alt="Ability Amore" style="max-width: 180px; height: auto;" />
             </td>
           </tr>
+          
+          <!-- Welcome Message -->
           <tr>
-            <td style="padding: 40px;">
-              <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #333333;">
-                Hi <strong>${displayName}</strong>,
+            <td style="padding: 32px 32px 24px 32px;">
+              <h1 class="text-dark" style="margin: 0 0 8px 0; color: #222; font-size: 26px; font-weight: 600; text-align: center;">
+                Welcome, ${displayName}! 💕
+              </h1>
+              <p class="text-muted" style="margin: 0; font-size: 15px; color: #666; text-align: center; line-height: 1.5;">
+                You've joined a community that celebrates you
               </p>
-              <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #333333;">
-                Thank you for joining <strong>Ability Amore</strong>! We're absolutely thrilled to have you as part of our inclusive community.
-              </p>
-              <p style="margin: 0 0 15px 0; font-size: 16px; line-height: 1.6; color: #333333;">
-                Here's how to get started:
-              </p>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            </td>
+          </tr>
+          
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 0 32px 24px 32px;">
+              
+              <!-- Quote Box - Using neutral colors for both modes -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
                 <tr>
-                  <td style="padding: 15px; background-color: #FCE4EC; border-radius: 8px;">
+                  <td class="quote-box" style="padding: 20px; background-color: #f8f8f8; border-radius: 12px; border: 1px solid #eee;">
+                    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333; text-align: center;">
+                      We believe <strong style="color: #E91E63;">everyone deserves love and genuine connection</strong>.<br>
+                      <span style="color: #555;">Our inclusive community celebrates all abilities.</span>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Getting Started -->
+              <p class="text-dark" style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; color: #333; text-transform: uppercase; letter-spacing: 0.5px;">
+                Get Started
+              </p>
+              
+              <!-- Feature List - Simple -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td class="feature-card" style="padding: 14px 16px; background-color: #FAFAFA; border-radius: 10px;">
                     <table role="presentation" style="width: 100%; border-collapse: collapse;">
-                      <tr><td style="padding: 5px 0; font-size: 15px; color: #333;"><strong>Complete your profile</strong> - Help others get to know you</td></tr>
-                      <tr><td style="padding: 5px 0; font-size: 15px; color: #333;"><strong>Upload photos</strong> - Show your personality</td></tr>
-                      <tr><td style="padding: 5px 0; font-size: 15px; color: #333;"><strong>Start connecting</strong> - Find meaningful relationships</td></tr>
-                      <tr><td style="padding: 5px 0; font-size: 15px; color: #333;"><strong>Like &amp; Super Like</strong> - Show interest in people you like</td></tr>
+                      <tr>
+                        <td style="width: 36px; vertical-align: middle;">
+                          <span style="font-size: 20px;">✨</span>
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span class="text-dark" style="font-size: 15px; color: #333;"><strong>Complete your profile</strong> – share your story</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr><td style="height: 8px;"></td></tr>
+                <tr>
+                  <td class="feature-card" style="padding: 14px 16px; background-color: #FAFAFA; border-radius: 10px;">
+                    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                      <tr>
+                        <td style="width: 36px; vertical-align: middle;">
+                          <span style="font-size: 20px;">📸</span>
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span class="text-dark" style="font-size: 15px; color: #333;"><strong>Add photos</strong> – let others see the real you</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr><td style="height: 8px;"></td></tr>
+                <tr>
+                  <td class="feature-card" style="padding: 14px 16px; background-color: #FAFAFA; border-radius: 10px;">
+                    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                      <tr>
+                        <td style="width: 36px; vertical-align: middle;">
+                          <span style="font-size: 20px;">💬</span>
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span class="text-dark" style="font-size: 15px; color: #333;"><strong>Start connecting</strong> – find your match</span>
+                        </td>
+                      </tr>
                     </table>
                   </td>
                 </tr>
               </table>
-              <p style="margin: 20px 0; font-size: 16px; line-height: 1.6; color: #333333;">
-                We believe everyone deserves love and connection. Our community is built on respect, understanding, and genuine connections.
-              </p>
-              <p style="margin: 20px 0 0 0; font-size: 16px; line-height: 1.6; color: #333333;">
-                If you have any questions, feel free to reach out to our support team. We're always here to help!
-              </p>
+              
+              <!-- CTA Button -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin-top: 28px;">
+                <tr>
+                  <td align="center">
+                    <a href="https://abilityamore.com.au" style="display: inline-block; padding: 14px 40px; background-color: #E91E63; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 8px;">Open Ability Amore</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
+          
+          <!-- Footer -->
           <tr>
-            <td style="padding: 30px 40px; background-color: #f9f9f9; border-radius: 0 0 10px 10px; text-align: center;">
-              <p style="margin: 0 0 10px 0; font-size: 16px; color: #E91E63; font-weight: bold;">
-                With love,<br>The Ability Amore Team
+            <td class="footer-bg" style="padding: 24px 32px; background: linear-gradient(135deg, #FFF0F5 0%, #FCE4EC 100%); border-radius: 0 0 16px 16px; text-align: center;">
+              <p style="margin: 0 0 12px 0; font-size: 15px; color: #E91E63; font-weight: 600;">
+                With love,<br>The Ability Amore Team 💕
               </p>
-              <p style="margin: 15px 0 0 0; font-size: 12px; color: #999999;">
-                &copy; ${currentYear} Ability Amore. All rights reserved.
+              <p class="text-muted" style="margin: 0 0 8px 0; font-size: 12px; color: #888;">
+                Questions? <a href="mailto:info@abilityamore.com.au" style="color: #E91E63; text-decoration: none;">info@abilityamore.com.au</a>
+              </p>
+              <p style="margin: 0; font-size: 11px; color: #aaa;">
+                &copy; ${currentYear} Ability Amore&trade; &nbsp;|&nbsp; 
+                <a href="https://abilityamore.com.au/privacy-policy" class="link-muted" style="color: #999; text-decoration: none;">Privacy</a> &nbsp;|&nbsp; 
+                <a href="https://abilityamore.com.au/terms-and-condition" class="link-muted" style="color: #999; text-decoration: none;">Terms</a>
               </p>
             </td>
           </tr>
+          
         </table>
       </td>
     </tr>
@@ -202,23 +294,39 @@ const getWelcomeEmailHtml = (name) => {
 };
 
 const getWelcomeEmailText = (name) => {
-    const displayName = sanitizeName(name) || "there";
-    return `Welcome to Ability Amore!
+    const displayName = sanitizeName(name) || "friend";
+    return `Welcome to Ability Amore! 💕
 
-Hi ${displayName},
+Hey ${displayName}! 🌟
 
-Thank you for joining Ability Amore! We're thrilled to have you as part of our inclusive community.
+We're absolutely over the moon to welcome you to Ability Amore! You've taken a beautiful first step towards finding meaningful connections in a community that truly celebrates you for who you are.
 
-Here's how to get started:
-- Complete your profile - Help others get to know you
-- Upload photos - Show your personality
-- Start connecting - Find meaningful relationships
-- Like & Super Like - Show interest in people you like
+At Ability Amore, we believe that everyone deserves love, friendship, and genuine connection. Our inclusive community is built on respect, understanding, and celebrating all abilities.
 
-We believe everyone deserves love and connection.
+Here's how to make the most of your journey:
 
-With love,
-The Ability Amore Team`;
+✨ Complete Your Profile
+Share your story, interests, and what makes you unique!
+
+📸 Add Photos & Video Intro  
+Show your personality with photos and a video introduction!
+
+💬 Start Connecting
+Browse profiles, send likes, and start meaningful conversations!
+
+🛡️ Stay Safe & Supported
+Our community is moderated and secure. We're always here to help!
+
+Whether you're looking for friendship, companionship, or love, you've found a home where you'll be understood, valued, and celebrated.
+
+With love and warm hugs,
+The Ability Amore Team 💕
+
+---
+Need help? Contact us at info@abilityamore.com.au
+Visit us: https://abilityamore.com.au
+
+© ${new Date().getFullYear()} Ability Amore. All rights reserved.`;
 };
 
 // ============================================
