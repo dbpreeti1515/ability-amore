@@ -42,25 +42,25 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // ============================================
 
 const sanitizeHtml = (str) => {
-    if (!str || typeof str !== "string") return "";
-    return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+  if (!str || typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 };
 
 const isValidEmail = (email) => {
-    if (!email || typeof email !== "string") return false;
-    if (email.length > MAX_EMAIL_LENGTH) return false;
-    return EMAIL_REGEX.test(email.trim());
+  if (!email || typeof email !== "string") return false;
+  if (email.length > MAX_EMAIL_LENGTH) return false;
+  return EMAIL_REGEX.test(email.trim());
 };
 
 const sanitizeName = (name) => {
-    if (!name || typeof name !== "string") return "";
-    const trimmed = name.trim().slice(0, MAX_NAME_LENGTH);
-    return sanitizeHtml(trimmed);
+  if (!name || typeof name !== "string") return "";
+  const trimmed = name.trim().slice(0, MAX_NAME_LENGTH);
+  return sanitizeHtml(trimmed);
 };
 
 // ============================================
@@ -68,62 +68,62 @@ const sanitizeName = (name) => {
 // ============================================
 
 const createTransporter = (password) => {
-    const service = emailService.value();
+  const service = emailService.value();
 
-    const baseConfig = {
-        pool: true,
-        maxConnections: 5,
-        maxMessages: 100,
-        rateLimit: 10,
-    };
+  const baseConfig = {
+    pool: true,
+    maxConnections: 5,
+    maxMessages: 100,
+    rateLimit: 10,
+  };
 
-    switch (service) {
-        case "custom":
-            return nodemailer.createTransport({
-                ...baseConfig,
-                host: emailHost.value(),
-                port: parseInt(emailPort.value()) || 465,
-                secure: emailSecure.value() === "true",
-                auth: {
-                    user: emailUser.value(),
-                    pass: password,
-                },
-            });
+  switch (service) {
+    case "custom":
+      return nodemailer.createTransport({
+        ...baseConfig,
+        host: emailHost.value(),
+        port: parseInt(emailPort.value()) || 465,
+        secure: emailSecure.value() === "true",
+        auth: {
+          user: emailUser.value(),
+          pass: password,
+        },
+      });
 
-        case "brevo":
-            return nodemailer.createTransport({
-                ...baseConfig,
-                host: "smtp-relay.brevo.com",
-                port: 587,
-                secure: false,
-                auth: {
-                    user: emailUser.value(),
-                    pass: password,
-                },
-            });
+    case "brevo":
+      return nodemailer.createTransport({
+        ...baseConfig,
+        host: "smtp-relay.brevo.com",
+        port: 587,
+        secure: false,
+        auth: {
+          user: emailUser.value(),
+          pass: password,
+        },
+      });
 
-        case "sendgrid":
-            return nodemailer.createTransport({
-                ...baseConfig,
-                host: "smtp.sendgrid.net",
-                port: 587,
-                secure: false,
-                auth: {
-                    user: "apikey",
-                    pass: password,
-                },
-            });
+    case "sendgrid":
+      return nodemailer.createTransport({
+        ...baseConfig,
+        host: "smtp.sendgrid.net",
+        port: 587,
+        secure: false,
+        auth: {
+          user: "apikey",
+          pass: password,
+        },
+      });
 
-        default:
-            return nodemailer.createTransport({
-                ...baseConfig,
-                service: "gmail",
-                auth: {
-                    user: emailUser.value(),
-                    pass: password,
-                },
-            });
-    }
+    default:
+      return nodemailer.createTransport({
+        ...baseConfig,
+        service: "gmail",
+        auth: {
+          user: emailUser.value(),
+          pass: password,
+        },
+      });
+  }
 };
 
 // ============================================
@@ -132,11 +132,11 @@ const createTransporter = (password) => {
 // ============================================
 
 const getWelcomeEmailHtml = (name) => {
-    const safeName = sanitizeName(name);
-    const displayName = safeName || "friend";
-    const currentYear = new Date().getFullYear();
+  const safeName = sanitizeName(name);
+  const displayName = safeName || "friend";
+  const currentYear = new Date().getFullYear();
 
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
@@ -183,7 +183,7 @@ const getWelcomeEmailHtml = (name) => {
                 Welcome, ${displayName}! 💕
               </h1>
               <p class="text-muted" style="margin: 0; font-size: 15px; color: #666; text-align: center; line-height: 1.5;">
-                You've joined a community that celebrates you
+                You've joined a community that celebrates <strong style="color: #E91E63;">YOU!</strong>
               </p>
             </td>
           </tr>
@@ -197,7 +197,7 @@ const getWelcomeEmailHtml = (name) => {
                 <tr>
                   <td class="quote-box" style="padding: 20px; background-color: #f8f8f8; border-radius: 12px; border: 1px solid #eee;">
                     <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333; text-align: center;">
-                      We believe <strong style="color: #E91E63;">everyone deserves love and genuine connection</strong>.<br>
+                      We believe <strong style="color: #E91E63;">everyone deserves love and genuine connection.</strong><br>
                       <span style="color: #555;">Our inclusive community celebrates all abilities.</span>
                     </p>
                   </td>
@@ -294,8 +294,8 @@ const getWelcomeEmailHtml = (name) => {
 };
 
 const getWelcomeEmailText = (name) => {
-    const displayName = sanitizeName(name) || "friend";
-    return `Welcome to Ability Amore! 💕
+  const displayName = sanitizeName(name) || "friend";
+  return `Welcome to Ability Amore! 💕
 
 Hey ${displayName}! 🌟
 
@@ -334,29 +334,29 @@ Visit us: https://abilityamore.com.au
 // ============================================
 
 const sendWelcomeEmail = async (email, name, password) => {
-    if (!isValidEmail(email)) {
-        return { success: false, error: "Invalid email format" };
-    }
+  if (!isValidEmail(email)) {
+    return { success: false, error: "Invalid email format" };
+  }
 
-    const transporter = createTransporter(password);
-    const fromAddress = `"${emailFrom.value()}" <${emailUser.value()}>`;
+  const transporter = createTransporter(password);
+  const fromAddress = `"${emailFrom.value()}" <${emailUser.value()}>`;
 
-    const mailOptions = {
-        from: fromAddress,
-        to: email.trim(),
-        subject: "Welcome to Ability Amore!",
-        html: getWelcomeEmailHtml(name),
-        text: getWelcomeEmailText(name),
-    };
+  const mailOptions = {
+    from: fromAddress,
+    to: email.trim(),
+    subject: "Welcome to Ability Amore!",
+    html: getWelcomeEmailHtml(name),
+    text: getWelcomeEmailText(name),
+  };
 
-    try {
-        await transporter.sendMail(mailOptions);
-        console.log(`Welcome email sent successfully to: ${email}`);
-        return { success: true };
-    } catch (error) {
-        console.error(`Error sending welcome email to ${email}:`, error.message);
-        return { success: false, error: error.message };
-    }
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log(`Welcome email sent successfully to: ${email}`);
+    return { success: true };
+  } catch (error) {
+    console.error(`Error sending welcome email to ${email}:`, error.message);
+    return { success: false, error: error.message };
+  }
 };
 
 // ============================================
@@ -365,53 +365,53 @@ const sendWelcomeEmail = async (email, name, password) => {
 // Triggers when user profile is UPDATED and profileComplete changes to true
 
 exports.sendWelcomeEmailOnProfileComplete = onDocumentUpdated(
-    {
-        document: "users/{userId}",
-        secrets: [emailPass],
-    },
-    async (event) => {
-        const beforeData = event.data.before.data();
-        const afterData = event.data.after.data();
-        const userId = event.params.userId;
+  {
+    document: "users/{userId}",
+    secrets: [emailPass],
+  },
+  async (event) => {
+    const beforeData = event.data.before.data();
+    const afterData = event.data.after.data();
+    const userId = event.params.userId;
 
-        // Only send email when:
-        // 1. profileComplete changed from false to true
-        // 2. Welcome email hasn't been sent yet
-        const wasProfileComplete = beforeData.profileComplete === true;
-        const isProfileComplete = afterData.profileComplete === true;
-        const emailAlreadySent = afterData.welcomeEmailSent === true;
+    // Only send email when:
+    // 1. profileComplete changed from false to true
+    // 2. Welcome email hasn't been sent yet
+    const wasProfileComplete = beforeData.profileComplete === true;
+    const isProfileComplete = afterData.profileComplete === true;
+    const emailAlreadySent = afterData.welcomeEmailSent === true;
 
-        if (!wasProfileComplete && isProfileComplete && !emailAlreadySent) {
-            console.log(`Profile completed for user: ${userId}, sending welcome email`);
+    if (!wasProfileComplete && isProfileComplete && !emailAlreadySent) {
+      console.log(`Profile completed for user: ${userId}, sending welcome email`);
 
-            const email = afterData.email;
-            const name = afterData.name || "";
+      const email = afterData.email;
+      const name = afterData.name || "";
 
-            if (!email || !isValidEmail(email)) {
-                console.log(`Invalid or missing email for user ${userId}, skipping welcome email`);
-                return;
-            }
+      if (!email || !isValidEmail(email)) {
+        console.log(`Invalid or missing email for user ${userId}, skipping welcome email`);
+        return;
+      }
 
-            const result = await sendWelcomeEmail(email, name, emailPass.value());
+      const result = await sendWelcomeEmail(email, name, emailPass.value());
 
-            try {
-                if (result.success) {
-                    await event.data.after.ref.update({
-                        welcomeEmailSent: true,
-                        welcomeEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
-                    });
-                } else {
-                    await event.data.after.ref.update({
-                        welcomeEmailSent: false,
-                        welcomeEmailError: result.error,
-                        welcomeEmailAttemptedAt: admin.firestore.FieldValue.serverTimestamp(),
-                    });
-                }
-            } catch (updateError) {
-                console.error(`Failed to update user document: ${updateError.message}`);
-            }
+      try {
+        if (result.success) {
+          await event.data.after.ref.update({
+            welcomeEmailSent: true,
+            welcomeEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        } else {
+          await event.data.after.ref.update({
+            welcomeEmailSent: false,
+            welcomeEmailError: result.error,
+            welcomeEmailAttemptedAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
         }
+      } catch (updateError) {
+        console.error(`Failed to update user document: ${updateError.message}`);
+      }
     }
+  }
 );
 
 // ============================================
@@ -419,74 +419,74 @@ exports.sendWelcomeEmailOnProfileComplete = onDocumentUpdated(
 // ============================================
 
 exports.sendWelcomeEmailManually = onRequest(
-    {
-        cors: true,
-        secrets: [emailPass],
-    },
-    async (req, res) => {
-        if (req.method !== "POST") {
-            res.status(405).json({ success: false, error: "Method Not Allowed" });
-            return;
-        }
-
-        // Verify Firebase Auth token
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            res.status(401).json({ success: false, error: "Unauthorized" });
-            return;
-        }
-
-        try {
-            await admin.auth().verifyIdToken(authHeader.split("Bearer ")[1]);
-        } catch (error) {
-            res.status(401).json({ success: false, error: "Invalid token" });
-            return;
-        }
-
-        const { email, name, userId } = req.body || {};
-
-        let targetEmail = email;
-        let targetName = name;
-
-        if (userId && !email) {
-            if (typeof userId !== "string" || userId.length > 128) {
-                res.status(400).json({ success: false, error: "Invalid userId format" });
-                return;
-            }
-
-            try {
-                const userDoc = await admin.firestore().collection("users").doc(userId).get();
-                if (!userDoc.exists) {
-                    res.status(404).json({ success: false, error: "User not found" });
-                    return;
-                }
-                const userData = userDoc.data();
-                targetEmail = userData.email;
-                targetName = userData.name || name;
-            } catch (error) {
-                console.error("Error fetching user:", error.message);
-                res.status(500).json({ success: false, error: "Failed to fetch user data" });
-                return;
-            }
-        }
-
-        if (!isValidEmail(targetEmail)) {
-            res.status(400).json({ success: false, error: "Valid email or userId is required" });
-            return;
-        }
-
-        const result = await sendWelcomeEmail(targetEmail, targetName, emailPass.value());
-
-        if (result.success) {
-            res.status(200).json({
-                success: true,
-                message: "Welcome email sent successfully",
-                email: targetEmail,
-            });
-        } else {
-            res.status(500).json({ success: false, error: result.error });
-        }
+  {
+    cors: true,
+    secrets: [emailPass],
+  },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).json({ success: false, error: "Method Not Allowed" });
+      return;
     }
+
+    // Verify Firebase Auth token
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      res.status(401).json({ success: false, error: "Unauthorized" });
+      return;
+    }
+
+    try {
+      await admin.auth().verifyIdToken(authHeader.split("Bearer ")[1]);
+    } catch (error) {
+      res.status(401).json({ success: false, error: "Invalid token" });
+      return;
+    }
+
+    const { email, name, userId } = req.body || {};
+
+    let targetEmail = email;
+    let targetName = name;
+
+    if (userId && !email) {
+      if (typeof userId !== "string" || userId.length > 128) {
+        res.status(400).json({ success: false, error: "Invalid userId format" });
+        return;
+      }
+
+      try {
+        const userDoc = await admin.firestore().collection("users").doc(userId).get();
+        if (!userDoc.exists) {
+          res.status(404).json({ success: false, error: "User not found" });
+          return;
+        }
+        const userData = userDoc.data();
+        targetEmail = userData.email;
+        targetName = userData.name || name;
+      } catch (error) {
+        console.error("Error fetching user:", error.message);
+        res.status(500).json({ success: false, error: "Failed to fetch user data" });
+        return;
+      }
+    }
+
+    if (!isValidEmail(targetEmail)) {
+      res.status(400).json({ success: false, error: "Valid email or userId is required" });
+      return;
+    }
+
+    const result = await sendWelcomeEmail(targetEmail, targetName, emailPass.value());
+
+    if (result.success) {
+      res.status(200).json({
+        success: true,
+        message: "Welcome email sent successfully",
+        email: targetEmail,
+      });
+    } else {
+      res.status(500).json({ success: false, error: result.error });
+    }
+  }
 );
 
 // ============================================
@@ -494,54 +494,54 @@ exports.sendWelcomeEmailManually = onRequest(
 // ============================================
 
 exports.sendWelcomeEmailCallable = onCall(
-    {
-        secrets: [emailPass],
-    },
-    async (request) => {
-        // Verify caller is authenticated
-        if (!request.auth) {
-            throw new HttpsError("unauthenticated", "You must be logged in to use this function.");
-        }
-
-        const { email, name, userId } = request.data || {};
-
-        let targetEmail = email;
-        let targetName = name;
-
-        if (userId && !email) {
-            if (typeof userId !== "string" || userId.length > 128) {
-                throw new HttpsError("invalid-argument", "Invalid userId format");
-            }
-
-            try {
-                const userDoc = await admin.firestore().collection("users").doc(userId).get();
-                if (!userDoc.exists) {
-                    throw new HttpsError("not-found", "User not found");
-                }
-                const userData = userDoc.data();
-                targetEmail = userData.email;
-                targetName = userData.name || name;
-            } catch (error) {
-                if (error.code) throw error;
-                console.error("Error fetching user:", error.message);
-                throw new HttpsError("internal", "Failed to fetch user data");
-            }
-        }
-
-        if (!isValidEmail(targetEmail)) {
-            throw new HttpsError("invalid-argument", "Valid email or userId is required");
-        }
-
-        const result = await sendWelcomeEmail(targetEmail, targetName, emailPass.value());
-
-        if (result.success) {
-            return {
-                success: true,
-                message: "Welcome email sent successfully",
-                email: targetEmail,
-            };
-        } else {
-            throw new HttpsError("internal", result.error);
-        }
+  {
+    secrets: [emailPass],
+  },
+  async (request) => {
+    // Verify caller is authenticated
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "You must be logged in to use this function.");
     }
+
+    const { email, name, userId } = request.data || {};
+
+    let targetEmail = email;
+    let targetName = name;
+
+    if (userId && !email) {
+      if (typeof userId !== "string" || userId.length > 128) {
+        throw new HttpsError("invalid-argument", "Invalid userId format");
+      }
+
+      try {
+        const userDoc = await admin.firestore().collection("users").doc(userId).get();
+        if (!userDoc.exists) {
+          throw new HttpsError("not-found", "User not found");
+        }
+        const userData = userDoc.data();
+        targetEmail = userData.email;
+        targetName = userData.name || name;
+      } catch (error) {
+        if (error.code) throw error;
+        console.error("Error fetching user:", error.message);
+        throw new HttpsError("internal", "Failed to fetch user data");
+      }
+    }
+
+    if (!isValidEmail(targetEmail)) {
+      throw new HttpsError("invalid-argument", "Valid email or userId is required");
+    }
+
+    const result = await sendWelcomeEmail(targetEmail, targetName, emailPass.value());
+
+    if (result.success) {
+      return {
+        success: true,
+        message: "Welcome email sent successfully",
+        email: targetEmail,
+      };
+    } else {
+      throw new HttpsError("internal", result.error);
+    }
+  }
 );
