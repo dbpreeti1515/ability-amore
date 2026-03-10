@@ -35,8 +35,7 @@ class MatchPreferencesScreen extends StatelessWidget {
 
     bool goldAndPlatinum = true;
     if (fromWhere == 'HOME') {
-      goldAndPlatinum = controller.userData.value?.subscriptionPlan ==
-              SubscriptionPlan.Platinum ||
+      goldAndPlatinum = controller.userData.value?.subscriptionPlan == SubscriptionPlan.Platinum ||
           controller.userData.value?.subscriptionPlan == SubscriptionPlan.Gold;
     }
     // subscriptionPlan.value = controller.userData.value?.subscriptionPlan;
@@ -91,12 +90,39 @@ class MatchPreferencesScreen extends StatelessWidget {
                         )),
                   ],
                   SizedBox(height: height * 0.025),
-                  Obx(() => buildSlider(
-                        'Distance Range In km',
-                        controller.distanceRange.value,
-                        10,
-                        50,
-                        (value) => controller.updateDistanceRange(value),
+                  Obx(() => Column(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width * 0.05,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Search Globally',
+                                  style: theme.textTheme.bodyLarge!
+                                      .copyWith(color: theme.primaryColor),
+                                ),
+                                Switch(
+                                  value: controller.isGlobalSearch.value,
+                                  onChanged: (value) {
+                                    controller.isGlobalSearch.value = value;
+                                  },
+                                  activeColor: AppColor.appColorPink,
+                                ),
+                              ],
+                            ),
+                          ),
+                          buildSlider(
+                            'Distance Range In km',
+                            controller.distanceRange.value,
+                            10,
+                            50,
+                            !controller.isGlobalSearch.value,
+                            (value) => controller.updateDistanceRange(value),
+                          ),
+                        ],
                       )),
                   SizedBox(height: height * 0.025),
                   Obx(() => Padding(
@@ -320,6 +346,7 @@ class MatchPreferencesScreen extends StatelessWidget {
     double value,
     double min,
     double max,
+    bool isEnabled,
     ValueChanged<double> onChanged,
   ) {
     List<String> customLabels = [
@@ -363,20 +390,22 @@ class MatchPreferencesScreen extends StatelessWidget {
             divisions: divisions,
             label: getLabelForValue(value),
             // Display custom label based on current value
-            onChanged: (newValue) {
-              // Snap the slider value to the nearest division
-              // double snappedValue = (newValue / (max - min) * divisions).round() * (max - min) / divisions + min;
-              // Print the corresponding custom label (e.g., "20", "30", etc.)
-              print('Distancetttt: $newValue');
-              String label = getLabelForValue(newValue);
-              // print('Distance: $label');
-              // Call the provided onChanged callback with the snapped value
-              //parse lable to double
-              onChanged(
-                double.parse(label),
-              );
-              // onChanged(label);
-            },
+            onChanged: isEnabled
+                ? (newValue) {
+                    // Snap the slider value to the nearest division
+                    // double snappedValue = (newValue / (max - min) * divisions).round() * (max - min) / divisions + min;
+                    // Print the corresponding custom label (e.g., "20", "30", etc.)
+                    print('Distancetttt: $newValue');
+                    String label = getLabelForValue(newValue);
+                    // print('Distance: $label');
+                    // Call the provided onChanged callback with the snapped value
+                    //parse lable to double
+                    onChanged(
+                      double.parse(label),
+                    );
+                    // onChanged(label);
+                  }
+                : null,
             activeColor: AppColor.appColorPink,
             inactiveColor: AppColor.lightBlue,
           ),

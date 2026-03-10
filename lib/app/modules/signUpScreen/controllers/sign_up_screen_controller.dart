@@ -29,7 +29,6 @@ class SignUpScreenController extends GetxController {
   String completePhoneNumber = '';
   bool isProfileComplete = false;
 
-
   void printAllData() {
     // print("========= SIGN UP CONTROLLER DATA =========");
     // print("Email: ${emailController.text}");
@@ -87,7 +86,7 @@ class SignUpScreenController extends GetxController {
         FirebaseAuthService()
             .verifyPhoneNumber(phoneNumber: phoneNumber)
             .then((_) {
-              print("@@@@@@@@@@@@32232");
+          print("@@@@@@@@@@@@32232");
           saveToFirestore();
         }).catchError((e) {
           print("2121121212121");
@@ -143,6 +142,7 @@ class SignUpScreenController extends GetxController {
     alcohol.value = '';
     exercise.value = '';
     disability.value = '';
+    isGlobalSearch.value = false;
     smoking.refresh();
   }
 
@@ -154,6 +154,7 @@ class SignUpScreenController extends GetxController {
   var minAgeRange = 25.0.obs;
   var maxAgeRange = 30.0.obs;
   var distanceRange = 30.0.obs;
+  var isGlobalSearch = false.obs;
   TextEditingController height = TextEditingController();
   var heightFormat = 'cm'.obs;
   var smoking = ''.obs;
@@ -252,7 +253,7 @@ class SignUpScreenController extends GetxController {
             alcohol: alcohol.value,
             exercise: exercise.value,
             disability: disability.value,
-            isGlobalSearch: true);
+            isGlobalSearch: isGlobalSearch.value);
         DocumentSnapshot userSnapshot = await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -354,15 +355,13 @@ class SignUpScreenController extends GetxController {
 
           // CallServiceInitializer.initialize(
           //     user.uid, nameController.text.trim());
-          if(appStatus) {
+          if (appStatus) {
             Get.offAllNamed(Routes.NAVIGATION_SCREEN);
-          }
-          else{
+          } else {
             Get.toNamed(Routes.temp_Bottom);
           }
-            MySnackBar.showSuccess(
-                message: 'User information saved successfully!');
-
+          MySnackBar.showSuccess(
+              message: 'User information saved successfully!');
         }
       } else {
         print('No authenticated user found.');
@@ -376,6 +375,7 @@ class SignUpScreenController extends GetxController {
       isLoading.value = false;
     }
   }
+
   Future<bool> _getAppStatus() async {
     try {
       DocumentSnapshot snapshot = await FirebaseFirestore.instance

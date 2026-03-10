@@ -1000,13 +1000,10 @@ class UserRepository {
 
     // Calculate the distance between currentUser and user
     double distance = 0.0;
-    print(
-        "-------------------++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
-
-
-    // print( userCoordinates['latitude']?? '');
-    // print(userCoordinates['longitude']?? '');
-
+    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+    print(preferences.isGlobalSearch);
+    print(isPermissionGranted);
+    print(userCoordinates);
 
 
 
@@ -1017,6 +1014,7 @@ class UserRepository {
         userCoordinates['latitude'] ?? '',
         userCoordinates['longitude'] ?? '',
       );
+      print("abhijeet1121");
       // Parse the search radius from preferences and apply as the maximum allowed distance
       double searchRadius = double.tryParse(preferences.distanceRange) ??
           50.0; // Default to 50 km if parsing fails

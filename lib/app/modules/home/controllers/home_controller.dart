@@ -88,7 +88,6 @@ class HomeController extends GetxController {
     print('Screenshot Off: $result');
   }
 
-
   Future<void> refreshUsers() async {
     isRefresh.value = true;
     isStackFinish.value = false;
@@ -123,7 +122,7 @@ class HomeController extends GetxController {
   }
 
   void bindCurrentUser() {
-    ever(userController.currentUser, (user) async{
+    ever(userController.currentUser, (user) async {
       userData.value = user;
       remainingLikes.value = userData.value?.remainingLikes ?? 0;
       totalLikesPerDay.value = userData.value?.totalLikesPerDay ?? 0;
@@ -133,9 +132,8 @@ class HomeController extends GetxController {
       print(remainingLikes.value);
       print(totalLikesPerDay.value);
 
-
-
-      isReachedMaxLimitOfLike.value = (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum)
+      isReachedMaxLimitOfLike.value =
+          (userData.value?.subscriptionPlan != SubscriptionPlan.Platinum)
               ? remainingLikes <= 0
               : false;
       print('^^^^^^^^^^^^^^^^^^^^^^^^%%%^^%^%^%^^%^^%^^%%^^%^^%^%^');
@@ -159,7 +157,7 @@ class HomeController extends GetxController {
       //   isReachedMaxLimitOfSuperLike.value = false;
       // }
       await CallServiceInitializer.initialize(
-          userData.value?.uid ??"", userData.value?.name   ?? 'Guest',
+          userData.value?.uid ?? "", userData.value?.name ?? 'Guest',
           forceReinitialize: true);
 
       userData.refresh();
@@ -386,7 +384,7 @@ class HomeController extends GetxController {
   var exercise = ''.obs;
   var disability = ''.obs;
   bool isProfileComplete = true;
-  bool isGlobalSearch = true;
+  var isGlobalSearch = true.obs;
 
   void getUserMatchPreferences(var controller) async {
     if (matchPreferences != null) {
@@ -423,7 +421,7 @@ class HomeController extends GetxController {
       alcohol.value = matchPreferences.value!.alcohol;
       exercise.value = matchPreferences.value!.exercise;
       disability.value = matchPreferences.value!.disability;
-      isGlobalSearch = matchPreferences.value!.isGlobalSearch;
+      isGlobalSearch.value = matchPreferences.value!.isGlobalSearch;
       Get.to(MatchPreferencesScreen(
         controller: controller,
         fromWhere: 'HOME',
@@ -451,7 +449,7 @@ class HomeController extends GetxController {
           alcohol: alcohol.value,
           exercise: exercise.value,
           disability: disability.value,
-          isGlobalSearch: isGlobalSearch);
+          isGlobalSearch: isGlobalSearch.value);
       await _userRepository
           .updateMatchPreferences(preferences)
           .then((value) async {

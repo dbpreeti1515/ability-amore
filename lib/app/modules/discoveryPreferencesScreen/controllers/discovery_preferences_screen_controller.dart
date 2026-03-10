@@ -54,8 +54,8 @@ class DiscoveryPreferencesScreenController extends GetxController {
   }
 
   void updateDistanceRange(double value) {
-    matchPreferences.value =
-        matchPreferences.value!.copyWith(distanceRange: value.toString());
+    matchPreferences.value = matchPreferences.value!.copyWith(distanceRange: value.toString());
+    print("match distance -- 00 --- ${matchPreferences.value}");
   }
 
   Future updateOnDatabase() async {
@@ -67,7 +67,7 @@ class DiscoveryPreferencesScreenController extends GetxController {
           .doc(user!.uid)
           .set(matchPreferences.value!.toMap());
       isLoading.value = false;
-      MySnackBar.showSuccess(message: 'Prefrences Updated');
+      MySnackBar.showSuccess(message: 'Preferences Updated');
       userController.loadUserMatchPreferences();
       Get.back();
     } catch (e) {
