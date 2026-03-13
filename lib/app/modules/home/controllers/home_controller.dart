@@ -571,7 +571,7 @@ class HomeController extends GetxController {
           showHearts();
           swipeValue.value = 'Like';
           swipeValue.value = '';
-          UserRepository().likeUser(usersList[i].uid);
+          _userRepository.likeUser(usersList[i].uid);
           targetedUserForUndo.add(usersList[i].uid);
         },
 
@@ -590,7 +590,7 @@ class HomeController extends GetxController {
         nopeAction: () {
           swipeValue.value = 'Dislike';
           swipeValue.value = '';
-          UserRepository().dislikeUser(usersList[i].uid);
+          _userRepository.dislikeUser(usersList[i].uid);
           targetedUserForUndo.add(usersList[i].uid);
         },
         superlikeAction: () {
@@ -609,7 +609,7 @@ class HomeController extends GetxController {
           showStars();
           swipeValue.value = 'Super Like';
           swipeValue.value = '';
-          UserRepository().superLikeUser(usersList[i].uid);
+          _userRepository.superLikeUser(usersList[i].uid);
           remainingSuperLikes.value--; // Increment the like counter
           _userRepository.updateRemainingSuperLikes(remainingSuperLikes.value);
         },

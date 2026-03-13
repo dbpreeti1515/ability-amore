@@ -7,7 +7,6 @@ import 'package:ability_amore/app/commanModels/matchPreferencesModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ability_amore/app/utils/snackBar/mySncakBar.dart';
 import 'package:ability_amore/app/commanModels/userModel.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -104,6 +103,7 @@ class UserRepository {
     print(hobbiesList);
     return hobbiesList;
   }
+
   Future<List<GiftModel>> fetchGiftsFromFirestore() async {
     List<GiftModel> giftsList = [];
     try {
@@ -115,7 +115,8 @@ class UserRepository {
 
       if (giftsDocument.exists) {
         print("______________________***********///////");
-        Map<String, dynamic> data = giftsDocument.data() as Map<String, dynamic>;
+        Map<String, dynamic> data =
+            giftsDocument.data() as Map<String, dynamic>;
 
         if (data.containsKey('Gifts')) {
           List<dynamic> giftsArray = data['Gifts'];
@@ -426,11 +427,12 @@ class UserRepository {
 
   // Function to get current location and convert it to an address
   Future<Position?> getCurrentUserLocation() async {
-    // final hasPermission = await _handleLocationPermission();
-    LocationPermission   permission = await Geolocator.checkPermission();
+    LocationPermission permission = await Geolocator.checkPermission();
+    isPermissionGranted = (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse);
 
-    if (permission ==  LocationPermission.denied) {
-      // Handle the case where location permissions are not granted
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
       print("Location permissions are not granted");
       return null;
     }
@@ -486,8 +488,6 @@ class UserRepository {
   double _degreesToRadians(double degrees) {
     return degrees * (pi / 180);
   }
-
-
 
   // Future<List<UserModel>> getAllUsersWithCompletedProfiles({String? lastUserId}) async {
   //   List<UserModel> userList = [];
@@ -667,25 +667,23 @@ class UserRepository {
 
 // Helper function to filter users based on match preferences
 
-
-
-
-
-/// this is thee original code
+  /// this is thee original code
   Future<List<UserModel>> getAllUsersWithoutMatch() async {
     List<UserModel> userListAll = [];
     try {
       final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
 
       if (currentUserId == null) {
-        MySnackBar.showError(message: 'Error: Unable to retrieve current user.');
+        MySnackBar.showError(
+            message: 'Error: Unable to retrieve current user.');
         return userListAll;
       }
 
       print("Fetching all users...");
 
       // Fetch all users from the 'users' collection without filtering
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('users').get();
+      QuerySnapshot snapshot =
+          await FirebaseFirestore.instance.collection('users').get();
 
       // Check if any documents exist in the collection
       if (snapshot.docs.isEmpty) {
@@ -710,21 +708,25 @@ class UserRepository {
       return userListAll;
     }
   }
+
   Map<String, dynamic> convertToMapOfStringDynamic(dynamic input) {
     if (input is Map) {
       return input.map((key, value) => MapEntry(
           key.toString(),
-          value is Map || value is List ? convertToMapOfStringDynamic(value) : value
-      ));
+          value is Map || value is List
+              ? convertToMapOfStringDynamic(value)
+              : value));
     } else if (input is List) {
       return {
-        'list': input.map((e) => e is Map || e is List ? convertToMapOfStringDynamic(e) : e).toList()
+        'list': input
+            .map((e) =>
+                e is Map || e is List ? convertToMapOfStringDynamic(e) : e)
+            .toList()
       };
     } else {
       throw Exception("Expected Map or List, got ${input.runtimeType}");
     }
   }
-
 
   //*********
   // Future<List<UserModel>> getAllUsersWithCompletedProfiles({bool debug = true}) async {
@@ -863,7 +865,7 @@ class UserRepository {
   //   }
   // }
 
-  Future<List<UserModel>> getAllUsersWithCompletedProfiles( ) async {
+  Future<List<UserModel>> getAllUsersWithCompletedProfiles() async {
     List<UserModel> userList = [];
     try {
       final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
@@ -872,63 +874,53 @@ class UserRepository {
             message: 'Error: Unable to retrieve current user.');
         return userList;
       }
-      // Fetch match preferences for the current user
+
+      // 1. Fetch current user and location once to avoid redundant reads in the loop
+      UserModel? currentUser = await getCurrentUser();
+      if (currentUser == null) return userList;
+
+      Position? currentUserPosition = await getCurrentUserLocation();
+
+      // 2. Fetch match preferences for the current user
       MatchPreferenceModel? userPreferences =
-      await _fetchUserPreferences(currentUserId);
+          await _fetchUserPreferences(currentUserId);
       if (userPreferences == null) {
         MySnackBar.showError(
             message: 'Error: Unable to retrieve user preferences.');
         return userList;
       }
 
-      // Fetch boosted users first
+      // 3. Fetch potential matches in batches
+      // Boosted users
       QuerySnapshot boostedUsersSnapshot = await _firestore
           .collection('users')
           .where('profileComplete', isEqualTo: true)
           .where('isProfileBoosted', isEqualTo: true)
           .get();
 
-      // Fetch non-boosted users
+      // Non-boosted users
       QuerySnapshot nonBoostedUsersSnapshot = await _firestore
           .collection('users')
           .where('profileComplete', isEqualTo: true)
           .where('isProfileBoosted', isEqualTo: false)
           .get();
 
-      // Add boosted users to the list first
-      for (var doc in boostedUsersSnapshot.docs) {
-        Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
-        if (doc.id != currentUserId) {
-          // Exclude the current user
-          UserModel user = UserModel.fromMap(userData);
-          UserModel? currentUser = await getCurrentUser();
-          Position? currentUserPosition = await getCurrentUserLocation();
-          Map<String, double>? userCoordinates =
-          await getCoordinatesFromAddress(user.location);
+      // 4. Filter users
+      Future<void> processSnapshot(QuerySnapshot snapshot) async {
+        for (var doc in snapshot.docs) {
+          if (doc.id == currentUserId) continue; // Skip self
 
-          // Apply additional filtering based on preferences
-          if (_matchesUserPreferences(user, userPreferences, currentUser!,
-              currentUserPosition, userCoordinates)) {
-            userList.add(user);
+          Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
+          UserModel user = UserModel.fromMap(userData);
+
+          // Get coordinates only if needed for distance filtering
+          Map<String, double>? userCoordinates;
+          if (!userPreferences.isGlobalSearch && user.location.isNotEmpty) {
+            // Recommendation: In a production app, lat/lng should be stored in the document
+            // to avoid repeated Geocoding API calls.
+            userCoordinates = await getCoordinatesFromAddress(user.location);
           }
-        }
-      }
 
-      // Add non-boosted users to the list
-      for (var doc in nonBoostedUsersSnapshot.docs) {
-        Map<String, dynamic> userData = doc.data() as Map<String, dynamic>;
-        if (doc.id != currentUserId) {
-          // Exclude the current user
-          UserModel user = UserModel.fromMap(userData);
-          UserModel? currentUser = await getCurrentUser();
-          Position? currentUserPosition = await getCurrentUserLocation();
-          print("121212121212121212");
-          Map<String, double>? userCoordinates =
-          await getCoordinatesFromAddress(user.location);
-          print("!!!!!!!!!!!!!!!!!!!!!");
-
-          // Apply additional filtering based on preferences
-          if(currentUser !=null)
           if (_matchesUserPreferences(user, userPreferences, currentUser,
               currentUserPosition, userCoordinates)) {
             userList.add(user);
@@ -936,104 +928,69 @@ class UserRepository {
         }
       }
 
+      await processSnapshot(boostedUsersSnapshot);
+      await processSnapshot(nonBoostedUsersSnapshot);
+
+      print("Final filtered users count: ${userList.length}");
       return userList;
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') {
-        MySnackBar.showError(
-            message:
-            'Permission denied. You do not have access to fetch users.');
-      } else {
-        MySnackBar.showError(message: 'Error fetching users: ${e.message}');
-      }
-      return userList; // Return an empty list in case of error
-    } catch (e,s) {
-      print(e);
+    } catch (e, s) {
+      print("Error in getAllUsersWithCompletedProfiles: $e");
       print(s);
-      print("@@@@@@@@@@@@@@@@@@@@@@");
-      MySnackBar.showError(message: 'Unexpected error: $e');
-      return userList; // Return an empty list in case of error
+      return userList;
     }
   }
 
+  bool _matchesUserPreferences(
+      UserModel user,
+      MatchPreferenceModel preferences,
+      UserModel currentUser,
+      dynamic currentUserPosition,
+      dynamic userCoordinates) {
+    // 1. Basic Visibility
+    if (!user.profileVisibility) return false;
 
-
-  bool _matchesUserPreferences(UserModel user, MatchPreferenceModel preferences,
-      UserModel currentUser, var currentUserPosition, var userCoordinates)
-  {
-    // Check if the user's profile is visible
-    if (!user.profileVisibility) {
-      print('Profile visibility is set to false, excluding user: ${user.uid}');
-      return false;
-    }
+    // 2. Swiping & Matching Logic
     bool isBlocked = currentUser.blockedUsers.contains(user.uid);
+    bool isBlockedByThem = user.blockedUsers.contains(currentUser.uid);
     bool isLiked = currentUser.likedUsers.contains(user.uid);
-    bool isLikedBy = currentUser.likedBy.contains(user.uid);
     bool isSuperLiked = currentUser.superLike.contains(user.uid);
-    bool isSuperLikedBy = currentUser.superLikeBy.contains(user.uid);
     bool isMatched = currentUser.matchedUserList.contains(user.uid);
     bool isDisliked = currentUser.disLikedUsers.contains(user.uid);
 
-    //subscriptionPlan
+    // CRITICAL: Exclude if current user has already swiped on this person or if blocked.
+    // We do NOT exclude if 'likedBy' or 'superLikeBy' is true but current user hasn't swiped back,
+    // because that's how matches are discovered.
+    if (isBlocked ||
+        isBlockedByThem ||
+        isLiked ||
+        isSuperLiked ||
+        isMatched ||
+        isDisliked) {
+      return false;
+    }
 
+    // 3. Subscription-based features
     bool goldAndPlatinum =
         currentUser.subscriptionPlan == SubscriptionPlan.Platinum ||
             currentUser.subscriptionPlan == SubscriptionPlan.Gold;
 
-    if (isBlocked ||
-        isLiked ||
-        isLikedBy ||
-        isSuperLiked ||
-        isSuperLikedBy ||
-        isMatched ||
-        isDisliked) {
-      print(
-          'User ${user.uid} is excluded from results due to the following reasons:');
-      if (isBlocked) print('- User is in the blocked list.');
-      if (isLiked) print('- User is in the liked list.');
-      if (isLikedBy) print('- User is in the likedBy list.');
-      if (isSuperLiked) print('- User is in the superLiked list.');
-      if (isSuperLikedBy) print('- User is in the superLikedBy list.');
-      if (isMatched) print('- User is in the matched list.');
-      if (isDisliked) print('- User is in the disliked list.');
-      return false;
-    }
-
-    // Calculate the distance between currentUser and user
+    // 4. Distance Filter
     double distance = 0.0;
-    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
-    print(preferences.isGlobalSearch);
-    print(isPermissionGranted);
-    print(userCoordinates);
-
-
-
-    if (!preferences.isGlobalSearch && isPermissionGranted && userCoordinates != null) {
+    if (!preferences.isGlobalSearch &&
+        isPermissionGranted &&
+        userCoordinates != null) {
       distance = calculateDistance(
         currentUserPosition.latitude,
         currentUserPosition.longitude,
-        userCoordinates['latitude'] ?? '',
-        userCoordinates['longitude'] ?? '',
+        userCoordinates['latitude'] ?? 0.0,
+        userCoordinates['longitude'] ?? 0.0,
       );
-      print("abhijeet1121");
-      // Parse the search radius from preferences and apply as the maximum allowed distance
-      double searchRadius = double.tryParse(preferences.distanceRange) ??
-          50.0; // Default to 50 km if parsing fails
 
-      // Filter out users who are outside the search radius
-      if (distance > searchRadius) {
-        print(
-            'User ${user.uid} is outside the search radius: ${distance.toStringAsFixed(2)} km > ${searchRadius} km');
-        return false;
-      }
-
-      print(
-          'Distance from current user to ${user.uid}: ${distance.toStringAsFixed(2)} km (within ${searchRadius} km)');
-    } else {
-      print(
-          'Global search is enabled, skipping distance filter for user: ${user.uid}');
+      double searchRadius = double.tryParse(preferences.distanceRange) ?? 50.0;
+      if (distance > searchRadius) return false;
     }
 
-    // Parse age from dob
+    // 5. Age Filter
     bool ageMatches = true;
     if (goldAndPlatinum) {
       int userAge = _calculateAge(user.dob);
@@ -1041,15 +998,15 @@ class UserRepository {
       int maxAge = _parseToInt(preferences.maxAgeRange, defaultValue: 100);
       ageMatches = userAge >= minAge && userAge <= maxAge;
     }
+    if (!ageMatches) return false;
 
-    // Gender preference (if specified, filter by it; otherwise include all)
-    // bool genderMatches = preferences.gender.isEmpty || user.gender == preferences.gender;
+    // 6. Gender Filter
     bool genderMatches = preferences.gender.isEmpty ||
         preferences.gender == "Everyone" ||
         user.gender == preferences.gender;
+    if (!genderMatches) return false;
 
-    // "Searching For" preference (if specified, filter by it; otherwise include all)
-    // bool searchingForMatches = preferences.searchingFor.isEmpty || user.whatAreYouSearchingFor == preferences.searchingFor;
+    // 7. "Searching For" Filter
     bool searchingForMatches = true;
     if (goldAndPlatinum) {
       searchingForMatches = preferences.searchingFor.trim().isEmpty ||
@@ -1058,29 +1015,27 @@ class UserRepository {
           "Explore All Options".toLowerCase() ==
               preferences.searchingFor.trim().toLowerCase();
     }
-    // Height preference (include users with height <= preference height)
-// Check if user.height or preferences.heightFormat are null or empty before parsing
-    bool heightMatches = false;
+    if (!searchingForMatches) return false;
 
-    if ((user.height.isEmpty || preferences.heightFormat.isEmpty)) {
-      // If either user height or preference height is null/empty, assume it's a match
-      heightMatches = true;
-    } else {
-      // Parse the heights if both are non-empty
+    // 8. Height Filter
+    bool heightMatches = true;
+    if (user.height.isNotEmpty && preferences.heightFormat.isNotEmpty) {
       double userHeight = _parseHeight(user.height);
       double prefHeight = _parseHeight(preferences.heightFormat);
-
-      // Compare heights if both are valid
+      // Allowing some tolerance or handling exact match as per current logic
       heightMatches = userHeight == prefHeight || prefHeight == 0.0;
     }
+    if (!heightMatches) return false;
 
-
-    // Smoking, Drinking, Exercise, and Disability preferences (filter if specified)
-    bool smokeMatches = preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
+    // 9. Lifestyle & Health Filters
+    bool smokeMatches =
+        preferences.smoking.isEmpty || user.doYouSmoke == preferences.smoking;
     bool drinkMatches = preferences.alcohol.isEmpty ||
         user.doYouDrinkAlcohol == preferences.alcohol;
     bool exerciseMatches = preferences.exercise.isEmpty ||
         user.doYouExercise == preferences.exercise;
+
+    if (!smokeMatches || !drinkMatches || !exerciseMatches) return false;
 
     bool disabilityMatches = true;
     if (goldAndPlatinum) {
@@ -1088,42 +1043,8 @@ class UserRepository {
           user.yourDisabilityType == preferences.disability ||
           preferences.disability == 'Non Disabled';
     }
-    print(user.name);
-    // Print values for debugging
-    // print(
-    //     'User Age: $userAge, Min Age: $minAge, Max Age: $maxAge, Age Matches: $ageMatches');
 
-    print("ageMatches: $ageMatches");
-    print(
-        'User Gender: ${user.gender}, Preference Gender: ${preferences.gender}, Gender Matches: $genderMatches');
-    print(
-        'User Searching For: ${user.whatAreYouSearchingFor}, Preference Searching For: ${preferences.searchingFor}, Searching For Matches: $searchingForMatches');
-
-    print("heightMatches: $heightMatches");
-    // print(
-    //     'User Height: $userHeight, Preference Height: $prefHeight, Height Matches: $heightMatches');
-    print(
-        'User Smoking: ${user.doYouSmoke}, Preference Smoking: ${preferences.smoking}, Smoking Matches: $smokeMatches');
-    print(
-        'User Drinking: ${user.doYouDrinkAlcohol}, Preference Drinking: ${preferences.alcohol}, Drinking Matches: $drinkMatches');
-    print(
-        'User Exercise: ${user.doYouExercise}, Preference Exercise: ${preferences.exercise}, Exercise Matches: $exerciseMatches');
-    print(
-        'User Disability: ${user.yourDisabilityType}, Preference Disability: ${preferences.disability}, Disability Matches: $disabilityMatches');
-
-    // Combine all conditions (union-style flexibility for optional filters)
-    bool allMatches = ageMatches &&
-        genderMatches &&
-        searchingForMatches &&
-        heightMatches &&
-        smokeMatches &&
-        drinkMatches &&
-        exerciseMatches &&
-        disabilityMatches;
-
-    // print('All Conditions Match: $allMatches');
-
-    return allMatches;
+    return disabilityMatches;
   }
 
   int _calculateAge(String dob) {
@@ -1145,7 +1066,6 @@ class UserRepository {
 // Utility to parse height from a string format like "5.5" or "5.5 feet"
   double _parseHeight(String heightString) {
     try {
-
       print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
       print(heightString);
       // Normalize the height string by taking only the numeric part and unit
@@ -1186,8 +1106,7 @@ class UserRepository {
     required String imageId,
     required String imageUrl,
     required String comment,
-  }) async
-  {
+  }) async {
     try {
       String? currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
@@ -1438,13 +1357,14 @@ class UserRepository {
     }
   }
 
-
   Future<void> updateRemainingLikes(int remainingLikes) async {
     try {
-      final currentUser =_auth.currentUser;
-      if (currentUser == null) throw Exception("No user is currently signed in");
+      final currentUser = _auth.currentUser;
+      if (currentUser == null)
+        throw Exception("No user is currently signed in");
 
-      final userRef = FirebaseFirestore.instance.collection('users').doc(currentUser.uid);
+      final userRef =
+          FirebaseFirestore.instance.collection('users').doc(currentUser.uid);
 
       await userRef.update({
         'remainingLikes': remainingLikes,
@@ -1458,10 +1378,12 @@ class UserRepository {
 
   Future<void> updateRemainingSuperLikes(int remainingSuperLikes) async {
     try {
-      final currentUser =_auth.currentUser;
-      if (currentUser == null) throw Exception("No user is currently signed in");
+      final currentUser = _auth.currentUser;
+      if (currentUser == null)
+        throw Exception("No user is currently signed in");
 
-      final userRef = FirebaseFirestore.instance.collection('users').doc(currentUser.uid);
+      final userRef =
+          FirebaseFirestore.instance.collection('users').doc(currentUser.uid);
 
       await userRef.update({
         'remainingSuperLikes': remainingSuperLikes,
