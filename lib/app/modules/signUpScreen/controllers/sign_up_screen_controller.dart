@@ -26,6 +26,7 @@ class SignUpScreenController extends GetxController {
   TextEditingController passwordController = TextEditingController();
   TextEditingController NDISNumber = TextEditingController();
   RxBool isLoading = false.obs;
+  RxBool marketingOptIn = false.obs;
   String completePhoneNumber = '';
   bool isProfileComplete = false;
 
@@ -291,6 +292,7 @@ class SignUpScreenController extends GetxController {
         UserModel userModel = UserModel(
             uid: user.uid,
             email: email,
+            marketingOptIn: marketingOptIn.value,
             phone: phoneController.text.trim(),
             name: nameController.text.trim(),
             dob: selectedDob.value,

@@ -83,6 +83,29 @@ class SettingScrrenView extends GetView<SettingScrrenController> {
                   title: 'Notification', onTap: () {
                 Get.toNamed(Routes.NOTIFICATION_SCREEN);
               }),
+              Obx(() {
+                final userData = Get.find<ProfileController>().currentUserData.value;
+                final optIn = userData?.marketingOptIn ?? false;
+                return ListTile(
+                  leading: Icon(Icons.email_outlined, color: Colors.black, size: height * 0.03),
+                  title: Text(
+                    'Marketing Emails',
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontSize: width * 0.04,
+                        fontWeight: FontWeight.w600),
+                  ),
+                  trailing: Switch(
+                    value: optIn,
+                    activeColor: AppColor.appColorPink,
+                    onChanged: (bool value) {
+                      if (userData != null) {
+                        Get.find<SettingScrrenController>().updateMarketingPref(value, userData.uid);
+                      }
+                    },
+                  ),
+                );
+              }),
               _buildSettingsOption(context, height, width,
                   icon: Icons.star_border, title: 'Subscription', onTap: () {
                 Get.toNamed(Routes.SUBSCRIPTION_SCREEN);

@@ -136,6 +136,28 @@ class SignUpScreenView extends GetView<SignUpScreenController> {
                           validator: "Password",
                         ),
                         SizedBox(height: height * 0.02),
+                        Obx(
+                          () => Row(
+                            children: [
+                              Checkbox(
+                                value: controller.marketingOptIn.value,
+                                onChanged: (value) {
+                                  controller.marketingOptIn.value = value ?? false;
+                                },
+                                activeColor: AppColor.appColorPink,
+                              ),
+                              Flexible(
+                                child: MySubHeadingText(
+                                  text: "I agree to receive marketing emails",
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: width * 0.035,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: height * 0.02),
                         CustomButton(
                           text: 'Sign Up',
                           onPressed: () {

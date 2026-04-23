@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class UserModel {
   final String uid;
   final String email;
+  final bool marketingOptIn;
   final String phone;
   final String name;
   final String dob;
@@ -57,6 +58,7 @@ class UserModel {
   UserModel({
     required this.uid,
     required this.email,
+    this.marketingOptIn = false,
     required this.phone,
     required this.name,
     required this.dob,
@@ -112,6 +114,7 @@ class UserModel {
     return UserModel(
       uid: map['uid'] ?? '',
       email: map['email'] ?? '',
+      marketingOptIn: map['marketingOptIn'] ?? false,
       phone: map['phone'] ?? '',
       name: map['name'] ?? '',
       dob: map['dob'] ?? '',
@@ -182,6 +185,7 @@ class UserModel {
     return {
       'uid': uid,
       'email': email,
+      'marketingOptIn': marketingOptIn,
       'phone': phone,
       'name': name,
       'dob': dob,
@@ -239,6 +243,7 @@ class UserModel {
   UserModel copyWith({
     String? uid,
     String? email,
+    bool? marketingOptIn,
     String? phone,
     String? name,
     String? dob,
@@ -291,6 +296,7 @@ class UserModel {
     return UserModel(
       uid: uid ?? this.uid,
       email: email ?? this.email,
+      marketingOptIn: marketingOptIn ?? this.marketingOptIn,
       phone: phone ?? this.phone,
       name: name ?? this.name,
       dob: dob ?? this.dob,
